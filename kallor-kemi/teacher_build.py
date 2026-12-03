@@ -79,7 +79,10 @@ elif LEVEL == 'lattlast':
     bbuild_latt.OUT = OUTL
     res = bbuild_latt.build(komplett=False)
     L = bbuild_latt.L
-    student = res['lattlast']; NR, SLUG, NAMN = L.NR, L.SLUG, L.NAMN
+    # OBS: i det här läget är html_to_pdf patchad, så filen har LÄRARVERSION-banderoll och [n]-markörer.
+    # Döp om den så den aldrig av misstag används som elevhäfte.
+    _t = res['lattlast'].replace('-lattlast.pdf', '-lattlast-LARARBAS.pdf'); os.replace(res['lattlast'], _t)
+    student = _t; NR, SLUG, NAMN = L.NR, L.SLUG, L.NAMN
     FOOT = f'Kapitel {L.NR} · {L.NAMN} · Lättläst'
 else:
     import runpy
