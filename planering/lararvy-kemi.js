@@ -58,6 +58,10 @@ window.lararKemi = {
      "planering/kemi-omrade2/kemi-2-blooket.csv"
     ],
     [
+     "Blooket 2.1 (CSV)",
+     "planering/kemi-omrade2/kemi-2-1-blooket.csv"
+    ],
+    [
      "Kahoot (xlsx)",
      "planering/kemi-omrade2/kemi-2-kahoot.xlsx"
     ],
