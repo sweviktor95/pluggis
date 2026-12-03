@@ -15,9 +15,9 @@ LARA = ["Start: vad materia är",
         "Delområde 2.1 Ämnen, blandningar och partikelmodellen: egenskaper, partikelmodellen, rena ämnen och blandningar",
         "Delområde 2.2 Separations- och analysmetoder: filtrering, destillation, kromatografi och fällning"]
 ORD_FIG = None
-ORD_EXTRA = [("materia", "allt som har massa och tar plats"), ("ämne", "en sorts material, till exempel vatten eller järn"), ("egenskap", "något som kännetecknar ett ämne"),
+ORD_EXTRA = [("materia", "allt som har massa och tar plats"), ("material", "materia som vi använder till något, till exempel trä eller stål"), ("ämne", "en sorts materia med bestämda egenskaper, till exempel vatten eller järn"), ("egenskap", "något som kännetecknar ett ämne"),
              ("densitet", "hur mycket massa ett ämne har per volym"), ("smältpunkt", "temperaturen då ett fast ämne blir flytande"), ("kokpunkt", "temperaturen då en vätska kokar"),
-             ("löslighet", "hur mycket som går att lösa i vatten"), ("partikel", "en mycket liten bit som allt är uppbyggt av"), ("tillstånd", "fast, flytande eller gas"),
+             ("löslighet", "hur mycket som går att lösa i vatten"), ("partikel", "en mycket liten bit som allt är uppbyggt av"), ("atom", "en av de minsta kemiska byggstenarna"), ("molekyl", "två eller flera atomer som sitter ihop"), ("tillstånd", "fast, flytande eller gas"),
              ("diffusion", "partiklar som sprider sig själva"), ("tryck", "gaspartiklarnas slag mot väggarna"), ("rent ämne", "bara en sorts partikel"),
              ("blandning", "minst två ämnen tillsammans"), ("lösning", "ett ämne som är löst i ett annat"), ("filtrering", "man skiljer fast ämne från vätska"),
              ("destillation", "man skiljer ämnen som kokar vid olika temperatur"), ("kromatografi", "man skiljer färger som vandrar olika långt"), ("fällning", "ett fast ämne som bildas när lösningar blandas")]

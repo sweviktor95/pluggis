@@ -12,61 +12,73 @@ Question #,Question Text,Answer 1,Answer 2,"Answer 3
 5,Vad kallas partikelmodellen?,Ett experiment,En förenklad bild som förklarar hur ämnen beter sig,En mätning,En lag som alltid stämmer,30,2
 6,Är is och vattenånga samma ämne som flytande vatten?,"Ja, bara i olika tillstånd","Nej, tre olika ämnen","Nej, bara flytande är vatten",Bara is och vatten är samma,30,1
 7,En liten och en stor bit aluminium jämförs. Vad gäller för densiteten?,Den stora biten har högre,Den lilla biten har högre,Det går inte att veta,Den är lika stor,30,4
-8,Hur räknar du ut densitet?,Volym delat med massa,Massa gånger volym,Massa delat med volym,Massa minus volym,20,3
-9,Vilken enhet används ofta för densitet?,cm³/g,g/cm³,g/s,°C,20,2
-10,Ett metallstycke har massan 54 g och volymen 20 cm³. Vilken densitet har det?,"2,7 g/cm³",34 g/cm³,"0,37 g/cm³",1 080 g/cm³,40,1
-11,Ett föremål har massan 120 g och volymen 40 cm³. Vilken densitet har det?,80 g/cm³,"0,33 g/cm³",4 800 g/cm³,3 g/cm³,40,4
-12,Hur många cm³ är 1 ml?,10 cm³,100 cm³,1 cm³,"0,1 cm³",20,3
-13,Hur mäter du volymen av en sten med oregelbunden form?,Mäter den med linjal,Lägger den i vatten och läser av hur nivån stiger,Väger den,Värmer den,30,2
-14,Vattennivån stiger från 50 ml till 70 ml när en sten läggs i. Vilken volym har stenen?,20 cm³,120 cm³,70 cm³,50 cm³,40,1
-15,Vilket av ämnena har högst densitet?,Bly,Järn,Aluminium,Guld,20,4
-16,Vilket av ämnena har lägst densitet?,Etanol,Olivolja,Luft,Is,20,3
-17,"Is (0,92 g/cm³) läggs i vatten (ca 1,0 g/cm³). Vad händer?",Isen sjunker,Isen flyter,Isen löser sig direkt,Isen blir tyngre,20,2
-18,"En järnbult (7,8 g/cm³) läggs i vatten. Vad händer?",Den sjunker eftersom densiteten är högre,Den flyter eftersom järn är hårt,Den flyter eftersom den är liten,Den sjunker bara om den är stor,30,1
-19,När flyter ett föremål i en vätska?,När det är litet,När det väger lite,När dess densitet är högre än vätskans,När dess densitet är lägre än vätskans,30,4
-20,Vad avgör om ett föremål flyter eller sjunker?,Vikten,Storleken,Densiteten,Färgen,20,3
-21,Varför är det lättare att flyta i havet än i en insjö?,Havet är djupare,Havsvatten har högre densitet än sötvatten,Havet är kallare,Havsvatten har lägre densitet,30,2
-22,Vad är smältpunkt?,Temperaturen då ett fast ämne blir flytande,Temperaturen då en vätska blir gas,Temperaturen då en gas blir vätska,Temperaturen då en vätska blir fast,30,1
-23,Vad är kokpunkt?,Temperaturen då ett fast ämne smälter,Temperaturen då en gas blir vätska,Temperaturen då en vätska fryser,Temperaturen då en vätska kokar och blir gas,30,4
-24,Vid vilken temperatur kokar vatten?,0 °C,78 °C,100 °C,1 000 °C,20,3
-25,Vilken kokpunkt har etanol?,100 °C,78 °C,−114 °C,0 °C,20,2
-26,Vilket av ämnena har lägst smältpunkt?,Etanol (−114 °C),Is (0 °C),Paraffin (ca 52 °C),Tenn (232 °C),20,1
-27,Vilket ämne är fortfarande fast vid 500 °C?,Bly,Zink,Tenn,Aluminium,30,4
-28,Vad gäller för smältpunkt och kokpunkt hos rena ämnen?,De varierar med mängden,De saknas,De har bestämda värden,De är alltid 0 °C och 100 °C,20,3
-29,Vad mäter löslighet?,Hur snabbt ett ämne smälter,Hur mycket som går att lösa i en viss mängd lösningsmedel,Hur tungt ett ämne är,Hur varmt ett ämne blir,30,2
-30,Vilket av ämnena löser sig bäst i vatten?,Socker,Salt,Sand,De löser sig lika bra,20,1
-31,Vilket ämne är olösligt i vatten?,Salt,Socker,"Inget, alla ämnen löser sig",Sand,20,4
-32,Vad kallas en lösning som inte kan ta emot mer löst ämne?,Utspädd,Homogen,Mättad,Rent ämne,20,3
-33,Hur löser sig de flesta fasta ämnen?,Bättre i kallt vatten,Oftast bättre i varmt vatten än i kallt,Lika bra vid alla temperaturer,Bara i kallt vatten,30,2
-34,Hur löser sig gaser i vatten när temperaturen höjs?,De löser sig sämre,De löser sig bättre,De löser sig lika bra,De bildar alltid fast ämne,20,1
-35,Vilken av dessa är en idé i partikelmodellen?,Partiklarna rör sig bara i gaser,Mellan partiklarna finns luft,Allt består av en enda sorts partikel,Partiklarna är hela tiden i rörelse,30,4
-36,Vad finns mellan partiklarna enligt partikelmodellen?,Luft,Vatten,Tomrum,Fler partiklar,20,3
-37,Vad händer med partiklarnas rörelse när temperaturen höjs?,De rör sig långsammare,De rör sig snabbare,Ingenting,De slutar röra sig,20,2
-38,Hur ligger partiklarna i ett fast ämne?,Tätt i ett mönster och vibrerar på sin plats,De glider förbi varandra,Långt ifrån varandra,De rör sig fritt åt alla håll,30,1
-39,I vilket tillstånd glider partiklarna förbi varandra?,Fast,Gas,Alla tillstånd,Vätska,20,4
-40,Varför fyller en gas hela kärlet?,Partiklarna är tyngre än i en vätska,Partiklarna står tätt i ett mönster,Partiklarna rör sig snabbt åt alla håll,Gasen har en bestämd form,30,3
-41,Varför kan man trycka ihop en gas men knappt en vätska?,Gas har tyngre partiklar,Gas har mycket tomrum mellan partiklarna,Vätska har inga partiklar,Gaspartiklar står stilla,30,2
-42,Vad kallas det när ett fast ämne blir flytande?,Smältning,Stelning,Förångning,Kondensation,20,1
-43,Vad kallas det när en gas blir vätska?,Förångning,Sublimering,Smältning,Kondensation,20,4
-44,Vad kallas det när ett fast ämne blir gas direkt?,Förångning,Smältning,Sublimering,Kondensation,20,3
-45,Vad är skillnaden mellan avdunstning och kokning?,Avdunstning kräver 100 °C,"Avdunstning sker vid ytan, kokning i hela vätskan",Kokning sker bara vid ytan,Det är samma sak,30,2
-46,Vad händer med temperaturen medan ett ämne smälter?,Den ligger still,Den fortsätter stiga,Den sjunker,Den dubbleras,20,1
-47,Varför ligger temperaturen still medan ett ämne smälter?,Partiklarna slutar röra sig,Värmen försvinner ut i luften,Ämnet blir kallare,Värmen går åt till att bryta loss partiklarna,30,4
-48,Vad kallas det när partiklar sprids bland andra partiklar?,Tryck,Kondensation,Diffusion,Densitet,20,3
-49,I vilket tillstånd är diffusion snabbast?,Vätska,Gas,Fast ämne,Lika snabb i alla,20,2
-50,Vad orsakar en gass tryck?,Partiklar som slår mot kärlets väggar,Att gasen väger mycket,Att gasen kyls,Att partiklarna står stilla,30,1
-51,Vad händer med trycket om du värmer en gas i en sluten burk?,Trycket minskar,Ingenting,Gasen blir vätska,Trycket ökar,20,4
-52,Vad förklarar partikelmodellen inte enkelt?,Varför is är hård,Varför en gas kan tryckas ihop,"Ämnets färg, lukt och smak",Varför vatten rinner,30,3
-53,Stämmer det att partiklarna i ett fast ämne står helt stilla?,"Ja, de står helt stilla","Nej, de vibrerar på sin plats","Nej, de rör sig fritt","Ja, men bara i metaller",20,2
-54,Vad är ett rent ämne?,Ett ämne med bara en sorts partiklar,En blandning av två ämnen,Ett ämne som är kallt,Ett ämne utan smak,20,1
-55,Vilket av dessa är en blandning?,Destillerat vatten,Järn,Socker,Mjölk,20,4
-56,Vad är en homogen blandning?,Delarna syns tydligt,Den innehåller bara ett ämne,Den ser likadan ut överallt,Den innehåller alltid en gas,20,3
-57,Vilket är en heterogen blandning?,Saltvatten,Sand i vatten,Luft,Mässing,20,2
-58,"I saltvatten, vad kallas saltet?",Löst ämne,Lösningsmedel,Legering,Lösning,20,1
-59,"I saltvatten, vad kallas vattnet?",Löst ämne,Legering,Rent ämne,Lösningsmedel,20,4
-60,Vad är mässing?,En legering av koppar och tenn,Ett rent grundämne,En legering av koppar och zink,En lösning av salt i vatten,30,3
-61,Du löser 5 g salt i 100 g vatten. Hur mycket väger saltvattnet?,95 g,105 g,100 g,500 g,30,2
-62,Är det en kemisk reaktion att blanda ämnen?,"Nej, ämnena finns kvar","Ja, nya ämnen bildas","Ja, ämnena försvinner",Bara om det blir varmt,20,1
-63,Sockret har löst sig i vattnet. Vad har hänt med det?,Sockret har försvunnit,Sockret har blivit till vatten,Sockret har blivit lättare,Sockerpartiklarna finns kvar bland vattenpartiklarna,30,4
-64,Vad är luft?,Ett rent ämne,En heterogen blandning,En homogen blandning av flera gaser,Ett fast ämne,20,3
-65,Hur kan du se om ett prov är rent?,Titta på färgen,Se om smältpunkten och kokpunkten är bestämda,Väga det,Lukta på det,30,2
+8,Vilket av begreppen är det bredaste?,Material,Ämne,Materia,Molekyl,20,3
+9,Vad är ett material?,Allt som har massa och tar plats,Materia som vi har valt ut eller bearbetat för att använda,En av de minsta kemiska byggstenarna,Två atomer som sitter ihop,30,2
+10,Vilket är oftast en blandning av flera ämnen?,"Ett material, till exempel trä",En atom,Guld,En vattenmolekyl,20,1
+11,Vilket av dessa är ett rent ämne?,Luft,Trä,Havsvatten,Guld,20,4
+12,Vad är en molekyl?,En blandning av två ämnen,Den minsta delen av en atom,Två eller flera atomer som sitter ihop,Ett ämne i gasform,30,3
+13,Vad är en atom?,Två molekyler som sitter ihop,En av de minsta kemiska byggstenarna,En blandning av metaller,Ett tillstånd hos materia,30,2
+14,"Hur många atomer finns i en vattenmolekyl, H2O?",3,2,1,4,20,1
+15,Vilket av ämnena består inte av molekyler?,Vatten,Syrgas,Vattenånga,Guld,20,4
+16,Vad består metaller som järn och guld av?,Molekyler med två atomer,Flera blandade gaser,Atomer som sitter ihop i ett gitter,Bara vatten,30,3
+17,Ungefär hur många sorters atomer (grundämnen) finns det?,Ungefär 10,Drygt 100,Över 10 000,Bara tre,20,2
+18,Vilken ordning går från stort till litet?,"Materia, material, rena ämnen, molekyler, atomer","Atomer, molekyler, rena ämnen, material, materia","Material, materia, atomer, molekyler, rena ämnen","Materia, atomer, molekyler, material, rena ämnen",40,1
+19,Vilket påstående är sant?,Alla ämnen består av molekyler,Alla material är rena ämnen,Atomer är större än molekyler,Ett rent ämne kan bestå av molekyler eller av atomer,40,4
+20,Hur räknar du ut densitet?,Volym delat med massa,Massa gånger volym,Massa delat med volym,Massa minus volym,20,3
+21,Vilken enhet används ofta för densitet?,cm³/g,g/cm³,g/s,°C,20,2
+22,Ett metallstycke har massan 54 g och volymen 20 cm³. Vilken densitet har det?,"2,7 g/cm³",34 g/cm³,"0,37 g/cm³",1 080 g/cm³,40,1
+23,Ett föremål har massan 120 g och volymen 40 cm³. Vilken densitet har det?,80 g/cm³,"0,33 g/cm³",4 800 g/cm³,3 g/cm³,40,4
+24,Hur många cm³ är 1 ml?,10 cm³,100 cm³,1 cm³,"0,1 cm³",20,3
+25,Hur mäter du volymen av en sten med oregelbunden form?,Mäter den med linjal,Lägger den i vatten och läser av hur nivån stiger,Väger den,Värmer den,30,2
+26,Vattennivån stiger från 50 ml till 70 ml när en sten läggs i. Vilken volym har stenen?,20 cm³,120 cm³,70 cm³,50 cm³,40,1
+27,Vilket av ämnena har högst densitet?,Bly,Järn,Aluminium,Guld,20,4
+28,Vilket av ämnena har lägst densitet?,Etanol,Olivolja,Luft,Is,20,3
+29,"Is (0,92 g/cm³) läggs i vatten (ca 1,0 g/cm³). Vad händer?",Isen sjunker,Isen flyter,Isen löser sig direkt,Isen blir tyngre,20,2
+30,"En järnbult (7,8 g/cm³) läggs i vatten. Vad händer?",Den sjunker eftersom densiteten är högre,Den flyter eftersom järn är hårt,Den flyter eftersom den är liten,Den sjunker bara om den är stor,30,1
+31,När flyter ett föremål i en vätska?,När det är litet,När det väger lite,När dess densitet är högre än vätskans,När dess densitet är lägre än vätskans,30,4
+32,Vad avgör om ett föremål flyter eller sjunker?,Vikten,Storleken,Densiteten,Färgen,20,3
+33,Varför är det lättare att flyta i havet än i en insjö?,Havet är djupare,Havsvatten har högre densitet än sötvatten,Havet är kallare,Havsvatten har lägre densitet,30,2
+34,Vad är smältpunkt?,Temperaturen då ett fast ämne blir flytande,Temperaturen då en vätska blir gas,Temperaturen då en gas blir vätska,Temperaturen då en vätska blir fast,30,1
+35,Vad är kokpunkt?,Temperaturen då ett fast ämne smälter,Temperaturen då en gas blir vätska,Temperaturen då en vätska fryser,Temperaturen då en vätska kokar och blir gas,30,4
+36,Vid vilken temperatur kokar vatten?,0 °C,78 °C,100 °C,1 000 °C,20,3
+37,Vilken kokpunkt har etanol?,100 °C,78 °C,−114 °C,0 °C,20,2
+38,Vilket av ämnena har lägst smältpunkt?,Etanol (−114 °C),Is (0 °C),Paraffin (ca 52 °C),Tenn (232 °C),20,1
+39,Vilket ämne är fortfarande fast vid 500 °C?,Bly,Zink,Tenn,Aluminium,30,4
+40,Vad gäller för smältpunkt och kokpunkt hos rena ämnen?,De varierar med mängden,De saknas,De har bestämda värden,De är alltid 0 °C och 100 °C,20,3
+41,Vad mäter löslighet?,Hur snabbt ett ämne smälter,Hur mycket som går att lösa i en viss mängd lösningsmedel,Hur tungt ett ämne är,Hur varmt ett ämne blir,30,2
+42,Vilket av ämnena löser sig bäst i vatten?,Socker,Salt,Sand,De löser sig lika bra,20,1
+43,Vilket ämne är olösligt i vatten?,Salt,Socker,"Inget, alla ämnen löser sig",Sand,20,4
+44,Vad kallas en lösning som inte kan ta emot mer löst ämne?,Utspädd,Homogen,Mättad,Rent ämne,20,3
+45,Hur löser sig de flesta fasta ämnen?,Bättre i kallt vatten,Oftast bättre i varmt vatten än i kallt,Lika bra vid alla temperaturer,Bara i kallt vatten,30,2
+46,Hur löser sig gaser i vatten när temperaturen höjs?,De löser sig sämre,De löser sig bättre,De löser sig lika bra,De bildar alltid fast ämne,20,1
+47,Vilken av dessa är en idé i partikelmodellen?,Partiklarna rör sig bara i gaser,Mellan partiklarna finns luft,Allt består av en enda sorts partikel,Partiklarna är hela tiden i rörelse,30,4
+48,Vad finns mellan partiklarna enligt partikelmodellen?,Luft,Vatten,Tomrum,Fler partiklar,20,3
+49,Vad händer med partiklarnas rörelse när temperaturen höjs?,De rör sig långsammare,De rör sig snabbare,Ingenting,De slutar röra sig,20,2
+50,Hur ligger partiklarna i ett fast ämne?,Tätt i ett mönster och vibrerar på sin plats,De glider förbi varandra,Långt ifrån varandra,De rör sig fritt åt alla håll,30,1
+51,I vilket tillstånd glider partiklarna förbi varandra?,Fast,Gas,Alla tillstånd,Vätska,20,4
+52,Varför fyller en gas hela kärlet?,Partiklarna är tyngre än i en vätska,Partiklarna står tätt i ett mönster,Partiklarna rör sig snabbt åt alla håll,Gasen har en bestämd form,30,3
+53,Varför kan man trycka ihop en gas men knappt en vätska?,Gas har tyngre partiklar,Gas har mycket tomrum mellan partiklarna,Vätska har inga partiklar,Gaspartiklar står stilla,30,2
+54,Vad kallas det när ett fast ämne blir flytande?,Smältning,Stelning,Förångning,Kondensation,20,1
+55,Vad kallas det när en gas blir vätska?,Förångning,Sublimering,Smältning,Kondensation,20,4
+56,Vad kallas det när ett fast ämne blir gas direkt?,Förångning,Smältning,Sublimering,Kondensation,20,3
+57,Vad är skillnaden mellan avdunstning och kokning?,Avdunstning kräver 100 °C,"Avdunstning sker vid ytan, kokning i hela vätskan",Kokning sker bara vid ytan,Det är samma sak,30,2
+58,Vad händer med temperaturen medan ett ämne smälter?,Den ligger still,Den fortsätter stiga,Den sjunker,Den dubbleras,20,1
+59,Varför ligger temperaturen still medan ett ämne smälter?,Partiklarna slutar röra sig,Värmen försvinner ut i luften,Ämnet blir kallare,Värmen går åt till att bryta loss partiklarna,30,4
+60,Vad kallas det när partiklar sprids bland andra partiklar?,Tryck,Kondensation,Diffusion,Densitet,20,3
+61,I vilket tillstånd är diffusion snabbast?,Vätska,Gas,Fast ämne,Lika snabb i alla,20,2
+62,Vad orsakar en gass tryck?,Partiklar som slår mot kärlets väggar,Att gasen väger mycket,Att gasen kyls,Att partiklarna står stilla,30,1
+63,Vad händer med trycket om du värmer en gas i en sluten burk?,Trycket minskar,Ingenting,Gasen blir vätska,Trycket ökar,20,4
+64,Vad förklarar partikelmodellen inte enkelt?,Varför is är hård,Varför en gas kan tryckas ihop,"Ämnets färg, lukt och smak",Varför vatten rinner,30,3
+65,Stämmer det att partiklarna i ett fast ämne står helt stilla?,"Ja, de står helt stilla","Nej, de vibrerar på sin plats","Nej, de rör sig fritt","Ja, men bara i metaller",20,2
+66,Vad är ett rent ämne?,Ett ämne med bara en sorts partiklar,En blandning av två ämnen,Ett ämne som är kallt,Ett ämne utan smak,20,1
+67,Vilket av dessa är en blandning?,Destillerat vatten,Järn,Socker,Mjölk,20,4
+68,Vad är en homogen blandning?,Delarna syns tydligt,Den innehåller bara ett ämne,Den ser likadan ut överallt,Den innehåller alltid en gas,20,3
+69,Vilket är en heterogen blandning?,Saltvatten,Sand i vatten,Luft,Mässing,20,2
+70,"I saltvatten, vad kallas saltet?",Löst ämne,Lösningsmedel,Legering,Lösning,20,1
+71,"I saltvatten, vad kallas vattnet?",Löst ämne,Legering,Rent ämne,Lösningsmedel,20,4
+72,Vad är mässing?,En legering av koppar och tenn,Ett rent grundämne,En legering av koppar och zink,En lösning av salt i vatten,30,3
+73,Du löser 5 g salt i 100 g vatten. Hur mycket väger saltvattnet?,95 g,105 g,100 g,500 g,30,2
+74,Är det en kemisk reaktion att blanda ämnen?,"Nej, ämnena finns kvar","Ja, nya ämnen bildas","Ja, ämnena försvinner",Bara om det blir varmt,20,1
+75,Sockret har löst sig i vattnet. Vad har hänt med det?,Sockret har försvunnit,Sockret har blivit till vatten,Sockret har blivit lättare,Sockerpartiklarna finns kvar bland vattenpartiklarna,30,4
+76,Vad är luft?,Ett rent ämne,En heterogen blandning,En homogen blandning av flera gaser,Ett fast ämne,20,3
+77,Hur kan du se om ett prov är rent?,Titta på färgen,Se om smältpunkten och kokpunkten är bestämda,Väga det,Lukta på det,30,2

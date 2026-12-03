@@ -229,6 +229,7 @@ add("Labb", "2.2 Separera sand, salt och vatten", f"Kapitel {NR} · Delområde 2
  + steps(["Varför fungerade filtreringen på sanden men inte på saltet?", "Hur mycket av sanden och saltet fick du tillbaka? Vilka felkällor kan förklara skillnaden?", "Vilka band fick du i kromatografin? Vad säger det om pennornas färger?"], True))
 
 SAMMAN = ["<strong>Materia</strong> är allt som har massa och tar plats. Materia finns som fast, flytande eller gas (tillstånd).",
+          "Begreppen hör ihop som steg från stort till litet: <strong>materia → material / blandningar → rena ämnen → molekyler → atomer</strong>. Ett <strong>material</strong> är materia vi använder, ofta en blandning. En <strong>molekyl</strong> är två eller flera atomer som sitter ihop. <strong>Atomer</strong> är de minsta kemiska byggstenarna. Metaller består av atomer, inte molekyler.",
           "Ett <strong>ämne</strong> känns igen på sina egenskaper: <strong>densitet</strong>, <strong>smältpunkt</strong>, <strong>kokpunkt</strong> och <strong>löslighet</strong>.",
           "<strong>Densitet</strong> = massa / volym. Ett föremål flyter i en vätska om dess densitet är lägre än vätskans.",
           "<strong>Partikelmodellen</strong>: allt består av partiklar som rör sig, med tomrum emellan. I fasta ämnen ligger de tätt och ordnat, i vätskor nära men oordnat, i gaser långt isär.",
@@ -240,14 +241,14 @@ SAMMAN = ["<strong>Materia</strong> är allt som har massa och tar plats. Materi
           "<strong>Filtrering</strong> skiljer fast från vätska, <strong>indunstning</strong> får tillbaka löst ämne, <strong>destillation</strong> utnyttjar olika kokpunkter och <strong>kromatografi</strong> skiljer ämnen som vandrar olika långt.",
           "Ämnen <strong>identifieras</strong> genom att mäta flera egenskaper. En <strong>fällning</strong> är ett fast ämne som bildas när lösningar blandas. En analys har gränser."]
 
-BEGR = [("Avdunstning", "Förångning som sker vid vätskans yta."), ("Blandning", "Innehåller minst två ämnen."), ("Densitet", "Massa per volym."), ("Destillation", "Separation som utnyttjar olika kokpunkter."),
+BEGR = [("Atom", "Minsta kemiska byggstenen, t.ex. en syreatom."), ("Avdunstning", "Förångning som sker vid vätskans yta."), ("Blandning", "Innehåller minst två ämnen."), ("Densitet", "Massa per volym."), ("Destillation", "Separation som utnyttjar olika kokpunkter."),
         ("Diffusion", "Partiklar som sprider sig bland andra partiklar."), ("Fällning", "Fast ämne som bildas när lösningar blandas."), ("Filtrering", "Separation av olösligt fast ämne och vätska."),
         ("Gas", "Tillstånd där partiklarna är långt ifrån varandra."), ("Heterogen blandning", "Blandning där delarna syns eller kan skiljas åt."), ("Homogen blandning", "Blandning som ser likadan ut överallt."),
         ("Kokpunkt", "Temperaturen då en vätska kokar."), ("Kondensation", "Gas blir vätska."), ("Kromatografi", "Separation av ämnen som vandrar olika långt."), ("Legering", "Blandning av metaller."),
         ("Löslighet", "Hur mycket som går att lösa i ett lösningsmedel."), ("Lösning", "Homogen blandning av löst ämne och lösningsmedel."), ("Materia", "Allt som har massa och tar plats."),
-        ("Mättad lösning", "Lösning som inte kan lösa mer."), ("Partikelmodellen", "Modell där allt består av små partiklar i rörelse."), ("Rent ämne", "Består av en sorts partikel."),
+        ("Material", "Materia som vi använder, ofta en blandning."), ("Molekyl", "Två eller flera atomer som sitter ihop."), ("Mättad lösning", "Lösning som inte kan lösa mer."), ("Partikelmodellen", "Modell där allt består av små partiklar i rörelse."), ("Rent ämne", "Består av en sorts partikel."),
         ("Smältpunkt", "Temperaturen då ett fast ämne smälter."), ("Sublimering", "Fast ämne blir gas direkt."), ("Tillstånd", "Fast, flytande eller gas."), ("Tryck", "Gaspartiklarnas slag mot väggarna."),
-        ("Vattenförskjutning", "Metod att mäta volym.")]
+        ("Vattenförskjutning", "Metod att mäta volym."), ("Ämne", "En sorts materia med bestämda egenskaper.")]
 
 TEST = [
  ("A", "Ett föremål har massan 40 g och volymen 5 cm³. Vilken densitet har det?", ["A 0,125 g/cm³", "B 8 g/cm³", "C 35 g/cm³", "D 200 g/cm³"], 1, 0),

@@ -14,6 +14,19 @@ q("Vilket av dessa är ett material?", "Trä", ["Vatten", "Järn", "Socker"])
 q("Vad kallas partikelmodellen?", "En förenklad bild som förklarar hur ämnen beter sig", ["Ett experiment", "En mätning", "En lag som alltid stämmer"], 30)
 q("Är is och vattenånga samma ämne som flytande vatten?", "Ja, bara i olika tillstånd", ["Nej, tre olika ämnen", "Nej, bara flytande är vatten", "Bara is och vatten är samma"], 30)
 q("En liten och en stor bit aluminium jämförs. Vad gäller för densiteten?", "Den är lika stor", ["Den stora biten har högre", "Den lilla biten har högre", "Det går inte att veta"], 30)
+# --- Stegen från stort till litet ---
+q("Vilket av begreppen är det bredaste?", "Materia", ["Material", "Ämne", "Molekyl"])
+q("Vad är ett material?", "Materia som vi har valt ut eller bearbetat för att använda", ["Allt som har massa och tar plats", "En av de minsta kemiska byggstenarna", "Två atomer som sitter ihop"], 30)
+q("Vilket är oftast en blandning av flera ämnen?", "Ett material, till exempel trä", ["En atom", "Guld", "En vattenmolekyl"])
+q("Vilket av dessa är ett rent ämne?", "Guld", ["Luft", "Trä", "Havsvatten"])
+q("Vad är en molekyl?", "Två eller flera atomer som sitter ihop", ["En blandning av två ämnen", "Den minsta delen av en atom", "Ett ämne i gasform"], 30)
+q("Vad är en atom?", "En av de minsta kemiska byggstenarna", ["Två molekyler som sitter ihop", "En blandning av metaller", "Ett tillstånd hos materia"], 30)
+q("Hur många atomer finns i en vattenmolekyl, H2O?", "3", ["2", "1", "4"])
+q("Vilket av ämnena består inte av molekyler?", "Guld", ["Vatten", "Syrgas", "Vattenånga"])
+q("Vad består metaller som järn och guld av?", "Atomer som sitter ihop i ett gitter", ["Molekyler med två atomer", "Flera blandade gaser", "Bara vatten"], 30)
+q("Ungefär hur många sorters atomer (grundämnen) finns det?", "Drygt 100", ["Ungefär 10", "Över 10 000", "Bara tre"])
+q("Vilken ordning går från stort till litet?", "Materia, material, rena ämnen, molekyler, atomer", ["Atomer, molekyler, rena ämnen, material, materia", "Material, materia, atomer, molekyler, rena ämnen", "Materia, atomer, molekyler, material, rena ämnen"], 40)
+q("Vilket påstående är sant?", "Ett rent ämne kan bestå av molekyler eller av atomer", ["Alla ämnen består av molekyler", "Alla material är rena ämnen", "Atomer är större än molekyler"], 40)
 # --- Densitet ---
 q("Hur räknar du ut densitet?", "Massa delat med volym", ["Volym delat med massa", "Massa gånger volym", "Massa minus volym"])
 q("Vilken enhet används ofta för densitet?", "g/cm³", ["cm³/g", "g/s", "°C"])
@@ -86,7 +99,7 @@ q("Är det en kemisk reaktion att blanda ämnen?", "Nej, ämnena finns kvar", ["
 q("Sockret har löst sig i vattnet. Vad har hänt med det?", "Sockerpartiklarna finns kvar bland vattenpartiklarna", ["Sockret har försvunnit", "Sockret har blivit till vatten", "Sockret har blivit lättare"], 30)
 q("Vad är luft?", "En homogen blandning av flera gaser", ["Ett rent ämne", "En heterogen blandning", "Ett fast ämne"])
 q("Hur kan du se om ett prov är rent?", "Se om smältpunkten och kokpunkten är bestämda", ["Titta på färgen", "Väga det", "Lukta på det"], 30)
-assert len(Q) >= 55, len(Q)
+assert len(Q) >= 70, len(Q)
 # rätt svar på olika platser
 rows = []
 for i, (t, r, fel, tid) in enumerate(Q):
