@@ -18,7 +18,7 @@ MAL = ["Resonera i flera led: visa hur en sak leder till nästa, med ”eftersom
        "Värdera hur säker en slutsats är: kopplat till mätfel, renhet och metodens gränser.", "Var nyanserad: visa vad partikelmodellen kan förklara, vad den inte kan och hur den prövas.",
        "Planera en undersökning och förbättra den med ledning av felkällor."]
 MAL_RUBRIK = "SÅ NÅR DU HÖGSTA NIVÅN"
-FUNDERA = "Läs först grundtexten i kapitel 2. Fördjupningen bygger på begreppen densitet, partikelmodellen, tillståndsförändringar, lösning, filtrering, destillation, kromatografi och fällning."
+FUNDERA = "Läs först grundtexten i kapitel 2. Fördjupningen bygger på begreppen materia, material, ämne, molekyl och atom, samt densitet, partikelmodellen, tillståndsförändringar, lösning, filtrering, destillation, kromatografi och fällning."
 D = {"2.1": "Ämnen, blandningar och partikelmodellen", "2.2": "Separations- och analysmetoder"}
 
 S = []; FOOTS = []
@@ -53,7 +53,10 @@ add("F2.1.3", "Löslighet och mättade lösningar", "2.1",
        [begrepp([("Omättad lösning", "Det går att lösa mer."), ("Mättad lösning", "Det går inte att lösa mer vid den temperaturen."), ("Utfällning av kristaller", "Löst ämne som blir fast när det inte längre får plats i lösningen.")]),
         box("tank", "Tänk efter", "<p>Du löser socker i hett te tills det inte går mer, och låter teet svalna. Vad kan hända? Förklara med löslighet.</p>")])
  + "<h3>Mättad lösning och partiklar</h3>"
- + "<p>Med partikelmodellen: i en lösning blandas partiklarna från det lösta ämnet med vattnets partiklar. Det finns en gräns för hur många lösta partiklar vattnet kan ta emot och hålla kvar. När gränsen nås stannar fler partiklar i den fasta fasen. Samtidigt lämnar partiklar fortfarande den fasta ytan och andra återvänder dit, så det är i jämvikt: lika många lämnar som kommer tillbaka. Det är en förklaringsmodell, inte något som syns direkt.</p>")
+ + "<p>Med partikelmodellen: i en lösning blandas partiklarna från det lösta ämnet med vattnets partiklar. Det finns en gräns för hur många lösta partiklar vattnet kan ta emot och hålla kvar. När gränsen nås stannar fler partiklar i den fasta fasen. Samtidigt lämnar partiklar fortfarande den fasta ytan och andra återvänder dit, så det är i jämvikt: lika många lämnar som kommer tillbaka. Det är en förklaringsmodell, inte något som syns direkt.</p>"
+ + "<h3>Begreppen på olika nivåer</h3>"
+ + "<p>I grundtexten ordnades begreppen från stort till litet: materia → material / blandningar → rena ämnen → molekyler → atomer. Det är en förenkling som går att pröva. Saltvatten är en blandning, eftersom det innehåller minst två ämnen. Vatten i det är ett rent ämne som består av molekyler. Guld är ett rent ämne som består av atomer utan att bilda molekyler. Kedjan stämmer alltså inte som en rak linje för alla ämnen: ett rent ämne kan bestå av molekyler eller av atomer, och i kapitel 4 får du se en tredje sort, joner.</p>"
+ + box("tank", "Tänk efter", "<p>Välj tre ämnen, till exempel luft, syrgas och aluminium. Placera in dem i kedjan och förklara på vilken nivå du beskriver var och en: som materia, blandning, rent ämne, molekyl eller atom. Förklara också var kedjan blir en förenkling.</p>"))
 
 add("F2.2.1", "Renhet och utbyte", "2.2",
  "<p>I labben 2.2 vägde du sand och salt före och efter separationen. Här tittar vi på vad skillnaden i massa säger.</p>"

@@ -17,6 +17,7 @@ SVAR = {
  ("Rena ämnen och blandningar", 2): [True, False, True],
  ("Rena ämnen och blandningar", 3): ["lösningsmedel", "105", "blandning"],
  ("Rena ämnen och blandningar", 4): "Ett exempel är läsk, som är en blandning av vatten, socker och kolsyra.",
+ ("Rena ämnen och blandningar", 5): ["materia", "molekyl", "atomer"],
  ("Labb 2.1 Densitet och flyta eller sjunka", 1): ["massa", "volym", "densitet"],
  ("Labb 2.1 Densitet och flyta eller sjunka", 2): "Min gissning stämde. Föremålet med lägre densitet än vatten flöt och det med högre sjönk.",
  ("Labb 2.1 Densitet och flyta eller sjunka", 3): "Det beror på att saltvatten har högre densitet än vanligt vatten, så fler föremål har lägre densitet än vätskan.",

@@ -25,6 +25,8 @@ PQ = {
 2: [
  ("mc", "Vad är materia?", "Allt som har massa och tar plats", ["Bara fasta ämnen", "Bara det man kan se", "Bara gaser och vätskor"]),
  ("mc", "Vilka tre tillstånd har materia i vardagen?", "Fast, flytande och gas", ["Varm, kall och ljum", "Hård, mjuk och seg", "Ren, blandad och löst"]),
+ ("mc", "Vilken ordning går från stort till litet?", "Materia, material/blandningar, rena ämnen, molekyler, atomer", ["Atomer, molekyler, rena ämnen, material, materia", "Material, materia, atomer, rena ämnen, molekyler", "Materia, atomer, molekyler, blandningar, rena ämnen"]),
+ ("mc", "Vad är en molekyl?", "Två eller flera atomer som sitter ihop", ["En blandning av två ämnen", "Allt som har massa och tar plats", "Ett ämne som är en gas"]),
  ("mc", "Hur räknar du ut densitet?", "Massa delat med volym", ["Volym delat med massa", "Massa gånger volym", "Massa plus volym"]),
  ("mc", "När flyter ett föremål i en vätska?", "När dess densitet är lägre än vätskans", ["När dess densitet är högre än vätskans", "När det är tyngre än vätskan", "När det har samma färg som vätskan"]),
  ("mc", "Hur ligger partiklarna i ett fast ämne?", "Tätt och ordnat", ["Långt ifrån varandra", "Nära men helt oordnat", "I en enda rad"]),

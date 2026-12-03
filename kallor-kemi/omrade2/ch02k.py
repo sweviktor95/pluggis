@@ -27,7 +27,7 @@ KQ = {
  "Start": [("Vad menas med materia?", "Allt som har massa och tar plats, till exempel fasta föremål, vätskor och gaser som luft."),
            ("Är luft materia? Hur vet du det?", "Ja. Luft har massa och tar plats. Det syns till exempel på att en uppblåst fotboll tar plats och väger mer än en tom."),
            ("Vad säger partikelmodellen om vad allt är uppbyggt av?", "Att allt består av små partiklar som hela tiden rör sig, med tomrum emellan.")],
- "2.1.1": [("Vad är skillnaden mellan ett ämne och ett material?", "Ett ämne är en sorts materia med bestämda egenskaper, t.ex. vatten. Ett material är det något är gjort av och kan vara ett eller flera ämnen, t.ex. trä eller stål."),
+ "2.1.1": [("Vad är skillnaden mellan materia, material och ämne?", "Materia är allt som har massa och tar plats. Material är materia som vi har valt ut eller bearbetat för att använda, t.ex. trä eller stål, ofta en blandning av flera ämnen. Ett ämne är en sorts materia med bestämda egenskaper, t.ex. vatten."),
            ("Hur räknar du ut densitet, och vilka enheter används?", "Densitet = massa / volym. Enheten är gram per kubikcentimeter (g/cm³), eller g/ml."),
            ("Ett metallstycke väger 54 g och har volymen 20 cm³. Vilken densitet har det, och vilket ämne kan det vara?", "54 g / 20 cm³ = 2,7 g/cm³. Det stämmer med aluminium."),
            ("Varför flyter is på vatten?", "Is har lägre densitet (0,92 g/cm³) än flytande vatten (ca 1,0 g/cm³)."),
@@ -43,6 +43,8 @@ KQ = {
            ("Vad är skillnaden mellan en homogen och en heterogen blandning?", "I en homogen blandning ser det likadant ut överallt, du ser inte delarna. I en heterogen blandning kan du se eller skilja delarna."),
            ("Ge ett exempel på en lösning och peka ut lösningsmedel och löst ämne.", "Saltvatten: vatten är lösningsmedlet och salt är det lösta ämnet."),
            ("Vad är en legering?", "En blandning av metaller, till exempel mässing av koppar och zink."),
+           ("Vad är en atom och vad är en molekyl?", "En atom är en av de minsta kemiska byggstenarna, t.ex. en syreatom. En molekyl är två eller flera atomer som sitter ihop, t.ex. vattenmolekylen H<sub>2</sub>O."),
+           ("Skriv begreppen i ordning från stort till litet: atomer, materia, rena ämnen, molekyler, material/blandningar.", "Materia → material / blandningar → rena ämnen → molekyler → atomer."),
            ("Du löser 5 g salt i 100 g vatten. Hur mycket väger lösningen?", "105 g. Massan bevaras när ämnen blandas, ingenting försvinner.")],
  "2.2.1": [("Vilken egenskap utnyttjar du när du filtrerar en blandning?", "Att vissa ämnen är olösliga och partiklarna för stora för att passera filtret, medan det lösta går igenom."),
            ("Vad kallas det som är kvar i filtret, och vad kallas det som rinner igenom?", "Det som är kvar kallas residuet, det som rinner igenom kallas filtratet."),
@@ -77,13 +79,20 @@ add("Start", "Vad är materia?", f"Kapitel {NR} · {NAMN} · Start",
     box("tank", "Tänk efter", "<p>Du har en sluten plastpåse fylld med luft. Vad kan du göra för att visa att luften i påsen har massa och tar plats?</p>")])
  + fig(FIG+"v_oversikt.png", "<b>Bild 2.1</b> Samma ämne i tre tillstånd: is, flytande vatten och vattenånga. Partikelmodellen visar hur partiklarna ligger.", "96%")
  + table(["Delområde", "Du lär dig"],
-         [["<b>2.1</b> Ämnen, blandningar och partikelmodellen", "Egenskaper som densitet, smältpunkt och kokpunkt, partikelmodellen och skillnaden mellan rena ämnen och blandningar. Labb: densitet och flyta eller sjunka."],
+         [["<b>2.1</b> Ämnen, blandningar och partikelmodellen", "Hur begreppen materia, material, ämne, blandning, molekyl och atom hänger ihop. Egenskaper som densitet, smältpunkt och kokpunkt, partikelmodellen och skillnaden mellan rena ämnen och blandningar. Labb: densitet och flyta eller sjunka."],
           ["<b>2.2</b> Separations- och analysmetoder", "Filtrering, avdunstning, destillation, kromatografi och fällning, och hur man identifierar ämnen. Labb: separera sand, salt och vatten."]])
  + kq("Start"))
 
 # ------------------------------------------------------------------ 2.1.1
 add("2.1.1", "Ämnen och material", f"Kapitel {NR} · Delområde 2.1 {DELOMR['2.1']} · Ämnen och material",
- "<p>Ett <strong class='green'>ämne</strong> är en sorts materia med bestämda egenskaper, till exempel vatten, järn eller socker. Ett <strong class='green'>material</strong> är det något är gjort av, till exempel trä, glas eller stål. Ett material kan bestå av ett ämne eller av flera ämnen.</p>"
+ row("<p>Tre begrepp låter lika men betyder olika saker: <strong class='green'>materia</strong>, <strong class='green'>material</strong> och <strong class='green'>ämne</strong>. Du kan se dem som steg på en trappa, från det största till det minsta. Här tar vi de första stegen. I 2.1.2 kommer molekyler och atomer, och i slutet av 2.1.3 samlar vi alla stegen i en kedja.</p>"
+     "<p>Tumregeln: <b>materia</b> är den stora samlingen av allt som finns. <b>Material</b> är den del av materian som vi människor använder. <b>Ämnen</b> är det som materialen är gjorda av.</p>",
+   [begrepp([("Materia", "Allt som har massa och tar plats."), ("Material", "Materia som vi har valt ut eller bearbetat för att använda."), ("Ämne", "En sorts materia med bestämda egenskaper.")]),
+    box("tank", "Tänk efter", "<p>Trä är en materia och ett material. Är trä också ett rent ämne? Motivera.</p>")])
+ + table(["Steg", "Begrepp", "Vad är det?", "Exempel"],
+         [["1", "<b>Materia</b>", "Allt som har massa och tar plats, oavsett om det är fast, flytande eller gas. Det bredaste begreppet av dem alla.", "Luft, vatten, trä, stål, du själv"],
+          ["2", "<b>Material</b>", "Materia som vi människor har valt ut eller bearbetat för att använda till något. Ett material kan bestå av ett enda ämne, men oftast är det en blandning av flera.", "Trä, stål, plast, betong, glas"],
+          ["3", "<b>Ämne</b>", "En sorts materia med en bestämd sammansättning och bestämda egenskaper. Består det av bara en sorts partiklar kallas det ett <b>rent ämne</b>.", "Rent vatten, guld, syrgas, socker"]], "tbl")
  + "<p>Ämnen känner vi igen på sina <strong class='green'>egenskaper</strong>. Sinnena kan lura oss, så det är bättre att mäta. Ett ämne har samma värden oavsett hur stort provet är: en liten och en stor bit aluminium har samma densitet. Vi går igenom <b>densitet</b> först, eftersom den räcker för att förutsäga om något flyter. Därefter kommer tre egenskaper till i korthet: smältpunkt, kokpunkt och löslighet.</p>"
  + "<h3>Densitet</h3>"
  + roww("<p><strong class='green'>Densitet</strong> säger hur mycket massa ett ämne har per volym. Du räknar ut den så här:</p>"
@@ -111,8 +120,10 @@ add("2.1.1", "Ämnen och material", f"Kapitel {NR} · Delområde 2.1 {DELOMR['2.
 add("2.1.2", "Partikelmodellen", f"Kapitel {NR} · Delområde 2.1 {DELOMR['2.1']} · Partikelmodellen",
  row("<p>Hur kan man förklara att is är hård, vatten rinner och ånga fyller hela rummet? <strong class='green'>Partikelmodellen</strong> ger ett svar. Den bygger på tre idéer:</p>"
      + bullets(["Allt består av mycket små <strong class='green'>partiklar</strong>.", "Partiklarna är hela tiden i <strong class='green'>rörelse</strong>. Ju högre temperatur, desto snabbare rör de sig.", "Mellan partiklarna finns <strong class='green'>tomrum</strong>, och partiklarna påverkar varandra med krafter."])
-     + "<p>Vad en partikel är beror på ämnet. Det kan vara en atom eller en molekyl. Du lär dig mer om atomer i kapitel 3 och om molekyler och joner i kapitel 4. Här ritar vi alla partiklar som runda kulor.</p>",
-   [begrepp([("Partikelmodellen", "Modell där allt består av små partiklar som rör sig."), ("Tillstånd", "Fast, flytande eller gas."), ("Diffusion", "Partiklar sprider sig själva ut bland andra partiklar.")])])
+     + "<h3>Vad är en partikel? Atomer och molekyler</h3>"
+     "<p>Vad en partikel är beror på ämnet. <strong class='green'>Atomer</strong> är de minsta kemiska byggstenarna. Det finns drygt 100 olika sorters atomer, som kallas grundämnen, till exempel kol, väte, syre och järn. När två eller flera atomer sitter ihop bildar de en <strong class='green'>molekyl</strong>, till exempel en vattenmolekyl, H<sub>2</sub>O: två väteatomer och en syreatom. Många ämnen är uppbyggda av molekyler, till exempel vatten och syrgas.</p>"
+     "<p>Alla ämnen består inte av molekyler. Metaller som guld och järn består i stället av atomer som sitter ihop i ett stort gitter. Du lär dig mer om atomer i kapitel 3 och om molekyler och joner i kapitel 4. Här ritar vi alla partiklar som runda kulor.</p>",
+   [begrepp([("Partikelmodellen", "Modell där allt består av små partiklar som rör sig."), ("Tillstånd", "Fast, flytande eller gas."), ("Diffusion", "Partiklar sprider sig själva ut bland andra partiklar."), ("Atom", "Minsta kemiska byggstenen, t.ex. en syreatom."), ("Molekyl", "Två eller flera atomer som sitter ihop, t.ex. H<sub>2</sub>O.")])])
  + fig(FIG+"v_partikel.png", "<b>Bild 2.4</b> Partikelmodellen för fast ämne, vätska och gas.", "100%")
  + "<h3>Fast, flytande och gas</h3>"
  + table(["", "Fast ämne", "Vätska", "Gas"],
@@ -134,7 +145,7 @@ add("2.1.2", "Partikelmodellen", f"Kapitel {NR} · Delområde 2.1 {DELOMR['2.1']
 
 # ------------------------------------------------------------------ 2.1.3
 add("2.1.3", "Rena ämnen och blandningar", f"Kapitel {NR} · Delområde 2.1 {DELOMR['2.1']} · Rena ämnen och blandningar",
- row("<p>Ett <strong class='green'>rent ämne</strong> består av bara en sorts partiklar. Destillerat vatten och bordssalt är nästan rena ämnen. En <strong class='green'>blandning</strong> innehåller minst två ämnen. De flesta saker du möter är blandningar: luft, mjölk, saltvatten, jord, choklad.</p>"
+ row("<p>Ett <strong class='green'>rent ämne</strong> består av bara en sorts partiklar: antingen bara en sorts molekyler, till exempel vatten eller syrgas, eller bara en sorts atomer, till exempel guld. Destillerat vatten och bordssalt är nästan rena ämnen. En <strong class='green'>blandning</strong> innehåller minst två ämnen. De flesta saker du möter är blandningar: luft, mjölk, saltvatten, jord, choklad.</p>"
      "<p>Ett rent ämne har en bestämd smältpunkt och kokpunkt. För en blandning varierar de med hur mycket av varje ämne som ingår. Därför kan man använda dem för att se om ett prov är rent.</p>",
    [begrepp([("Rent ämne", "Består av bara en sorts partikel."), ("Blandning", "Innehåller minst två ämnen."), ("Lösning", "Homogen blandning av ett löst ämne i ett lösningsmedel.")])])
  + fig(FIG+"v_blandning.png", "<b>Bild 2.7</b> Partikelbilder: ett rent ämne, en homogen blandning (lösning) och en heterogen blandning.", "64%")
@@ -145,6 +156,16 @@ add("2.1.3", "Rena ämnen och blandningar", f"Kapitel {NR} · Delområde 2.1 {DE
         [])
  + "<h3>Vad händer när ämnen blandas?</h3>"
  + "<p>När du blandar ämnen försvinner ingenting. Ämnena finns kvar som de var och går i princip att få tillbaka, så vi kan skilja dem åt (delområde 2.2). Att blanda är inte en kemisk reaktion (se kapitel 4). Därför är <b>massan</b> lika stor före och efter: löser du 5 g salt i 100 g vatten får du 105 g saltvatten.</p>"
+ + "<h3>Sammanfattning: från stort till litet</h3>"
+ + "<p>Nu har du mött alla stegen. Du kan se dem som en kedja från det mest övergripande till det minsta:</p>"
+ + box("begrepp", "Kedjan", "<p style='text-align:center;font-size:1.15em'><b>Materia → Material / Blandningar → Rena ämnen → Molekyler → Atomer</b></p>")
+ + table(["Steg", "Begrepp", "Kort förklaring", "Exempel"],
+         [["1", "<b>Materia</b>", "Allt som har massa och tar plats.", "Luft, vatten, trä, du själv"],
+          ["2", "<b>Material / blandningar</b>", "Materia som vi använder, ofta en blandning av flera ämnen.", "Luft, havsvatten, trä"],
+          ["3", "<b>Rena ämnen</b>", "Består av bara en sorts partiklar.", "Rent vatten, guld, syrgas"],
+          ["4", "<b>Molekyler</b>", "Två eller flera atomer som sitter ihop.", "Vattenmolekylen H<sub>2</sub>O"],
+          ["5", "<b>Atomer</b>", "De minsta kemiska byggstenarna. Drygt 100 sorter (grundämnen).", "Kol, väte, syre, järn"]], "tbl")
+ + "<p class='note'>Kedjan är en förenkling. Alla ämnen består inte av molekyler: metaller som guld och järn består av atomer som sitter ihop i ett gitter. Vill man gå ännu djupare finns det mindre delar inuti atomen, elementarpartiklarna protoner, neutroner och elektroner. Du lär dig om dem i kapitel 3.</p>"
  + kq("2.1.3"))
 
 # ------------------------------------------------------------------ Labb 2.1
@@ -229,6 +250,7 @@ add("Labb", "2.2 Separera sand, salt och vatten", f"Kapitel {NR} · Delområde 2
  + steps(["Varför fungerade filtreringen på sanden men inte på saltet?", "Hur mycket av sanden och saltet fick du tillbaka? Vilka felkällor kan förklara skillnaden?", "Vilka band fick du i kromatografin? Vad säger det om pennornas färger?"], True))
 
 SAMMAN = ["<strong>Materia</strong> är allt som har massa och tar plats. Materia finns som fast, flytande eller gas (tillstånd).",
+          "Begreppen hör ihop som steg från stort till litet: <strong>materia → material / blandningar → rena ämnen → molekyler → atomer</strong>. Ett <strong>material</strong> är materia vi använder, ofta en blandning. En <strong>molekyl</strong> är två eller flera atomer som sitter ihop. <strong>Atomer</strong> är de minsta kemiska byggstenarna. Metaller består av atomer, inte molekyler.",
           "Ett <strong>ämne</strong> känns igen på sina egenskaper: <strong>densitet</strong>, <strong>smältpunkt</strong>, <strong>kokpunkt</strong> och <strong>löslighet</strong>.",
           "<strong>Densitet</strong> = massa / volym. Ett föremål flyter i en vätska om dess densitet är lägre än vätskans.",
           "<strong>Partikelmodellen</strong>: allt består av partiklar som rör sig, med tomrum emellan. I fasta ämnen ligger de tätt och ordnat, i vätskor nära men oordnat, i gaser långt isär.",
@@ -240,14 +262,14 @@ SAMMAN = ["<strong>Materia</strong> är allt som har massa och tar plats. Materi
           "<strong>Filtrering</strong> skiljer fast från vätska, <strong>indunstning</strong> får tillbaka löst ämne, <strong>destillation</strong> utnyttjar olika kokpunkter och <strong>kromatografi</strong> skiljer ämnen som vandrar olika långt.",
           "Ämnen <strong>identifieras</strong> genom att mäta flera egenskaper. En <strong>fällning</strong> är ett fast ämne som bildas när lösningar blandas. En analys har gränser."]
 
-BEGR = [("Avdunstning", "Förångning som sker vid vätskans yta."), ("Blandning", "Innehåller minst två ämnen."), ("Densitet", "Massa per volym."), ("Destillation", "Separation som utnyttjar olika kokpunkter."),
+BEGR = [("Atom", "Minsta kemiska byggstenen, t.ex. en syreatom."), ("Avdunstning", "Förångning som sker vid vätskans yta."), ("Blandning", "Innehåller minst två ämnen."), ("Densitet", "Massa per volym."), ("Destillation", "Separation som utnyttjar olika kokpunkter."),
         ("Diffusion", "Partiklar som sprider sig bland andra partiklar."), ("Fällning", "Fast ämne som bildas när lösningar blandas."), ("Filtrering", "Separation av olösligt fast ämne och vätska."),
         ("Gas", "Tillstånd där partiklarna är långt ifrån varandra."), ("Heterogen blandning", "Blandning där delarna syns eller kan skiljas åt."), ("Homogen blandning", "Blandning som ser likadan ut överallt."),
         ("Kokpunkt", "Temperaturen då en vätska kokar."), ("Kondensation", "Gas blir vätska."), ("Kromatografi", "Separation av ämnen som vandrar olika långt."), ("Legering", "Blandning av metaller."),
         ("Löslighet", "Hur mycket som går att lösa i ett lösningsmedel."), ("Lösning", "Homogen blandning av löst ämne och lösningsmedel."), ("Materia", "Allt som har massa och tar plats."),
-        ("Mättad lösning", "Lösning som inte kan lösa mer."), ("Partikelmodellen", "Modell där allt består av små partiklar i rörelse."), ("Rent ämne", "Består av en sorts partikel."),
+        ("Material", "Materia som vi använder, ofta en blandning."), ("Molekyl", "Två eller flera atomer som sitter ihop."), ("Mättad lösning", "Lösning som inte kan lösa mer."), ("Partikelmodellen", "Modell där allt består av små partiklar i rörelse."), ("Rent ämne", "Består av en sorts partikel."),
         ("Smältpunkt", "Temperaturen då ett fast ämne smälter."), ("Sublimering", "Fast ämne blir gas direkt."), ("Tillstånd", "Fast, flytande eller gas."), ("Tryck", "Gaspartiklarnas slag mot väggarna."),
-        ("Vattenförskjutning", "Metod att mäta volym.")]
+        ("Vattenförskjutning", "Metod att mäta volym."), ("Ämne", "En sorts materia med bestämda egenskaper.")]
 
 TEST = [
  ("A", "Ett föremål har massan 40 g och volymen 5 cm³. Vilken densitet har det?", ["A 0,125 g/cm³", "B 8 g/cm³", "C 35 g/cm³", "D 200 g/cm³"], 1, 0),
@@ -344,6 +366,7 @@ ADD = {
    + gs("<p>Varför går sockret fortare att lösa i varmt te än i kallt? Använd ordet partiklar.</p>")),
  "2.1.3": (tb(["Vad händer med partiklarna när ett fast ämne smälter?", "Förklara med partiklar varför doft sprids i ett rum."]),
    vt("”Om sockret har löst sig har det försvunnit.” Nej. Sockerpartiklarna finns kvar, utspridda bland vattenpartiklarna. Därför väger lösningen lika mycket som vattnet och sockret tillsammans.")
+   + vt("”Alla ämnen består av molekyler.” Nej. Metaller som guld och järn består av atomer som sitter ihop i ett gitter, inte av molekyler.")
    + lost("<p>Sortera: <i>saltvatten</i>, <i>sand i vatten</i>, <i>rent vatten</i>.</p><p>Saltvatten: <b>homogen blandning</b> (lösning), du ser bara en vätska. Sand i vatten: <b>heterogen blandning</b>, du ser sanden. Rent vatten: <b>rent ämne</b>.</p>")
    + fy("<p><b>Halvfärdig uppgift.</b> Sortera: müsli med mjölk: ______. Luft: ______. Syre (bara syre): ______.</p>")
    + gs("<p>Du löser 12 g socker i 200 g vatten. Hur mycket väger lösningen? Hur kan du få tillbaka sockret?</p>")),
