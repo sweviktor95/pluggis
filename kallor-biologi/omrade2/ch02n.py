@@ -126,7 +126,7 @@ add("2.2.1", "Växten som producent", f"Kapitel {NR} · Delområde 2.2 {DELOMR['
         "<p>Glukosen används på tre sätt. En del går till cellandningen för att ge växten energi. En del bygger nya delar, till exempel cellulosa i cellväggarna. Resten lagras, ofta som stärkelse i rötter, frön och knölar. Därför är potatis och spannmål så näringsrika för oss.</p>",
         [begrepp([("Fotosyntes", "Process där växter, alger och vissa bakterier använder ljus, koldioxid och vatten för att bilda glukos och syre."), ("Producent", "Organism som själv bygger sin näring."), ("Klorofyll", "Grönt ämne i kloroplasterna som fångar ljus."), ("Glukos", "Druvsocker, ett enkelt socker.")]),
          box("visste", "Visste du?", "<p>Det kemiska uttrycket är 6 CO₂ + 6 H₂O + ljus → C₆H₁₂O₆ + 6 O₂. Siffrorna visar att atomerna inte försvinner utan bara byter plats.</p>")])
- + fig(FIG+"cellen-fotosyntes.png", "<b>Bild 2.7</b> Fotosyntes och cellandning, två processer som är varandras motsatser. Vi återvänder till bilden i 2.2.3.", "54%")
+ + fig(FIG+"cellen-fotosyntes.png", "<b>Bild 2.7</b> Fotosyntes och cellandning, två processer som är varandras motsatser. Vi återvänder till bilden längre fram i kapitlet.", "54%")
  + box("tank", "Tänk efter", "<p>En frukostflinga innehåller stärkelse som en gång gjordes i en veteplanta. Följ stärkelsen bakåt. Var kommer energin från ursprungligen?</p>")
  + kolla("2.2.1", ["Vilka ämnen behöver en växt för fotosyntes, och vad bildas?", "Var i cellen sker fotosyntesen, och vilket ämne fångar ljuset?", "Varför kallas växter för producenter?", "Vad kan växten göra med glukosen?"]))
 

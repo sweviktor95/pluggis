@@ -102,7 +102,7 @@ add("3.1.1", "Atomen och dess partiklar", f"Kapitel {NR} · Delområde 3.1 {DELO
         [begrepp([("Atomnummer", "Antalet protoner i kärnan."), ("Masstal", "Antal protoner plus antal neutroner."), ("Neutral", "Utan sammanlagd laddning.")])])
  + '<div style="break-inside:avoid">' + table(["Grundämne", "Beteckning", "Atomnummer", "Masstal*", "Neutroner"],
          [["Väte", "H", "1", "1", "0"], ["Helium", "He", "2", "4", "2"], ["Kol", "C", "6", "12", "6"], ["Syre", "O", "8", "16", "8"], ["Natrium", "Na", "11", "23", "12"], ["Järn", "Fe", "26", "56", "30"]], "tbl num") + '</div>'
- + "<p class='note'>*Masstalet är för den vanligaste varianten av atomen. Du lär dig mer om varianter (isotoper) i 3.1.3. Varje grundämne har en kemisk beteckning på en eller två bokstäver, där den första är stor.</p>"
+ + "<p class='note'>*Masstalet är för den vanligaste varianten av atomen. Du lär dig mer om varianter (isotoper) längre fram i kapitlet. Varje grundämne har en kemisk beteckning på en eller två bokstäver, där den första är stor.</p>"
  + "<h3>Elektronerna och skalen</h3>"
  + "<p>Elektronerna ligger i skal runt kärnan, och varje skal rymmer ett bestämt antal. I den förenklade modell som vi använder rymmer det första skalet 2 elektroner och det andra skalet 8. Därefter fylls det tredje skalet, som i den här modellen också rymmer 8 för de första 20 grundämnena. Elektronerna i det yttersta skalet kallas <strong class='green'>valenselektroner</strong>. De är viktiga eftersom de avgör hur ämnet reagerar, vilket du får se i 3.2.</p>"
  + box("tank", "Tänk efter", "<p>En atom har atomnummer 11 och masstal 23. Hur många protoner, neutroner och elektroner har den? Vilket grundämne är det?</p>")
