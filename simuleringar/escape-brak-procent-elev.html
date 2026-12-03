@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Escape room: Procentbankens valv</title>
+<style>
+:root{--bg:#0f1722;--panel:#18232f;--panel2:#223142;--line:#3a5068;--ink:#f1f6fb;--mut:#9fb3c8;--gold:#ffc94d;--ok:#6fe08a;--bad:#ff7a66;--acc:#4dd2e6;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#27405a 0%,var(--bg) 65%);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.app{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+h1,h2,h3{margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px}
+.btn{font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:46px}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#2b2100}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+/* topp */
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:42px;height:42px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:800}
+.brand h1{font-size:1.15rem;letter-spacing:.06em;color:var(--gold)}
+.brand small{display:block;color:var(--mut)}
+.timer{font-family:ui-monospace,Consolas,monospace;font-size:1.5rem;font-weight:800;border:2px solid var(--line);border-radius:12px;padding:2px 14px;background:var(--panel)}
+/* start */
+.start{max-width:640px;margin:7vh auto 0;text-align:center}
+.start h2{font-size:1.9rem;color:var(--gold);margin:6px 0 8px}
+.start p{color:var(--mut);margin:8px 0}
+.vault{width:120px;height:120px;margin:0 auto 6px}
+.fld{display:block;text-align:left;margin:12px 0}
+.fld span{display:block;font-weight:700;margin-bottom:4px}
+.fld input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#0e1620;color:var(--ink);font-size:1.1rem}
+/* rum */
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.rm{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);font-size:.9rem;color:var(--mut);min-height:62px}
+.rm b{display:block;color:var(--ink)}
+.rm.cur{border-color:var(--gold)}
+.rm.done{border-color:var(--ok);color:var(--ok)}
+.rm .lvl{font-size:.8rem}
+@media (max-width:640px){.rooms{grid-template-columns:repeat(2,1fr)}}
+.locks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.lock{min-width:56px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.2rem;font-weight:800;cursor:pointer;position:relative}
+.lock.cur{border-color:var(--gold);box-shadow:0 0 0 3px #ffc94d44}
+.lock.ok{background:#1d3a28;border-color:var(--ok);color:var(--ok)}
+.lock.skip{background:#3a3220;border-color:var(--gold);color:var(--gold)}
+.digit{display:inline-grid;place-items:center;width:34px;height:42px;margin:0 3px;border-radius:8px;border:2px solid var(--line);font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:1.3rem;background:#0e1620;color:var(--mut)}
+.digit.on{border-color:var(--ok);color:var(--ok)}
+.rumhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;padding:2px 12px;border-radius:999px;background:#2a3b4f;color:var(--gold);font-weight:700;font-size:.85rem}
+.q{font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.55;margin:12px 0}
+.q b{color:var(--acc)}
+.fx{display:inline-block;background:#0e1620;border:1px solid var(--line);border-radius:10px;padding:1px 12px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15;font-size:.9em}
+.fr i{font-style:normal;padding:0 .25em}
+.fr i:first-child{border-bottom:.1em solid currentColor}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ans{flex:1 1 180px;min-width:140px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#0e1620;color:var(--ink);font-size:1.25rem}
+.msg{min-height:1.6em;margin:10px 0;font-weight:700}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--gold)}
+.tips{background:#10202e;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;margin:8px 0;color:#d3e6f3}
+.los{background:#1d3a28;border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;margin:8px 0}
+.skipnote{color:var(--mut);font-size:.85rem;margin-top:6px}
+/* overlay */
+.ovl{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:5;padding:16px}
+.ovl .card{max-width:480px;text-align:center}
+.ovl h2{color:var(--gold);margin-bottom:8px}
+/* resultat */
+.res h2{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.7rem;color:var(--acc)}
+.stat span{color:var(--mut);font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{color:var(--mut);font-weight:600}
+.s-ok{color:var(--ok)}.s-skip{color:var(--gold)}.s-fel{color:var(--bad)}
+@media print{body{background:#fff;color:#000}.btn,.top .timer{display:none}.card{border-color:#999;background:#fff}.stat{background:#eee}.stat b{color:#000}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><div class="logo" aria-hidden="true">%</div><div><h1>PROCENTBANKENS VALV</h1><small>Bråk och procent · Matematik 7</small></div></div>
+    <div class="row"><div class="timer" id="timer" aria-label="Tid" hidden>00:00</div><button class="btn ghost" id="bOm" hidden>Börja om</button></div>
+  </div>
+
+  <!-- start -->
+  <section class="card start" id="start">
+    <svg class="vault" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#223142" stroke="#ffc94d" stroke-width="5"/><circle cx="60" cy="60" r="38" fill="#18232f" stroke="#3a5068" stroke-width="3"/><g stroke="#ffc94d" stroke-width="5" stroke-linecap="round"><line x1="60" y1="22" x2="60" y2="40"/><line x1="60" y1="80" x2="60" y2="98"/><line x1="22" y1="60" x2="40" y2="60"/><line x1="80" y1="60" x2="98" y2="60"/></g><circle cx="60" cy="60" r="9" fill="#ffc94d"/></svg>
+    <h2>Fast i valvet!</h2>
+    <p>Du har blivit inlåst i Procentbankens valv. Det finns fyra rum. I varje rum sitter fyra lås, och varje lås öppnas med ett rätt svar. Lös alla lås i ett rum så öppnas dörren till nästa.</p>
+    <p>Fastnar du, eller tror du att något svar är fel? Då kan du hoppa över låset.</p>
+    <label class="fld"><span>Ditt namn</span><input id="namn" autocomplete="off" maxlength="40"></label>
+    <label class="fld"><span>Klass (valfritt)</span><input id="klass" autocomplete="off" maxlength="12"></label>
+    <button class="btn pri" id="bStart">Starta</button>
+    <div class="msg bad" id="startMsg" role="alert"></div>
+  </section>
+
+  <!-- spel -->
+  <section id="spel" hidden>
+    <div class="rooms" id="rooms"></div>
+    <div class="card">
+      <div class="rumhead"><h2 id="rumNamn"></h2><div id="kod" aria-label="Rummets kod"></div></div>
+      <div class="locks" id="locks" role="group" aria-label="Lås i rummet"></div>
+      <div id="uppg">
+        <span class="tag" id="uTag"></span>
+        <div class="q" id="uText"></div>
+        <div id="uTips"></div>
+        <div class="row">
+          <input class="ans" id="svar" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ditt svar">
+          <button class="btn pri" id="bSvara">Svara</button>
+        </div>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <div class="row">
+          <button class="btn" id="bTips">Tips</button>
+          <button class="btn ghost" id="bHoppa">Hoppa över</button>
+        </div>
+        <div class="skipnote">Hoppa över: låset öppnas utan poäng. Använd det om du fastnat eller om svaret verkar vara fel.</div>
+      </div>
+      <div id="uKlar" hidden></div>
+    </div>
+  </section>
+
+  <!-- resultat -->
+  <section class="card res" id="res" hidden></section>
+</div>
+
+<div class="ovl" id="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="ovlH"><div class="card"><h2 id="ovlH"></h2><div id="ovlB"></div><button class="btn pri" id="ovlK" style="margin-top:12px">Fortsätt</button></div></div>
+
+<script>
+(function(){
+'use strict';
+function $(i){return document.getElementById(i);}
+function fr(a,b){return '<span class="fr"><i>'+a+'</i><i>'+b+'</i></span>';}
+function bit(t){return t.replace(/(\d+)\/(\d+)/g,function(m,x,y){return fr(x,y);});}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+
+var ROOMS=[
+ {namn:'Rum 1 · Entréhallen',niva:'E-nivå',kod:[3,1,4,1]},
+ {namn:'Rum 2 · Räknekammaren',niva:'E/C-nivå',kod:[5,9,2,6]},
+ {namn:'Rum 3 · Procentgången',niva:'C-nivå',kod:[5,3,5,8]},
+ {namn:'Rum 4 · Toppkammaren',niva:'C/A-nivå',kod:[9,7,9,3]}
+];
+/* svar: tal eller bråk 'a/b'. enkel: bråket måste vara förkortat. */
+var T=[
+ {rum:0,svar:'5/8',
+  q:'Tre guldtackor väger <b>3/5</b> kg, <b>5/8</b> kg och <b>7/12</b> kg. Vilken tacka är <b>tyngst</b>? Skriv dess vikt som bråk.',
+  tips:'Gör bråken liknämniga, till exempel med nämnaren 120.',los:'3/5 = 72/120, 5/8 = 75/120 och 7/12 = 70/120. Störst är 5/8.'},
+ {rum:0,svar:15,
+  q:'Vilket tal ska stå på frågetecknet? <span class="fx">3/7 = ?/35</span>',
+  tips:'Med vilket tal multiplicerades 7 för att bli 35?',los:'7 · 5 = 35, så täljaren: 3 · 5 = 15.'},
+ {rum:0,svar:8,
+  q:'I en låda ligger <b>36 nycklar</b>. <b>2/9</b> av nycklarna är rostiga. Hur många nycklar är rostiga?',
+  tips:'Dela 36 med nämnaren (9) och multiplicera med täljaren (2).',los:'36 / 9 = 4 och 4 · 2 = 8 rostiga nycklar.'},
+ {rum:0,svar:28,
+  q:'I valvet finns <b>80 guldtackor</b>. <b>35 %</b> av dem är märkta. Hur många tackor är märkta?',
+  tips:'Hitta 10 % först och sedan 5 %.',los:'10 % av 80 är 8, så 30 % är 24. 5 % är 4. Tillsammans 24 + 4 = 28 tackor.'},
+
+ {rum:1,svar:'7/10',enkel:true,
+  q:'Beräkna <span class="fx">2/5 + 3/10</span>. Svara som bråk i enklaste form.',
+  tips:'Skriv 2/5 med nämnaren 10.',los:'2/5 = 4/10, så 4/10 + 3/10 = 7/10.'},
+ {rum:1,svar:'1/4',enkel:true,
+  q:'Beräkna <span class="fx">5/6 · 3/10</span>. Svara som bråk i enklaste form.',
+  tips:'Multiplicera täljare med täljare och nämnare med nämnare. Förkorta sedan.',los:'(5 · 3) / (6 · 10) = 15/60 = 1/4.'},
+ {rum:1,svar:'5/8',enkel:true,
+  q:'Beräkna <span class="fx">7/8 − 1/4</span>. Svara som bråk i enklaste form.',
+  tips:'Skriv 1/4 med nämnaren 8.',los:'1/4 = 2/8, så 7/8 − 2/8 = 5/8.'},
+ {rum:1,svar:15,
+  q:'Skriv bråket <b>3/20</b> som <b>procent</b>. Hur många procent är det?',
+  tips:'Förläng bråket så att nämnaren blir 100.',los:'3/20 = 15/100 = 15 %.'},
+
+ {rum:2,svar:40,
+  q:'I en idrottshall finns <b>45 bollar</b>. <b>18</b> av dem är röda. Hur många <b>procent</b> av bollarna är röda?',
+  tips:'Skriv 18/45 som ett bråk och förkorta. Gör sedan om till hundradelar.',los:'18/45 = 2/5 = 40/100 = 40 %.'},
+ {rum:2,svar:30,
+  q:'Priset på en bok höjdes från <b>150 kr</b> till <b>195 kr</b>. Hur många <b>procent</b> höjdes priset?',
+  tips:'Hur många kronor ökade priset? Jämför med det gamla priset, 150 kr.',los:'Ökningen är 195 − 150 = 45 kr. 45/150 = 0,30 = 30 %.'},
+ {rum:2,svar:480,
+  q:'En buss har kört <b>360 km</b>. Då återstår <b>1/4</b> av hela sträckan. Hur många km är <b>hela sträckan</b>?',
+  tips:'Om 1/4 återstår har bussen kört 3/4. Vad är då 1/4 av sträckan?',los:'3/4 av sträckan är 360 km, så 1/4 är 120 km. Hela sträckan är 4 · 120 = 480 km.'},
+ {rum:2,svar:700,
+  q:'En jacka kostar <b>560 kr</b> efter en rabatt på <b>20 %</b>. Vad kostade jackan <b>före</b> rean?',
+  tips:'Efter rabatten betalar man 80 % av det gamla priset. Vad är 10 % då?',los:'80 % är 560 kr, så 10 % är 70 kr. 100 % är 700 kr.'},
+
+ {rum:3,svar:480,
+  q:'En vara kostar <b>500 kr</b>. Priset höjs med <b>20 %</b> och sänks sedan med <b>20 %</b>. Vad kostar varan nu? Svara i kronor.',
+  tips:'Räkna ut det nya priset efter höjningen först. Sänkningen gäller det nya priset.',los:'Efter höjningen: 500 · 1,2 = 600 kr. Efter sänkningen: 600 · 0,8 = 480 kr.'},
+ {rum:3,svar:48.4,
+  q:'En planta är <b>40 cm</b> hög. Den växer <b>10 %</b> varje vecka. Hur hög är den efter <b>2 veckor</b>? Svara i cm.',
+  tips:'Förändringsfaktorn för en ökning med 10 % är 1,1. Använd den två gånger.',los:'40 · 1,1 = 44 cm efter vecka 1 och 44 · 1,1 = 48,4 cm efter vecka 2.'},
+ {rum:3,svar:37,
+  q:'Ett pris sänks först med <b>30 %</b> och sedan med <b>10 %</b>. Hur många <b>procent</b> är den totala sänkningen?',
+  tips:'Räkna med ett startpris, till exempel 100 kr. Vad kostar varan efter båda sänkningarna?',los:'100 · 0,7 = 70 och 70 · 0,9 = 63. Priset har gått från 100 till 63, alltså en sänkning med 37 %.'},
+ {rum:3,svar:2.5,
+  q:'Ett värde <b>ökar med 150 %</b>. Hur många <b>gånger så stort</b> är det nya värdet jämfört med det gamla? Svara som decimaltal.',
+  tips:'Det nya värdet är de ursprungliga 100 % plus ökningen.',los:'100 % + 150 % = 250 % = 2,5 gånger så stort.'}
+];
+var KEY='pluggis-escape-brak-procent-elev-v1';
+var S=null, tick=null;
+
+function nytt(){return {namn:'',klass:'',t0:0,t1:0,rum:0,cur:0,t:T.map(function(){return {st:'open',fel:0,tips:false,sen:''};})};}
+function spara(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function ladda(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t&&s.t.length===T.length)return s;}catch(e){}return null;}
+function rensa(){try{localStorage.removeItem(KEY);}catch(e){}}
+
+function parsa(s){
+  s=String(s).toLowerCase().replace(/\s+/g,'').replace(',','.');
+  s=s.replace(/(kr|cm|km|st|%|procent|gånger|ggr|kg)+$/,'');
+  var m=/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(s);
+  if(m){var b=parseFloat(m[2]);if(!b)return null;return {v:parseFloat(m[1])/b,a:parseFloat(m[1]),b:b,frac:true};}
+  if(/^\d+(\.\d+)?$/.test(s))return {v:parseFloat(s),frac:false};
+  return null;
+}
+function ratt(i,inmat){
+  var p=T[i],g=parsa(inmat);if(!g)return {ok:false,fmt:true};
+  var mal=typeof p.svar==='string'?(function(x){var q=x.split('/');return parseInt(q[0],10)/parseInt(q[1],10);})(p.svar):p.svar;
+  if(Math.abs(g.v-mal)>1e-9)return {ok:false};
+  if(p.enkel&&g.frac){ if(Number.isInteger(g.a)&&Number.isInteger(g.b)&&gcd(g.a,g.b)!==1)return {ok:false,ejenkel:true}; }
+  if(p.enkel&&!g.frac&&typeof p.svar==='string')return {ok:false,beh:true};
+  return {ok:true};
+}
+function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function rumUppg(r){var o=[];T.forEach(function(p,i){if(p.rum===r)o.push(i);});return o;}
+function klar(i){return S.t[i].st!=='open';}
+function rumKlart(r){return rumUppg(r).every(klar);}
+function visa(id){['start','spel','res'].forEach(function(x){$(x).hidden=(x!==id);});}
+
+function ritaRum(){
+  $('rooms').innerHTML=ROOMS.map(function(r,i){
+    var c=i===S.rum?' cur':(rumKlart(i)?' done':'');
+    return '<div class="rm'+c+'"><b>'+r.namn+'</b><span class="lvl">'+r.niva+(rumKlart(i)?' · öppen':'')+'</span></div>';
+  }).join('');
+  $('rumNamn').textContent=ROOMS[S.rum].namn+' ('+ROOMS[S.rum].niva+')';
+  var ids=rumUppg(S.rum);
+  $('kod').innerHTML=ids.map(function(i,k){return '<span class="digit'+(klar(i)?' on':'')+'">'+(klar(i)?ROOMS[S.rum].kod[k]:'?')+'</span>';}).join('');
+  $('locks').innerHTML=ids.map(function(i,k){
+    var st=S.t[i].st,c=(i===S.cur?' cur':'')+(st==='ok'?' ok':(st==='skip'?' skip':''));
+    var sym=st==='ok'?'✓':(st==='skip'?'⏭':String(k+1));
+    return '<button class="lock'+c+'" data-i="'+i+'" aria-label="Lås '+(k+1)+(st==='ok'?', klart':(st==='skip'?', överhoppat':''))+'">'+sym+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.lock'),function(b){b.onclick=function(){S.cur=parseInt(b.getAttribute('data-i'),10);spara();ritaUppg();ritaRum();};});
+}
+function ritaUppg(){
+  var i=S.cur,p=T[i],st=S.t[i],k=rumUppg(p.rum).indexOf(i)+1;
+  $('uTag').textContent='Lås '+k+' av 4';
+  $('uText').innerHTML=bit(p.q);
+  var done=st.st!=='open';
+  $('uppg').hidden=false;$('uKlar').hidden=true;
+  $('svar').value='';$('svar').disabled=done;$('bSvara').disabled=done;$('bTips').disabled=false;$('bHoppa').disabled=done;
+  $('uTips').innerHTML=(st.tips||done)?(st.tips?'<div class="tips"><b>Tips:</b> '+bit(p.tips)+'</div>':'')+(done?'<div class="los"><b>'+(st.st==='ok'?'Rätt!':'Överhoppat.')+'</b> '+bit(p.los)+'</div>':''):'';
+  $('msg').className='msg';$('msg').textContent=done?(st.st==='ok'?'Låset är öppet.':'Låset öppnades utan poäng.'):'';
+  if(!done)setTimeout(function(){try{$('svar').focus();}catch(e){}},30);
+}
+function nastaOppen(){
+  var ids=rumUppg(S.rum),n=ids.length,pos=ids.indexOf(S.cur);
+  for(var d=1;d<=n;d++){var j=ids[(pos+d)%n];if(!klar(j))return j;}
+  return -1;
+}
+function efter(){
+  if(rumKlart(S.rum)){
+    var sista=S.rum===ROOMS.length-1;
+    if(sista){S.t1=Date.now();spara();ritaRum();setTimeout(slut,350);return;}
+    var kod=ROOMS[S.rum].kod.join(' ');
+    oppna('Dörren öppnas!','Rummets kod: <b style="font-size:1.6rem;letter-spacing:.2em">'+kod+'</b><p>Gå vidare till nästa rum.</p>',function(){S.rum++;S.cur=rumUppg(S.rum)[0];spara();ritaRum();ritaUppg();});
+  }else{var j=nastaOppen();if(j>=0)S.cur=j;spara();ritaRum();ritaUppg();}
+}
+function svara(){
+  var i=S.cur,st=S.t[i];if(st.st!=='open')return;
+  var v=$('svar').value.trim();if(!v){msg('Skriv ett svar först.','info');return;}
+  st.sen=v;var r=ratt(i,v);
+  if(r.ok){st.st='ok';msg('Rätt! Låset öppnas.','good');spara();setTimeout(efter,700);}
+  else{
+    st.fel++;spara();
+    if(r.fmt)msg('Det där går inte att läsa som ett tal. Skriv till exempel 12, 3,5 eller 3/4.','bad');
+    else if(r.ejenkel)msg('Rätt värde, men bråket går att förkorta. Svara i enklaste form.','bad');
+    else if(r.beh)msg('Svara som bråk i enklaste form, till exempel 3/4.','bad');
+    else msg(st.fel>=2?'Inte riktigt. Testa Tips om du vill.':'Inte riktigt. Försök igen.','bad');
+    $('svar').select();
+  }
+}
+function msg(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'');}
+function tips(){var st=S.t[S.cur];st.tips=true;spara();ritaUppg();}
+function hoppa(){
+  var st=S.t[S.cur];if(st.st!=='open')return;
+  if(!confirm('Hoppa över det här låset? Det ger inga poäng.'))return;
+  st.st='skip';spara();efter();
+}
+function oppna(h,b,cb){$('ovlH').textContent=h;$('ovlB').innerHTML=b;$('ovl').hidden=false;$('ovlK').onclick=function(){$('ovl').hidden=true;cb();};setTimeout(function(){$('ovlK').focus();},30);}
+
+function stat(){
+  var o={direkt:0,efter:0,hopp:0,tips:0,fel:0};
+  S.t.forEach(function(x){if(x.st==='ok'){if(x.fel===0&&!x.tips)o.direkt++;else o.efter++;}if(x.st==='skip')o.hopp++;if(x.tips)o.tips++;o.fel+=x.fel;});
+  return o;
+}
+function slut(){
+  clearInterval(tick);
+  var o=stat(),tid=fmt(S.t1-S.t0),ok=o.direkt+o.efter;
+  var rader=S.t.map(function(x,i){
+    var p=T[i],klass=x.st==='ok'?'s-ok':'s-skip',txt=x.st==='ok'?(x.fel===0&&!x.tips?'Rätt direkt':'Rätt'+(x.fel?' efter '+(x.fel+1)+' försök':'')+(x.tips?', tips använt':'')):('Hoppade över'+(x.fel?' efter '+x.fel+' fel':''));
+    return '<tr><td>'+(i+1)+'</td><td>'+ROOMS[p.rum].niva+'</td><td class="'+klass+'">'+txt+'</td><td>'+(x.sen?x.sen.replace(/</g,'&lt;'):'–')+'</td></tr>';
+  }).join('');
+  $('res').innerHTML='<h2>Du kom ut ur valvet!</h2>'
+   +'<p><b>'+(S.namn||'–').replace(/</g,'&lt;')+'</b>'+(S.klass?' · '+S.klass.replace(/</g,'&lt;'):'')+' · '+new Date(S.t1).toLocaleDateString('sv-SE')+'</p>'
+   +'<p>Visa den här sidan för din lärare.</p>'
+   +'<div class="stats"><div class="stat"><b>'+ok+' / '+T.length+'</b><span>rätt svar</span></div><div class="stat"><b>'+o.direkt+'</b><span>rätt direkt utan tips</span></div><div class="stat"><b>'+o.hopp+'</b><span>överhoppade</span></div><div class="stat"><b>'+o.tips+'</b><span>tips använda</span></div><div class="stat"><b>'+o.fel+'</b><span>felsvar totalt</span></div><div class="stat"><b>'+tid+'</b><span>tid</span></div></div>'
+   +'<table><thead><tr><th>Lås</th><th>Nivå</th><th>Resultat</th><th>Senaste svar</th></tr></thead><tbody>'+rader+'</tbody></table>'
+   +'<div class="row"><button class="btn" id="bKopia">Kopiera resultatet</button><button class="btn ghost" id="bNy">Spela igen</button></div><div class="msg" id="kopMsg"></div>';
+  $('bNy').onclick=function(){if(confirm('Börja om från början? Resultatet raderas.'))börja();};
+  $('bKopia').onclick=function(){
+    var t='Escape room Bråk och procent · '+S.namn+(S.klass?' · '+S.klass:'')+' · '+ok+'/'+T.length+' rätt, '+o.hopp+' överhoppade, '+o.tips+' tips, '+o.fel+' felsvar, tid '+tid+'\n'+S.t.map(function(x,i){return (i+1)+': '+(x.st==='ok'?'rätt'+(x.fel?' ('+(x.fel+1)+' försök)':''):'hoppad');}).join(', ');
+    try{navigator.clipboard.writeText(t).then(function(){$('kopMsg').textContent='Kopierat.';$('kopMsg').className='msg good';},function(){$('kopMsg').textContent=t;});}catch(e){$('kopMsg').textContent=t;}
+  };
+  $('timer').hidden=true;visa('res');window.scrollTo(0,0);
+}
+function klocka(){clearInterval(tick);$('timer').hidden=false;function u(){$('timer').textContent=fmt(Date.now()-S.t0);}u();tick=setInterval(u,1000);}
+function spela(){
+  visa('spel');$('bOm').hidden=false;klocka();ritaRum();ritaUppg();
+}
+function börja(){rensa();S=null;clearInterval(tick);$('timer').hidden=true;$('bOm').hidden=true;$('namn').value='';$('klass').value='';$('startMsg').textContent='';visa('start');}
+
+$('bStart').onclick=function(){
+  var n=$('namn').value.trim();
+  if(!n){$('startMsg').textContent='Skriv ditt namn först.';$('namn').focus();return;}
+  S=nytt();S.namn=n;S.klass=$('klass').value.trim().toUpperCase();S.t0=Date.now();S.cur=0;spara();spela();
+};
+$('bSvara').onclick=svara;
+$('svar').addEventListener('keydown',function(e){if(e.key==='Enter')svara();});
+$('bTips').onclick=tips;$('bHoppa').onclick=hoppa;
+$('bOm').onclick=function(){if(confirm('Börja om från början? Du förlorar dina svar.'))börja();};
+
+var gammal=ladda();
+if(gammal){
+  S=gammal;
+  if(S.t1){S.t1=S.t1;slut();$('bOm').hidden=false;}
+  else{spela();}
+}
+})();
+</script>
+</body>
+</html>
