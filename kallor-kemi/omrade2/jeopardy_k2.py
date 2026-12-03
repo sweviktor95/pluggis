@@ -8,7 +8,7 @@ KAT = [
    ("Varför sprids doften av parfym i ett rum?", "diffusion: partiklarna rör sig och blandar sig med luftens partiklar"),
    ("Nämn en sak som partikelmodellen förenklar eller inte visar.", "t.ex. krafterna mellan partiklarna, hur partiklarna egentligen ser ut, att de inte är runda bollar")]),
  ("Ämnen och egenskaper", [
-   ("Vad är skillnaden mellan materia, material och ämne?", "materia är allt som har massa och tar plats, ett material är materia vi använder (ofta en blandning, t.ex. trä), ett ämne är en sorts materia med bestämda egenskaper (t.ex. vatten)"),
+   ("Vad är skillnaden mellan ett ämne och ett material?", "ett ämne har en bestämd sammansättning (t.ex. vatten), ett material är det något är gjort av och kan vara en blandning eller flera ämnen"),
    ("Vad är densitet?", "hur mycket massa ett ämne har per volym, massa dividerat med volym"),
    ("Ett föremål har massan 30 g och volymen 10 cm³. Vilken densitet har det?", "3 g/cm³"),
    ("Varför flyter is på vatten?", "is har lägre densitet än flytande vatten"),
@@ -22,9 +22,9 @@ KAT = [
  ("Blandningar och rena ämnen", [
    ("Vad är ett rent ämne?", "ett ämne som bara innehåller en sorts partiklar"),
    ("Vad är skillnaden mellan homogen och heterogen blandning?", "i en homogen syns inte delarna (saltvatten), i en heterogen syns de eller går att skilja åt (sand i vatten)"),
-   ("Skriv begreppen i ordning från stort till litet: atomer, materia, rena ämnen, molekyler, material/blandningar.", "materia → material / blandningar → rena ämnen → molekyler → atomer"),
+   ("Är saltvatten ett rent ämne?", "nej, det är en blandning (homogen) av salt och vatten"),
    ("Vad är en lösning, och vad kallas det som löses?", "en homogen blandning där ett ämne är utspritt i ett annat, det lösta ämnet kallas löst ämne och det andra lösningsmedel"),
-   ("Vad är en molekyl och en atom, och varför består inte alla ämnen av molekyler?", "en atom är en av de minsta kemiska byggstenarna, en molekyl är två eller flera atomer som sitter ihop; metaller som guld och järn består av atomer i ett gitter, inte av molekyler")]),
+   ("Varför kan man inte filtrera bort salt som är löst i vatten?", "saltpartiklarna är så små att de går genom filtrets porer")]),
  ("Separera och identifiera", [
    ("Vilken metod använder du för att skilja sand från vatten?", "filtrering"),
    ("Hur får du tillbaka saltet ur saltvatten?", "indunstning: vattnet förångas och saltet blir kvar"),

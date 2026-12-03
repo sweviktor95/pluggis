@@ -10,7 +10,7 @@ const KQ = JSON.parse(require("fs").readFileSync("/tmp/kem/kq02.json", "utf8"));
 const TB = { // avsnitt -> frågor från föregående moment
   "Ämnen och material": KQ["Start"], "Partikelmodellen": KQ["2.1.1"], "Rena ämnen och blandningar": KQ["2.1.2"],
   "Filtrering, avdunstning och sedimentering": KQ["2.1.3"], "Destillation och kromatografi": KQ["2.2.1"], "Identifiera ämnen och fällning": KQ["2.2.2"] };
-const T = { "Materia, material och ämne": "Vad skiljer materia, material och ämne åt?", "Atomer och molekyler": "Vad är atomer och molekyler?", "Från stort till litet": "Hur hänger begreppen ihop, från stort till litet?", "Materia omkring oss": "Vad är materia?", "Partikelmodellen": "Vad säger partikelmodellen?", "Densitet": "Hur räknar man ut densitet?", "Mäta volym med vattenförskjutning": "Hur mäter man volym med vattenförskjutning?",
+const T = { "Materia omkring oss": "Vad är materia?", "Partikelmodellen": "Vad säger partikelmodellen?", "Densitet": "Hur räknar man ut densitet?", "Mäta volym med vattenförskjutning": "Hur mäter man volym med vattenförskjutning?",
   "Flyta eller sjunka": "När flyter något och när sjunker det?", "Tre tillstånd": "Hur ligger partiklarna i fast, flytande och gas?", "Diffusion": "Vad är diffusion och vad bevisar den?",
   "Modellens gränser": "Vad visar partikelmodellen och vad visar den inte?", "Lösningar": "Vad är lösning, löst ämne och lösningsmedel?", "Filtrering": "Hur fungerar filtrering?",
   "Avdunstning och sedimentering": "Vad är avdunstning, sedimentering och dekantering?", "Destillation": "Hur fungerar destillation?", "Kromatografi": "Hur fungerar kromatografi?",
