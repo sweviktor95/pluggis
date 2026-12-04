@@ -129,55 +129,87 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
   ];
 
 
-  // ---------- Material 2: koppar ----------
-  var SK = [
-    { namn: "Kopparbit", kort: "Kopparbit", fält: "1 cm", text: "En bit koppar. Den ser hård och blank ut och leder både värme och el." },
-    { namn: "Genom ett mikroskop", kort: "Mikroskop", fält: "0,1 mm", text: "Kopparen består av små korn som sitter tätt ihop. Inga atomer syns ännu." },
-    { namn: "Atomerna syns", kort: "Atomer", fält: "10 nm", text: "Nu syns det: koppar består av ett mycket stort antal atomer som sitter tätt i regelbundna rader." },
-    { namn: "Atomer på rad", kort: "Några atomer", fält: "2 nm", text: "Atomerna sitter på fasta platser och vibrerar lite. Koppar består av atomer direkt, inte av molekyler." },
-    { namn: "En kopparatom", kort: "Atom", fält: "0,5 nm", text: "En enda atom koppar. Symbolen för koppar är Cu." },
-    { namn: "Inuti atomen", kort: "Inuti", fält: "0,5 nm", text: "Mitt i atomen finns en liten kärna av protoner och neutroner. Kärnan i koppar har 29 protoner. Runt kärnan rör sig 29 elektroner i fyra skal." }
-  ];
-  var sprCache = {};
-  function sprite(r) {
-    if (sprCache[r]) { return sprCache[r]; }
-    var c = document.createElement("canvas"), n = Math.ceil(r * 2 + r * 0.12 + 8); c.width = n; c.height = n;
-    var x = c.getContext("2d"), g = x.createRadialGradient(n / 2 - r * 0.35, n / 2 - r * 0.35, r * 0.1, n / 2, n / 2, r);
-    g.addColorStop(0, "#ffd9b8"); g.addColorStop(1, "#b0551f");
-    x.beginPath(); x.arc(n / 2, n / 2, r, 0, 6.2832); x.fillStyle = g; x.fill();
-    x.strokeStyle = "#7a3510"; x.lineWidth = Math.max(1, r * 0.06); x.stroke();
-    return (sprCache[r] = c);
+  // ---------- Fler material ----------
+  var KARNA_P = [[-9, -6], [3, -12], [11, -3], [6, 9], [-6, 11], [-12, 2]], KARNA_N = [[-4, -10], [8, -10], [12, 5], [0, 12], [-10, 8], [-10, -3], [2, 2]];
+  function skal(sk, t) {
+    sk.forEach(function (q) {
+      ctx.beginPath(); ctx.arc(CX, CY, q[0], 0, 6.2832); ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.5; ctx.stroke();
+      for (var i = 0; i < q[1]; i++) { var v = i * 6.2832 / q[1] + t * q[2] * 0.5; kula(CX + Math.cos(v) * q[0], CY + Math.sin(v) * q[0], 7, "#90caf9", "#1565c0"); }
+    });
+    KARNA_N.forEach(function (q) { kula(CX + q[0], CY + q[1], 7, "#cfd8dc", "#78909c"); });
+    KARNA_P.forEach(function (q) { kula(CX + q[0], CY + q[1], 7, "#ff8a80", "#c62828"); });
   }
-  function atomGitter(r, avst, rad, ampl, t, fas) {
-    var sp = sprite(r), dy = avst * 0.866;
-    for (var j = -1, y = -avst; y < H + avst; j++, y += dy) {
-      for (var x = -avst + ((j % 2 + 2) % 2) * avst / 2; x < W + avst; x += avst) {
-        var vx = Math.sin(t * 2.1 + x * 0.13 + y * 0.07 + fas) * ampl, vy = Math.cos(t * 1.7 + x * 0.09 + y * 0.11 + fas) * ampl;
-        ctx.drawImage(sp, x + vx - sp.width / 2, y + vy - sp.height / 2);
-      }
+  function metall(c) {
+    var cache = {}, korn = null;
+    function sprite(r) {
+      if (cache[r]) { return cache[r]; }
+      var cv2 = document.createElement("canvas"), n = Math.ceil(r * 2 + r * 0.12 + 8); cv2.width = n; cv2.height = n;
+      var x = cv2.getContext("2d"), g = x.createRadialGradient(n / 2 - r * 0.35, n / 2 - r * 0.35, r * 0.1, n / 2, n / 2, r);
+      g.addColorStop(0, c.spr[0]); g.addColorStop(1, c.spr[1]);
+      x.beginPath(); x.arc(n / 2, n / 2, r, 0, 6.2832); x.fillStyle = g; x.fill();
+      x.strokeStyle = c.spr[2]; x.lineWidth = Math.max(1, r * 0.06); x.stroke();
+      return (cache[r] = cv2);
     }
-  }
-  var korn = null;
-  function kornBild() {
-    if (korn) { return korn; }
-    var w = 160, h = 120, c = document.createElement("canvas"); c.width = w; c.height = h;
-    var x = c.getContext("2d"), img = x.createImageData(w, h), R = slump(33), p = [], i, px, py;
-    for (i = 0; i < 38; i++) { p.push({ x: R() * w, y: R() * h, l: 0.78 + R() * 0.34 }); }
-    for (py = 0; py < h; py++) {
-      for (px = 0; px < w; px++) {
-        var d1 = 1e9, d2 = 1e9, k = 0;
-        for (i = 0; i < p.length; i++) {
-          var d = Math.hypot(p[i].x - px, p[i].y - py);
-          if (d < d1) { d2 = d1; d1 = d; k = i; } else if (d < d2) { d2 = d; }
+    function gitter(r, avst, ampl, t, fas) {
+      var sp = sprite(r), dy = avst * 0.866;
+      for (var j = -1, y = -avst; y < H + avst; j++, y += dy) {
+        for (var x = -avst + ((j % 2 + 2) % 2) * avst / 2; x < W + avst; x += avst) {
+          var vx = Math.sin(t * 2.1 + x * 0.13 + y * 0.07 + fas) * ampl, vy = Math.cos(t * 1.7 + x * 0.09 + y * 0.11 + fas) * ampl;
+          ctx.drawImage(sp, x + vx - sp.width / 2, y + vy - sp.height / 2);
         }
-        var edge = d2 - d1 < 1.4, l = edge ? 0.45 : p[k].l, o = (py * w + px) * 4;
-        img.data[o] = Math.min(255, 205 * l); img.data[o + 1] = Math.min(255, 118 * l); img.data[o + 2] = Math.min(255, 62 * l); img.data[o + 3] = 255;
       }
     }
-    x.putImageData(img, 0, 0); return (korn = c);
+    function kornBild() {
+      if (korn) { return korn; }
+      var w = 160, h = 120, cv2 = document.createElement("canvas"); cv2.width = w; cv2.height = h;
+      var x = cv2.getContext("2d"), img = x.createImageData(w, h), R = slump(c.seed), p = [], i, px, py;
+      for (i = 0; i < 38; i++) { p.push({ x: R() * w, y: R() * h, l: 0.78 + R() * 0.34 }); }
+      for (py = 0; py < h; py++) {
+        for (px = 0; px < w; px++) {
+          var d1 = 1e9, d2 = 1e9, k = 0;
+          for (i = 0; i < p.length; i++) {
+            var d = Math.hypot(p[i].x - px, p[i].y - py);
+            if (d < d1) { d2 = d1; d1 = d; k = i; } else if (d < d2) { d2 = d; }
+          }
+          var edge = d2 - d1 < 1.4, l = edge ? 0.45 : p[k].l, o = (py * w + px) * 4;
+          img.data[o] = Math.min(255, c.korn[0] * l); img.data[o + 1] = Math.min(255, c.korn[1] * l); img.data[o + 2] = Math.min(255, c.korn[2] * l); img.data[o + 3] = 255;
+        }
+      }
+      x.putImageData(img, 0, 0); return (korn = cv2);
+    }
+    return {
+      S: c.S,
+      bak: c.bak,
+      aria: c.aria,
+      lager: [
+        c.bit,
+        function (t) { ctx.imageSmoothingEnabled = true; ctx.drawImage(kornBild(), 0, 0, W, H); },
+        function (t) { gitter(9, 21, 1.6, t, 0); },
+        function (t) { gitter(34, 76, 4, t, 1); },
+        function (t) {
+          var g = ctx.createRadialGradient(CX, CY, 60, CX, CY, 260); g.addColorStop(0, c.glod); g.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = g; ctx.fillRect(CX - 300, CY - 300, 600, 600);
+          var sp = sprite(120); ctx.drawImage(sp, CX - sp.width / 2, CY - sp.height / 2);
+          ctx.fillStyle = c.text; ctx.font = "bold 64px DejaVu Sans, Verdana, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(c.symbol, CX, CY);
+        },
+        function (t) { skal(c.skal, t); }
+      ]
+    };
   }
-  var lagerK = [
-    function (t) { // 0 kopparbit
+  var MET_KOPPAR = metall({
+    seed: 33, korn: [205, 118, 62], spr: ["#ffd9b8", "#b0551f", "#7a3510"], glod: "rgba(210,118,58,.35)", text: "#4a210a", symbol: "Cu",
+    skal: [[48, 2, 1.9], [92, 8, -1.3], [138, 18, 0.9], [188, 1, -0.7]],
+    bak: ["#efe9e3", "#8a4a22", "#2a1c16", "#2a1c16", "#f7efe9", "#101826"],
+    aria: "Zoomad bild av koppar, från en bit till en atom",
+    S: [
+      { namn: "Kopparbit", kort: "Kopparbit", fält: "1 cm", text: "En bit koppar. Den ser hård och blank ut och leder både värme och el." },
+      { namn: "Genom ett mikroskop", kort: "Mikroskop", fält: "0,1 mm", text: "Kopparen består av små korn som sitter tätt ihop. Inga atomer syns ännu." },
+      { namn: "Atomerna syns", kort: "Atomer", fält: "10 nm", text: "Nu syns det: koppar består av ett mycket stort antal atomer som sitter tätt i regelbundna rader." },
+      { namn: "Atomer på rad", kort: "Några atomer", fält: "2 nm", text: "Atomerna sitter på fasta platser och vibrerar lite. Koppar består av atomer direkt, inte av molekyler." },
+      { namn: "En kopparatom", kort: "Atom", fält: "0,5 nm", text: "En enda atom koppar. Symbolen för koppar är Cu." },
+      { namn: "Inuti atomen", kort: "Inuti", fält: "0,5 nm", text: "Mitt i atomen finns en liten kärna av protoner och neutroner. Kärnan i koppar har 29 protoner. Runt kärnan rör sig 29 elektroner i fyra skal." }
+    ],
+    bit: function (t) {
       ctx.fillStyle = "rgba(0,0,0,.10)"; ctx.beginPath(); ctx.ellipse(CX + 10, CY + 150, 190, 18, 0, 0, 6.2832); ctx.fill();
       var g = ctx.createLinearGradient(CX - 170, CY - 110, CX + 170, CY + 130); g.addColorStop(0, "#f6b784"); g.addColorStop(0.5, "#d2763a"); g.addColorStop(1, "#9c4a1d");
       ctx.beginPath(); ctx.moveTo(CX - 150, CY - 70); ctx.lineTo(CX + 170, CY - 70); ctx.lineTo(CX + 170, CY + 120); ctx.lineTo(CX - 170, CY + 120); ctx.lineTo(CX - 170, CY - 40); ctx.closePath();
@@ -185,32 +217,95 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
       var t2 = ctx.createLinearGradient(CX - 170, CY - 130, CX + 190, CY - 70); t2.addColorStop(0, "#ffd7b3"); t2.addColorStop(1, "#e59a60");
       ctx.beginPath(); ctx.moveTo(CX - 150, CY - 70); ctx.lineTo(CX - 110, CY - 120); ctx.lineTo(CX + 190, CY - 120); ctx.lineTo(CX + 170, CY - 70); ctx.closePath(); ctx.fillStyle = t2; ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(CX - 90, CY + 10, 14, 60, 0.3, 0, 6.2832); ctx.fill();
-    },
-    function (t) { ctx.imageSmoothingEnabled = true; ctx.drawImage(kornBild(), 0, 0, W, H); },
-    function (t) { atomGitter(9, 21, 9, 1.6, t, 0); },
-    function (t) { atomGitter(34, 76, 34, 4, t, 1); },
-    function (t) { // 4 en atom
-      var g = ctx.createRadialGradient(CX, CY, 60, CX, CY, 260); g.addColorStop(0, "rgba(210,118,58,.35)"); g.addColorStop(1, "rgba(210,118,58,0)");
-      ctx.fillStyle = g; ctx.fillRect(CX - 300, CY - 300, 600, 600);
-      var sp = sprite(120); ctx.drawImage(sp, CX - sp.width / 2, CY - sp.height / 2);
-      ctx.fillStyle = "#4a210a"; ctx.font = "bold 64px DejaVu Sans, Verdana, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Cu", CX, CY);
-    },
-    function (t) { // 5 inuti: kärna och elektronskal 2, 8, 18, 1
-      [[48, 2, 1.9], [92, 8, -1.3], [138, 18, 0.9], [188, 1, -0.7]].forEach(function (sk) {
-        ctx.beginPath(); ctx.arc(CX, CY, sk[0], 0, 6.2832); ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.5; ctx.stroke();
-        for (var i = 0; i < sk[1]; i++) { var v = i * 6.2832 / sk[1] + t * sk[2] * 0.5; kula(CX + Math.cos(v) * sk[0], CY + Math.sin(v) * sk[0], 7, "#90caf9", "#1565c0"); }
-      });
-      var p = [[-9, -6], [3, -12], [11, -3], [6, 9], [-6, 11], [-12, 2]], n = [[-4, -10], [8, -10], [12, 5], [0, 12], [-10, 8], [-10, -3], [2, 2]];
-      n.forEach(function (q) { kula(CX + q[0], CY + q[1], 7, "#cfd8dc", "#78909c"); });
-      p.forEach(function (q) { kula(CX + q[0], CY + q[1], 7, "#ff8a80", "#c62828"); });
     }
-  ];
-  var bakK = ["#efe9e3", "#8a4a22", "#2a1c16", "#2a1c16", "#f7efe9", "#101826"];
+  });
+  var MET_JARN = metall({
+    seed: 58, korn: [150, 160, 170], spr: ["#eef2f5", "#6b7780", "#3f4950"], glod: "rgba(140,155,170,.35)", text: "#1f2830", symbol: "Fe",
+    skal: [[48, 2, 1.9], [92, 8, -1.3], [138, 14, 0.9], [188, 2, -0.7]],
+    bak: ["#e9edf0", "#5e6770", "#20262b", "#20262b", "#eef1f4", "#101826"],
+    aria: "Zoomad bild av en spik av järn, från spiken till en atom",
+    S: [
+      { namn: "En spik", kort: "Spik", fält: "1 cm", text: "En spik. Den är gjord av stål, som till största delen består av järn. Den är hård och dras till magneter." },
+      { namn: "Genom ett mikroskop", kort: "Mikroskop", fält: "0,1 mm", text: "Metallen består av små korn som sitter tätt ihop. Inga atomer syns ännu." },
+      { namn: "Atomerna syns", kort: "Atomer", fält: "10 nm", text: "Nu syns det: järn består av ett mycket stort antal atomer som sitter tätt i regelbundna rader." },
+      { namn: "Atomer på rad", kort: "Några atomer", fält: "2 nm", text: "Atomerna sitter på fasta platser och vibrerar lite. Järn består av atomer direkt, inte av molekyler." },
+      { namn: "En järnatom", kort: "Atom", fält: "0,5 nm", text: "En enda atom järn. Symbolen för järn är Fe." },
+      { namn: "Inuti atomen", kort: "Inuti", fält: "0,5 nm", text: "Mitt i atomen finns en liten kärna av protoner och neutroner. Kärnan i järn har 26 protoner. Runt kärnan rör sig 26 elektroner i fyra skal." }
+    ],
+    bit: function (t) {
+      ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(CX + 10, CY + 120, 200, 14, -0.45, 0, 6.2832); ctx.fill();
+      ctx.save(); ctx.translate(CX, CY); ctx.rotate(-0.45);
+      var g = ctx.createLinearGradient(0, -16, 0, 16); g.addColorStop(0, "#f2f5f7"); g.addColorStop(0.5, "#aab4bc"); g.addColorStop(1, "#5d676f");
+      ctx.beginPath(); ctx.moveTo(-170, -14); ctx.lineTo(150, -14); ctx.lineTo(210, 0); ctx.lineTo(150, 14); ctx.lineTo(-170, 14); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+      var h = ctx.createLinearGradient(-190, -40, -150, 40); h.addColorStop(0, "#ffffff"); h.addColorStop(1, "#8b96a0");
+      ctx.beginPath(); ctx.ellipse(-172, 0, 13, 46, 0, 0, 6.2832); ctx.fillStyle = h; ctx.fill(); ctx.strokeStyle = "#5d676f"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-150, -9, 290, 4);
+      ctx.restore();
+    }
+  });
+  // Gummipuck: långa kedjemolekyler av kol och väte
+  var Rg = slump(91), prickar = [], trad = [], q0;
+  for (q0 = 0; q0 < 420; q0++) { prickar.push({ x: Rg() * W, y: Rg() * H, r: 2 + Rg() * 5, l: Rg() }); }
+  for (q0 = 0; q0 < 16; q0++) { var pts = [], px0 = Rg() * W, py0 = Rg() * H, ang = Rg() * 6.28; for (var q1 = 0; q1 < 9; q1++) { pts.push([px0, py0]); ang += (Rg() - 0.5) * 2.2; px0 += Math.cos(ang) * 90; py0 += Math.sin(ang) * 90; } trad.push({ p: pts, f: Rg() * 6.28, c: q0 % 3 }); }
+  var MAT_GUMMI = {
+    S: [
+      { namn: "En gummipuck", kort: "Gummipuck", fält: "10 cm", text: "En gummipuck. Den är hård men lite seg, och den studsar inte som en boll." },
+      { namn: "Genom ett mikroskop", kort: "Mikroskop", fält: "0,1 mm", text: "Gummit ser kornigt ut. Inga molekyler syns ännu." },
+      { namn: "Långa molekyler", kort: "Molekyler", fält: "50 nm", text: "Nu syns det: gummi består av mycket långa molekyler som ligger trassligt om varandra." },
+      { namn: "En kedja", kort: "Kedja", fält: "2 nm", text: "Varje lång molekyl är en kedja av kolatomer (grå) med väteatomer (vita). Bilden är förenklad." },
+      { namn: "En kolatom", kort: "Atom", fält: "0,5 nm", text: "En enda atom kol. Symbolen för kol är C." },
+      { namn: "Inuti atomen", kort: "Inuti", fält: "0,5 nm", text: "Mitt i atomen finns en liten kärna av protoner och neutroner. Kärnan i kol har 6 protoner. Runt kärnan rör sig 6 elektroner i två skal." }
+    ],
+    bak: ["#eceef0", "#2b2b2e", "#f1ece4", "#f7f7f9", "#f1f4f6", "#101826"],
+    aria: "Zoomad bild av en gummipuck, från pucken till en atom",
+    lager: [
+      function (t) {
+        ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.beginPath(); ctx.ellipse(CX + 6, CY + 150, 210, 22, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = "#1c1c1f"; ctx.beginPath(); ctx.ellipse(CX, CY + 60, 190, 62, 0, 0, Math.PI); ctx.lineTo(CX - 190, CY - 20); ctx.lineTo(CX + 190, CY - 20); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(CX, CY + 60, 190, 62, 0, 0, 6.2832); ctx.fillStyle = "#1c1c1f"; ctx.fill();
+        ctx.fillRect(CX - 190, CY - 20, 380, 80);
+        ctx.beginPath(); ctx.ellipse(CX, CY - 20, 190, 62, 0, 0, 6.2832); var g = ctx.createLinearGradient(CX - 150, CY - 60, CX + 150, CY + 20); g.addColorStop(0, "#4a4a50"); g.addColorStop(1, "#26262a"); ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(CX, CY - 20, 150, 46, 0, 3.6, 5.2); ctx.stroke();
+      },
+      function (t) {
+        for (var i = 0; i < prickar.length; i++) { var p = prickar[i], v = 30 + p.l * 40; ctx.fillStyle = "rgb(" + v + "," + v + "," + (v + 4) + ")"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+      },
+      function (t) {
+        var cols = ["#e57373", "#64b5f6", "#81c784"];
+        trad.forEach(function (tr) {
+          ctx.beginPath(); ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = cols[tr.c];
+          tr.p.forEach(function (p, i) { var x = p[0] + Math.sin(t * 0.9 + tr.f + i) * 8, y = p[1] + Math.cos(t * 0.8 + tr.f + i * 1.3) * 8; if (i) { ctx.lineTo(x, y); } else { ctx.moveTo(x, y); } });
+          ctx.stroke();
+        });
+      },
+      function (t) {
+        var n = 8, dx = 74, x0 = CX - dx * (n - 1) / 2, pts = [], i;
+        for (i = 0; i < n; i++) { pts.push([x0 + i * dx, CY + (i % 2 ? 34 : -34) + Math.sin(t * 1.4 + i) * 4]); }
+        ctx.strokeStyle = "#8d99a3"; ctx.lineWidth = 9; ctx.beginPath(); pts.forEach(function (p, k) { if (k) { ctx.lineTo(p[0], p[1]); } else { ctx.moveTo(p[0], p[1]); } }); ctx.stroke();
+        pts.forEach(function (p, k) {
+          var up = k % 2 ? 1 : -1;
+          for (var h = -1; h <= 1; h += 2) { var hx = p[0] + h * 20, hy = p[1] + up * 62; ctx.strokeStyle = "#b0bec5"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(hx, hy); ctx.stroke(); kula(hx, hy, 16, "#ffffff", "#b0bec5"); }
+        });
+        pts.forEach(function (p) { kula(p[0], p[1], 27, "#78909c", "#263238"); });
+        ctx.fillStyle = "#fff"; ctx.font = "bold 22px DejaVu Sans, Verdana, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        pts.forEach(function (p) { ctx.fillText("C", p[0], p[1]); });
+      },
+      function (t) {
+        var g = ctx.createRadialGradient(CX, CY, 60, CX, CY, 260); g.addColorStop(0, "rgba(120,144,156,.35)"); g.addColorStop(1, "rgba(120,144,156,0)");
+        ctx.fillStyle = g; ctx.fillRect(CX - 300, CY - 300, 600, 600);
+        kula(CX, CY, 120, "#90a4ae", "#263238");
+        ctx.fillStyle = "#fff"; ctx.font = "bold 72px DejaVu Sans, Verdana, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("C", CX, CY);
+      },
+      function (t) { skal([[56, 2, 1.9], [120, 4, -1.2]], t); }
+    ]
+  };
 
   // Bakgrunder ritas utan zoom, så att hela rutan alltid är täckt.
   var bakV = ["#e9eef1", "#3f8fe0", "#cfe8fb", "#e3f2fd", "#f4f9fc", "#101826"];
   var MAT = { vatten: { namn: "Vatten", S: SV, lager: lagerV, bak: bakV, aria: "Zoomad bild av vatten, från en droppe till en atom" },
-              koppar: { namn: "Koppar", S: SK, lager: lagerK, bak: bakK, aria: "Zoomad bild av koppar, från en bit till en atom" } };
+              jarn: { namn: "Spik (järn)", S: MET_JARN.S, lager: MET_JARN.lager, bak: MET_JARN.bak, aria: MET_JARN.aria },
+              gummi: { namn: "Gummipuck", S: MAT_GUMMI.S, lager: MAT_GUMMI.lager, bak: MAT_GUMMI.bak, aria: MAT_GUMMI.aria },
+              koppar: { namn: "Koppar", S: MET_KOPPAR.S, lager: MET_KOPPAR.lager, bak: MET_KOPPAR.bak, aria: MET_KOPPAR.aria } };
   var mat = "vatten", S = SV, lager = lagerV, bakgrund = bakV;
   function rita() {
     var t = tid();
