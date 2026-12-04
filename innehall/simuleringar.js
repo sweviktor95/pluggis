@@ -50,3 +50,10 @@ innehall["teknik-m-4-1-sim"] = {
  "inbaddad": "simuleringar/teknik-balk.html",
  "inbaddadTitel": "Simulering: balkar, drag och tryck"
 };
+
+innehall["kemi-m-3-2-sim"] = {
+ "text": "",
+ "bild": "",
+ "inbaddad": "simuleringar/protonjakten.html",
+ "inbaddadTitel": "Spel: Protonjakten"
+};

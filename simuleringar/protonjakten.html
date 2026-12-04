@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protonjakten: atomnummer och periodiska systemet</title>
+<style>
+:root{--bg:#f3f8f1;--card:#fff;--ink:#1f2a24;--muted:#56655b;--line:#cfdccf;--accent:#38564A;--ok:#2e7d32;--bad:#c62828;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DejaVu Sans",Verdana,Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+h1{margin:4px 0 12px;font-size:1.5rem;color:var(--accent)}
+h2{margin:0 0 8px;font-size:1.2rem;color:var(--accent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+[hidden]{display:none!important}
+.btn{font:inherit;font-size:.95rem;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;min-height:42px;color:var(--ink)}
+.btn:hover:not(:disabled){border-color:#4caf50}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:#e8f5e9;border-color:#4caf50;font-weight:700}
+.btn:focus-visible,input:focus-visible,.cell:focus-visible{outline:3px solid #ff8f00;outline-offset:2px}
+.lagen{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0 14px}
+.lage{font:inherit;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.lage:hover{border-color:#4caf50}
+.lage b{display:block;color:var(--accent);font-size:1.05rem}
+.lage span{color:var(--muted);font-size:.92rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.top .info{font-weight:700;color:var(--accent)}
+canvas.vy{width:100%;height:auto;aspect-ratio:4/3;display:block;border-radius:12px;background:#101826;touch-action:manipulation}
+.zoomrad{display:flex;align-items:center;gap:10px;margin:10px 0 2px}
+.zoomrad span{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.zoomrad input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
+.liten{color:var(--muted);font-size:.88rem;margin:2px 0}
+.fraga{font-size:1.2rem;margin:6px 0 10px}
+.fraga b{color:var(--accent)}
+.ans{padding:10px 14px;border-radius:10px;border:2px solid var(--line);font-size:1.2rem;width:130px}
+.msg{min-height:1.6em;margin:8px 0;font-weight:700}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}
+/* periodiska systemet */
+.pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;margin-top:6px}
+.cell{font:inherit;border:2px solid #b8c9ba;border-radius:6px;background:#eef6ee;padding:0;aspect-ratio:1/1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;color:var(--ink);min-width:0;position:relative}
+button.cell{cursor:pointer}
+button.cell:hover{border-color:#4caf50;background:#e0f2e1}
+.cell .zn{position:absolute;top:1px;left:3px;font-size:.55rem;color:var(--muted)}
+.cell .sy{font-weight:700;font-size:clamp(.6rem,1.9vw,1rem)}
+.cell.tom{border:0;background:none}
+.cell.ratt{background:#c8e6c9;border-color:var(--ok)}
+.cell.fel{background:#ffcdd2;border-color:var(--bad);animation:skaka .3s}
+.cell.gul{background:#fff3c4;border-color:#f9a825}
+@keyframes skaka{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.cell.fel,.tile.fel,.lab.fel{animation:none}}
+.ptram{overflow-x:auto}
+.ptram .pt{min-width:560px}
+/* para ihop */
+.par{display:grid;grid-template-columns:1fr 200px;gap:12px}
+@media (max-width:640px){.par{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{border:2px solid var(--line);border-radius:12px;padding:6px;background:#fff;text-align:center}
+.tile canvas{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:8px;background:#101826}
+.tile.sel{border-color:#ff8f00;box-shadow:0 0 0 3px #ffcc8044}
+.tile.klar{border-color:var(--ok);background:#e8f5e9}
+.tile.fel{animation:skaka .3s;border-color:var(--bad)}
+.tile .btn{margin-top:6px;width:100%}
+.labs{display:flex;flex-direction:column;gap:8px}
+.lab{font:inherit;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.lab b{font-size:1.3rem;color:var(--accent);margin-right:6px}
+.lab.sel{border-color:#ff8f00;box-shadow:0 0 0 3px #ffcc8044}
+.lab.klar{border-color:var(--ok);background:#e8f5e9;cursor:default}
+.lab.fel{animation:skaka .3s;border-color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.stat{background:#eef6ee;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:var(--accent)}
+.stat span{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Protonjakten</h1>
+
+<section class="card" id="meny">
+  <h2>Välj läge</h2>
+  <div class="lagen">
+    <button class="lage" data-l="1"><b>1. Räkna och skriv</b><span>Du får veta ämnet. Zooma in på kärnan, räkna protonerna och skriv atomnumret.</span></button>
+    <button class="lage" data-l="2"><b>2. Para ihop</b><span>Para ihop grundämnets skylt med rätt atomkärna.</span></button>
+    <button class="lage" data-l="3"><b>3. Mysterieämnet</b><span>Du vet inte vilket ämne det är. Zooma in, räkna protonerna och klicka på rätt ruta i periodiska systemet.</span></button>
+  </div>
+  <div class="row"><b>Nivå:</b>
+    <button class="btn" data-n="1" aria-pressed="true">Lätt: ämne 1–10</button>
+    <button class="btn" data-n="2" aria-pressed="false">Medel: ämne 1–20</button>
+    <button class="btn" data-n="3" aria-pressed="false">Svår: ämne 1–36</button>
+  </div>
+  <p class="liten">I läge 2 används högst ämne 20.</p>
+</section>
+
+<section id="spel" hidden>
+  <div class="top"><div class="info" id="rubr"></div><div class="row"><span id="runda"></span><button class="btn" id="bMeny">Till menyn</button></div></div>
+
+  <div class="card" id="zoomKort" hidden>
+    <canvas class="vy" id="cv" width="640" height="480" role="img" aria-label="Atom som kan zoomas in till kärnan"></canvas>
+    <div class="zoomrad"><span>Ut</span><input id="zz" type="range" min="0" max="1" step="0.005" value="0" aria-label="Zoom"><span>In</span></div>
+    <div class="row"><button class="btn" id="bZoom">Zooma in</button><span class="liten" id="markInfo"></span></div>
+    <p class="liten">Klicka på en proton för att markera den när du är inzoomad.</p>
+  </div>
+
+  <div class="card" id="frageKort">
+    <div class="fraga" id="fraga"></div>
+    <div class="row" id="svarRad"><input class="ans" id="svar" type="text" inputmode="numeric" autocomplete="off" aria-label="Atomnummer"><button class="btn pri" id="bSvara">Svara</button></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div class="row"><button class="btn pri" id="bNasta" hidden>Nästa</button><button class="btn" id="bVisa" hidden>Visa svaret</button></div>
+  </div>
+
+  <div class="card" id="parKort" hidden>
+    <div class="par">
+      <div class="tiles" id="tiles"></div>
+      <div class="labs" id="labs"></div>
+    </div>
+  </div>
+
+  <div class="card" id="ptKort" hidden>
+    <b id="ptRub"></b>
+    <div class="ptram"><div class="pt" id="pt"></div></div>
+  </div>
+</section>
+
+<section class="card" id="slut" hidden></section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function $(i) { return document.getElementById(i); }
+  function slump(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function blanda(a) { var b = a.slice(), i, j, t; for (i = b.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+
+  /* Z, symbol, namn, masstal (vanligaste isotopen) */
+  var EL = [
+    [1, "H", "Väte", 1], [2, "He", "Helium", 4], [3, "Li", "Litium", 7], [4, "Be", "Beryllium", 9], [5, "B", "Bor", 11], [6, "C", "Kol", 12],
+    [7, "N", "Kväve", 14], [8, "O", "Syre", 16], [9, "F", "Fluor", 19], [10, "Ne", "Neon", 20], [11, "Na", "Natrium", 23], [12, "Mg", "Magnesium", 24],
+    [13, "Al", "Aluminium", 27], [14, "Si", "Kisel", 28], [15, "P", "Fosfor", 31], [16, "S", "Svavel", 32], [17, "Cl", "Klor", 35], [18, "Ar", "Argon", 40],
+    [19, "K", "Kalium", 39], [20, "Ca", "Kalcium", 40], [21, "Sc", "Skandium", 45], [22, "Ti", "Titan", 48], [23, "V", "Vanadin", 51], [24, "Cr", "Krom", 52],
+    [25, "Mn", "Mangan", 55], [26, "Fe", "Järn", 56], [27, "Co", "Kobolt", 59], [28, "Ni", "Nickel", 58], [29, "Cu", "Koppar", 63], [30, "Zn", "Zink", 64],
+    [31, "Ga", "Gallium", 69], [32, "Ge", "Germanium", 74], [33, "As", "Arsenik", 75], [34, "Se", "Selen", 80], [35, "Br", "Brom", 79], [36, "Kr", "Krypton", 84]
+  ].map(function (e) { return { z: e[0], s: e[1], n: e[2], a: e[3], nn: e[3] - e[0] }; });
+  function plats(z) { // [period, grupp]
+    if (z === 1) { return [1, 1]; } if (z === 2) { return [1, 18]; }
+    if (z <= 4) { return [2, z - 2]; } if (z <= 10) { return [2, z + 8]; }
+    if (z <= 12) { return [3, z - 10]; } if (z <= 18) { return [3, z]; }
+    return [4, z - 18];
+  }
+  var MAXZ = [10, 20, 36];
+
+  /* ---------- kärnlayout och ritning ---------- */
+  function layout(e, Rmax) {
+    var R = slump(e.z * 13 + 7), arr = [], i, j, t;
+    for (i = 0; i < e.z; i++) { arr.push(1); } for (i = 0; i < e.nn; i++) { arr.push(0); }
+    for (i = arr.length - 1; i > 0; i--) { j = Math.floor(R() * (i + 1)); t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    var tot = arr.length, c = Rmax / (Math.sqrt(tot) + 1.05), rb = c * 0.97, pos = [];
+    arr.forEach(function (p, k) { var r = c * Math.sqrt(k + 0.5), th = k * 2.39996; pos.push({ x: Math.cos(th) * r, y: Math.sin(th) * r, p: p === 1 }); });
+    return { pos: pos, rb: rb };
+  }
+  function kula(x2, x, y, r, c1, c2) {
+    var g = x2.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    x2.beginPath(); x2.arc(x, y, r, 0, 6.2832); x2.fillStyle = g; x2.fill();
+  }
+  function ritaKarna(x2, lay, cx, cy, marks, t) {
+    x2.textAlign = "center"; x2.textBaseline = "middle";
+    lay.pos.forEach(function (q, i) {
+      var x = cx + q.x + Math.sin(t * 3 + i) * lay.rb * 0.04, y = cy + q.y + Math.cos(t * 2.6 + i) * lay.rb * 0.04, m = q.p ? marks.indexOf(i) : -1;
+      kula(x2, x, y, lay.rb, q.p ? (m >= 0 ? "#ffd0cc" : "#ff8a80") : "#cfd8dc", q.p ? "#c62828" : "#78909c");
+      if (m >= 0) { x2.beginPath(); x2.arc(x, y, lay.rb, 0, 6.2832); x2.strokeStyle = "#fff"; x2.lineWidth = Math.max(2, lay.rb * 0.16); x2.stroke(); }
+      if (q.p) { x2.fillStyle = m >= 0 ? "#7f1d1d" : "#7f1d1d"; x2.font = "bold " + Math.round(lay.rb * (m >= 0 ? 1.05 : 1.25)) + "px DejaVu Sans, Verdana, Arial"; x2.fillText(m >= 0 ? String(m + 1) : "+", x, y + 1); }
+    });
+  }
+  function traffa(lay, cx, cy, px, py) {
+    var bast = -1, bd = 1e9;
+    lay.pos.forEach(function (q, i) { var d = Math.hypot(cx + q.x - px, cy + q.y - py); if (d < bd) { bd = d; bast = i; } });
+    return bd <= lay.rb * 1.05 ? bast : -1;
+  }
+  function vaxla(marks, lay, i) {
+    if (i < 0 || !lay.pos[i].p) { return false; }
+    var k = marks.indexOf(i); if (k >= 0) { marks.splice(k, 1); } else { marks.push(i); } return true;
+  }
+
+  /* ---------- zoomvy (atom -> kärna) ---------- */
+  var W = 640, H = 480, CX = W / 2, CY = H / 2;
+  var cv = $("cv"), ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ZV = { z: 0, mal: 0, e: null, lay: null, marks: [] };
+  function klampa(x) { return Math.max(0, Math.min(1, x)); }
+  var moln = []; (function () { var R = slump(5), i; for (i = 0; i < 70; i++) { moln.push({ a: R() * 6.28, r: 20 + Math.pow(R(), 0.7) * 170, v: (R() - 0.5) * 1.2, s: 3 + R() * 5 }); } })();
+  function ritaZoom(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#101826"; ctx.fillRect(0, 0, W, H);
+    var z = ZV.z, a0 = 1 - klampa((z - 0.4) / 0.4), a1 = klampa((z - 0.35) / 0.45);
+    if (a0 > 0) {
+      ctx.save(); ctx.globalAlpha = a0; ctx.translate(CX, CY); var k0 = 1 + 14 * z * z; ctx.scale(k0, k0); ctx.translate(-CX, -CY);
+      var g = ctx.createRadialGradient(CX, CY, 0, CX, CY, 210); g.addColorStop(0, "rgba(100,181,246,.45)"); g.addColorStop(1, "rgba(100,181,246,0)");
+      ctx.fillStyle = g; ctx.fillRect(CX - 260, CY - 260, 520, 520);
+      moln.forEach(function (m) { var a = m.a + t * m.v; ctx.fillStyle = "rgba(144,202,249,.35)"; ctx.beginPath(); ctx.arc(CX + Math.cos(a) * m.r, CY + Math.sin(a) * m.r * 0.92, m.s, 0, 6.2832); ctx.fill(); });
+      ctx.beginPath(); ctx.arc(CX, CY, 4, 0, 6.2832); ctx.fillStyle = "#ff5252"; ctx.fill();
+      ctx.restore();
+    }
+    if (a1 > 0 && ZV.lay) {
+      ctx.save(); ctx.globalAlpha = a1; ctx.translate(CX, CY); var k1 = 0.12 + 0.88 * Math.pow(z, 1.5); ctx.scale(k1, k1); ctx.translate(-CX, -CY);
+      var g2 = ctx.createRadialGradient(CX, CY, 20, CX, CY, 260); g2.addColorStop(0, "rgba(255,138,128,.22)"); g2.addColorStop(1, "rgba(255,138,128,0)");
+      ctx.fillStyle = g2; ctx.fillRect(CX - 300, CY - 300, 600, 600);
+      ritaKarna(ctx, ZV.lay, CX, CY, ZV.marks, t);
+      ctx.restore();
+    }
+  }
+  function zoomMarkInfo() {
+    var k = ZV.marks.length; $("markInfo").textContent = (ZV.z > 0.93) ? ("Markerade protoner: " + k) : "";
+  }
+  function ny(e) {
+    ZV.e = e; ZV.lay = layout(e, 185); ZV.marks = []; ZV.z = 0; ZV.mal = 0; $("zz").value = 0; $("bZoom").textContent = "Zooma in"; zoomMarkInfo();
+    cv.setAttribute("aria-label", "Atom som kan zoomas in till kärnan. Kärnan innehåller protoner och neutroner.");
+  }
+  var tid0 = performance.now(), forra = tid0, visar = false;
+  function loop(nu) {
+    var dt = Math.min(0.05, (nu - forra) / 1000); forra = nu;
+    if (visar) {
+      if (ZV.z !== ZV.mal) { var d = ZV.mal - ZV.z; if (still || Math.abs(d) < 0.01) { ZV.z = ZV.mal; } else { ZV.z += Math.sign(d) * Math.min(Math.abs(d), dt * 0.7); } $("zz").value = ZV.z; zoomMarkInfo(); }
+      if (!$("zoomKort").hidden) { ritaZoom(still ? 0 : (nu - tid0) / 1000); }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  $("zz").addEventListener("input", function () { ZV.z = parseFloat($("zz").value); ZV.mal = ZV.z; $("bZoom").textContent = ZV.z > 0.5 ? "Zooma ut" : "Zooma in"; zoomMarkInfo(); });
+  $("bZoom").onclick = function () { var ut = ZV.mal > 0.5; ZV.mal = ut ? 0 : 1; $("bZoom").textContent = ut ? "Zooma in" : "Zooma ut"; };
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); ZV.z = klampa(ZV.z - e.deltaY * 0.001); ZV.mal = ZV.z; $("zz").value = ZV.z; zoomMarkInfo(); }, { passive: false });
+  cv.addEventListener("click", function (e) {
+    if (ZV.z < 0.93 || !ZV.lay) { return; }
+    var r = cv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H;
+    if (vaxla(ZV.marks, ZV.lay, traffa(ZV.lay, CX, CY, px, py))) { zoomMarkInfo(); }
+  });
+
+  /* ---------- periodiska systemet ---------- */
+  var ptKlick = null;
+  function byggPT(klickbar, visaNamn) {
+    var rut = [], el = $("pt"), p, g, e;
+    for (p = 0; p < 4; p++) { rut.push([]); for (g = 0; g < 18; g++) { rut[p].push(null); } }
+    EL.forEach(function (e2) { var pl = plats(e2.z); rut[pl[0] - 1][pl[1] - 1] = e2; });
+    el.innerHTML = "";
+    for (p = 0; p < 4; p++) {
+      for (g = 0; g < 18; g++) {
+        e = rut[p][g];
+        var c = document.createElement(e && klickbar ? "button" : "div");
+        if (!e) { c.className = "cell tom"; c.setAttribute("aria-hidden", "true"); el.appendChild(c); continue; }
+        c.className = "cell"; c.setAttribute("data-z", e.z);
+        c.innerHTML = '<span class="zn">' + e.z + '</span><span class="sy">' + e.s + '</span>';
+        c.title = visaNamn ? (e.n + ", atomnummer " + e.z) : ("Atomnummer " + e.z);
+        c.setAttribute("aria-label", (visaNamn ? e.n + ", " : "") + "symbol " + e.s + ", atomnummer " + e.z);
+        if (klickbar) { c.type = "button"; (function (z) { c.onclick = function () { if (ptKlick) { ptKlick(z, c); } }; })(e.z); }
+        el.appendChild(c);
+      }
+    }
+  }
+  function ptRensa() { [].forEach.call($("pt").querySelectorAll(".cell"), function (c) { c.classList.remove("ratt", "fel", "gul"); }); }
+
+  /* ---------- speltillstånd ---------- */
+  var niva = 1, lage = 0, rundor = [], rNr = 0, forsok = 0, res = [], klarRunda = false;
+  var RUNDOR = [0, 8, 3, 8];
+  function pool(l) { var mz = MAXZ[niva - 1]; if (l === 2) { mz = Math.min(20, mz); } return EL.filter(function (e) { return e.z <= mz; }); }
+  function visa(id) { ["meny", "spel", "slut"].forEach(function (x) { $(x).hidden = (x !== id); }); visar = (id === "spel"); }
+  function msg(t, c) { var m = $("msg"); m.textContent = t; m.className = "msg " + (c || ""); }
+  function namnBeteckning(e) { return e.n + " (" + e.s + ")"; }
+
+  [].forEach.call(document.querySelectorAll("[data-n]"), function (b) {
+    b.onclick = function () { niva = parseInt(b.getAttribute("data-n"), 10); [].forEach.call(document.querySelectorAll("[data-n]"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); };
+  });
+  [].forEach.call(document.querySelectorAll(".lage"), function (b) { b.onclick = function () { start(parseInt(b.getAttribute("data-l"), 10)); }; });
+  $("bMeny").onclick = function () { visa("meny"); };
+
+  function start(l) {
+    lage = l; res = []; rNr = 0;
+    var n = RUNDOR[l], p = blanda(pool(l));
+    if (l === 2) { rundor = []; for (var r = 0; r < n; r++) { rundor.push(blanda(pool(2)).slice(0, 4)); } }
+    else { rundor = p.slice(0, Math.min(n, p.length)); }
+    $("rubr").textContent = ["", "Läge 1: Räkna och skriv", "Läge 2: Para ihop", "Läge 3: Mysterieämnet"][l];
+    visa("spel"); rundaStart();
+  }
+  function rundaStart() {
+    forsok = 0; klarRunda = false; msg("");
+    $("runda").textContent = "Runda " + (rNr + 1) + " av " + rundor.length;
+    $("bNasta").hidden = true; $("bVisa").hidden = true;
+    $("zoomKort").hidden = (lage === 2); $("parKort").hidden = (lage !== 2);
+    $("frageKort").hidden = (lage === 2); $("ptKort").hidden = (lage === 1);
+    if (lage === 1) { var e = rundor[rNr]; ny(e); $("fraga").innerHTML = "Ämne: <b>" + namnBeteckning(e) + "</b>. Hur många protoner finns i kärnan? Skriv atomnumret."; $("svarRad").hidden = false; $("svar").value = ""; $("svar").disabled = false; $("bSvara").disabled = false; setTimeout(function () { try { $("svar").focus(); } catch (x) { } }, 30); }
+    if (lage === 3) { var e3 = rundor[rNr]; ny(e3); $("fraga").innerHTML = "Vilket grundämne är det här? Räkna protonerna och klicka på rätt ruta i periodiska systemet."; $("svarRad").hidden = true; $("ptRub").textContent = "Periodiska systemet"; byggPT(true, false); ptKlick = klickPT; }
+    if (lage === 2) { $("ptRub").textContent = "Periodiska systemet (hjälp)"; $("ptKort").hidden = false; byggPT(false, true); ptKlick = null; parStart(); }
+    if (lage === 2) { $("ptKort").hidden = false; }
+  }
+  function nasta() { rNr++; if (rNr >= rundor.length) { slutSida(); } else { rundaStart(); } }
+  $("bNasta").onclick = nasta;
+  function logga(e, ok1) { res.push({ e: e, direkt: ok1 }); }
+
+  /* läge 1 */
+  function svara() {
+    if (klarRunda) { return; }
+    var e = rundor[rNr], v = $("svar").value.trim();
+    if (!/^\d+$/.test(v)) { msg("Skriv atomnumret med siffror.", "bad"); return; }
+    forsok++;
+    if (parseInt(v, 10) === e.z) {
+      klarRunda = true; logga(e, forsok === 1);
+      msg("Rätt! " + e.n + " har " + e.z + " protoner, så atomnumret är " + e.z + ".", "good");
+      $("svar").disabled = true; $("bSvara").disabled = true; $("bNasta").hidden = false; $("bVisa").hidden = true; $("bNasta").focus();
+    } else {
+      msg("Inte riktigt. Räkna protonerna en gång till.", "bad");
+      if (forsok >= 3) { $("bVisa").hidden = false; }
+      $("svar").select();
+    }
+  }
+  $("bSvara").onclick = svara;
+  $("svar").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { svara(); } });
+  $("bVisa").onclick = function () {
+    var e = rundor[rNr]; klarRunda = true; logga(e, false); $("bVisa").hidden = true; $("bNasta").hidden = false;
+    if (lage === 1) { msg(e.n + " har " + e.z + " protoner, alltså atomnummer " + e.z + ".", "good"); $("svar").disabled = true; $("bSvara").disabled = true; }
+    else { msg("Det var " + namnBeteckning(e) + ", atomnummer " + e.z + ".", "good"); var c = $("pt").querySelector('[data-z="' + e.z + '"]'); if (c) { c.classList.add("gul"); } }
+  };
+
+  /* läge 3 */
+  function klickPT(z, cell) {
+    if (klarRunda) { return; }
+    var e = rundor[rNr]; forsok++;
+    if (z === e.z) {
+      klarRunda = true; logga(e, forsok === 1); ptRensa(); cell.classList.add("ratt");
+      msg("Rätt! Det var " + namnBeteckning(e) + ". Kärnan har " + e.z + " protoner.", "good"); $("bNasta").hidden = false; $("bVisa").hidden = true; $("bNasta").focus();
+    } else {
+      cell.classList.remove("fel"); void cell.offsetWidth; cell.classList.add("fel");
+      msg("Atomnummer " + z + " stämmer inte. Räkna protonerna en gång till.", "bad");
+      if (forsok >= 3) { $("bVisa").hidden = false; }
+    }
+  }
+
+  /* läge 2 */
+  var P = null;
+  function parStart() {
+    var es = rundor[rNr]; P = { atom: es.slice(), lab: blanda(es), sel: null, selL: null, klara: 0, fel: es.map(function () { return 0; }), done: {}, lay: [], marks: [], cvs: [] };
+    var T = $("tiles"), L = $("labs"); T.innerHTML = ""; L.innerHTML = "";
+    P.atom = blanda(es);
+    P.atom.forEach(function (e, i) {
+      var lay = layout(e, 85); P.lay.push(lay); P.marks.push([]);
+      var d = document.createElement("div"); d.className = "tile"; d.id = "tile" + i;
+      var c = document.createElement("canvas"); c.width = 240 * dpr; c.height = 240 * dpr; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Atomkärna " + (i + 1));
+      c.addEventListener("click", function (ev) { var r = c.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 240, py = (ev.clientY - r.top) / r.height * 240; if (vaxla(P.marks[i], lay, traffa(lay, 120, 120, px, py))) { ritaTile(i); } });
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Välj kärna " + (i + 1);
+      b.onclick = function () { valjTile(i); };
+      d.appendChild(c); d.appendChild(b); T.appendChild(d); P.cvs.push(c); ritaTile(i);
+    });
+    P.lab.forEach(function (e, j) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "lab"; b.id = "lab" + j;
+      b.innerHTML = "<b>" + e.s + "</b>" + e.n; b.onclick = function () { valjLab(j); }; L.appendChild(b);
+    });
+    $("fraga").innerHTML = ""; $("frageKort").hidden = false; $("svarRad").hidden = true; $("fraga").innerHTML = "Para ihop varje grundämne med rätt atomkärna. Räkna protonerna.";
+  }
+  function ritaTile(i) {
+    var c = P.cvs[i], x2 = c.getContext("2d"), t = 0;
+    x2.setTransform(dpr, 0, 0, dpr, 0, 0); x2.fillStyle = "#101826"; x2.fillRect(0, 0, 240, 240);
+    ritaKarna(x2, P.lay[i], 120, 120, P.marks[i], t);
+    var d = $("tile" + i); if (d) { /* markering visas i ritningen */ }
+  }
+  function valjTile(i) { if (P.done["t" + i]) { return; } P.sel = (P.sel === i) ? null : i; paraUppdatera(); provaPar(); }
+  function valjLab(j) { if (P.done["l" + j]) { return; } P.selL = (P.selL === j) ? null : j; paraUppdatera(); provaPar(); }
+  function paraUppdatera() {
+    P.atom.forEach(function (e, i) { var d = $("tile" + i); d.classList.toggle("sel", P.sel === i); });
+    P.lab.forEach(function (e, j) { $("lab" + j).classList.toggle("sel", P.selL === j); });
+  }
+  function provaPar() {
+    if (P.sel === null || P.selL === null) { return; }
+    var a = P.atom[P.sel], l = P.lab[P.selL], ti = P.sel, li = P.selL;
+    if (a.z === l.z) {
+      P.done["t" + ti] = true; P.done["l" + li] = true; P.klara++; res.push({ e: a, direkt: P.fel[ti] === 0 });
+      var d = $("tile" + ti); d.classList.remove("sel"); d.classList.add("klar"); d.querySelector("button").textContent = a.n + " (" + a.z + " protoner)"; d.querySelector("button").disabled = true;
+      var lb = $("lab" + li); lb.classList.remove("sel"); lb.classList.add("klar"); lb.disabled = true;
+      P.sel = null; P.selL = null; msg("Rätt! " + a.n + " har " + a.z + " protoner.", "good");
+      if (P.klara === P.atom.length) { $("bNasta").hidden = false; $("bNasta").focus(); }
+    } else {
+      P.fel[ti]++; var d2 = $("tile" + ti), l2 = $("lab" + li); d2.classList.remove("fel"); l2.classList.remove("fel"); void d2.offsetWidth; d2.classList.add("fel"); l2.classList.add("fel");
+      P.sel = null; P.selL = null; paraUppdatera(); msg("Det passar inte. Räkna protonerna en gång till.", "bad");
+    }
+  }
+
+  /* ---------- slut ---------- */
+  function slutSida() {
+    var ant = res.length, direkt = res.filter(function (r) { return r.direkt; }).length, om = res.filter(function (r) { return !r.direkt; }).map(function (r) { return namnBeteckning(r.e); });
+    var el = $("slut");
+    el.innerHTML = "<h2>Klart!</h2><div class=\"stats\"><div class=\"stat\"><b>" + direkt + " / " + ant + "</b><span>rätt på första försöket</span></div><div class=\"stat\"><b>" + ["", "1–10", "1–20", "1–36"][niva] + "</b><span>nivå (ämnen)</span></div></div>"
+      + (om.length ? "<p>Öva mer på: <b>" + om.join(", ") + "</b></p>" : "<p>Alla ämnen gick rätt på första försöket.</p>")
+      + "<div class=\"row\"><button class=\"btn pri\" id=\"bIgen\">Spela igen</button><button class=\"btn\" id=\"bTillMeny\">Till menyn</button></div>";
+    visa("slut");
+    $("bIgen").onclick = function () { start(lage); }; $("bTillMeny").onclick = function () { visa("meny"); };
+  }
+  visa("meny");
+})();
+</script>
+</body>
+</html>

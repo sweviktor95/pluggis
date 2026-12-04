@@ -723,6 +723,7 @@ var struktur = [
               { id: "kemi-m-3-2-1", titel: "Grundämnen och periodiska systemet" },
               { id: "kemi-m-3-2-2", titel: "Grupper med släktskap" },
               { id: "kemi-m-3-2-3", titel: "Grundämnen i naturen och kroppen" },
+              { id: "kemi-m-3-2-sim", titel: "Spel: Protonjakten, räkna protoner" },
               { id: "kemi-m-3-2-l", titel: "Labb: Metaller och icke-metaller: egenskaper" }
             ]
           },

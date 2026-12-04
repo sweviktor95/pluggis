@@ -32,7 +32,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
 <div class="card">
   <div id="mat" role="group" aria-label="Välj material"></div>
   <canvas id="c" width="640" height="480" role="img" aria-label="Zoomad bild av ett material, från en bit till en atom"></canvas>
-  <div class="zoomrad"><span>Ut</span><input id="z" type="range" min="0" max="5" step="0.005" value="0" aria-label="Zoom"><span>In</span></div>
+  <div class="zoomrad"><span>Ut</span><input id="z" type="range" min="0" max="6" step="0.005" value="0" aria-label="Zoom"><span>In</span></div>
   <div class="steg" id="steg"></div>
   <div style="margin-top:8px"><button class="btn stor" id="auto">▶ Zooma in</button></div>
 </div>
@@ -307,6 +307,35 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
               gummi: { namn: "Gummipuck", S: MAT_GUMMI.S, lager: MAT_GUMMI.lager, bak: MAT_GUMMI.bak, aria: MAT_GUMMI.aria },
               koppar: { namn: "Koppar", S: MET_KOPPAR.S, lager: MET_KOPPAR.lager, bak: MET_KOPPAR.bak, aria: MET_KOPPAR.aria } };
   var mat = "vatten", S = SV, lager = lagerV, bakgrund = bakV;
+
+  // ---------- Atomkärnan: protoner (röda, +) och neutroner (grå) ----------
+  function karnaLager(P, N, seed) {
+    var Rk = slump(seed), arr = [], i, j, tmp;
+    for (i = 0; i < P; i++) { arr.push(1); } for (i = 0; i < N; i++) { arr.push(0); }
+    for (i = arr.length - 1; i > 0; i--) { j = Math.floor(Rk() * (i + 1)); tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp; }
+    var tot = arr.length, c = 185 / (Math.sqrt(tot) + 1.05), rb = c * 0.97;
+    return function (t) {
+      var g = ctx.createRadialGradient(CX, CY, 20, CX, CY, 260); g.addColorStop(0, "rgba(255,138,128,.25)"); g.addColorStop(1, "rgba(255,138,128,0)");
+      ctx.fillStyle = g; ctx.fillRect(CX - 300, CY - 300, 600, 600);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      arr.forEach(function (isP, i) {
+        var r = c * Math.sqrt(i + 0.5), th = i * 2.39996, x = CX + Math.cos(th) * r + Math.sin(t * 3 + i) * 0.8, y = CY + Math.sin(th) * r + Math.cos(t * 2.6 + i) * 0.8;
+        kula(x, y, rb, isP ? "#ff8a80" : "#cfd8dc", isP ? "#c62828" : "#78909c");
+        if (isP) { ctx.fillStyle = "#7f1d1d"; ctx.font = "bold " + Math.round(rb * 1.2) + "px DejaVu Sans, Verdana, Arial"; ctx.fillText("+", x, y + 1); }
+      });
+      ctx.textAlign = "left"; ctx.font = "bold 15px DejaVu Sans, Verdana, Arial";
+      kula(24, 28, 8, "#ff8a80", "#c62828"); ctx.fillStyle = "#fff"; ctx.fillText("Protoner: " + P, 40, 29);
+      kula(24, 54, 8, "#cfd8dc", "#78909c"); ctx.fillStyle = "#fff"; ctx.fillText("Neutroner: " + N, 40, 55);
+    };
+  }
+  function laggTillKarna(m, namn, P, N, seed, text) {
+    m.S.push({ namn: "Atomkärnan", kort: "Kärna", fält: "0,00001 nm", text: text });
+    m.lager.push(karnaLager(P, N, seed)); m.bak.push("#101826");
+  }
+  laggTillKarna(MAT.vatten, "", 8, 8, 5, "Kärnan i syreatomen har 8 protoner (röda) och 8 neutroner (grå). Antalet protoner bestämmer vilket ämne det är. Alla syreatomer har 8 protoner.");
+  laggTillKarna(MAT.jarn, "", 26, 30, 6, "Kärnan i en järnatom har 26 protoner (röda) och 30 neutroner (grå). Alla järnatomer har 26 protoner.");
+  laggTillKarna(MAT.gummi, "", 6, 6, 7, "Kärnan i en kolatom har 6 protoner (röda) och 6 neutroner (grå). Alla kolatomer har 6 protoner.");
+  laggTillKarna(MAT.koppar, "", 29, 34, 8, "Kärnan i en kopparatom har 29 protoner (röda) och 34 neutroner (grå). Alla kopparatomer har 29 protoner.");
   function rita() {
     var t = tid();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -347,7 +376,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
   function valjMaterial(namn) {
     mat = namn; S = MAT[namn].S; lager = MAT[namn].lager; bakgrund = MAT[namn].bak;
     cv.setAttribute("aria-label", MAT[namn].aria);
-    z = 0; mal = null; spelar = false; autoB.textContent = "▶ Zooma in"; senast = -1;
+    zin.max = S.length - 1; z = 0; mal = null; spelar = false; autoB.textContent = "▶ Zooma in"; senast = -1;
     [].forEach.call(matEl.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === namn ? "true" : "false"); });
     byggSteg();
   }
@@ -361,15 +390,15 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
   autoB.onclick = function () {
     mal = null;
     if (spelar) { spelar = false; autoB.textContent = "▶ Zooma in"; return; }
-    if (z >= 4.99) { z = 0; }
+    if (z >= S.length - 1.01) { z = 0; }
     spelar = true; autoB.textContent = "⏸ Paus";
   };
-  cv.addEventListener("wheel", function (e) { e.preventDefault(); z = Math.max(0, Math.min(5, z - e.deltaY * 0.0015)); mal = null; spelar = false; autoB.textContent = "▶ Zooma in"; }, { passive: false });
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); z = Math.max(0, Math.min(S.length - 1, z - e.deltaY * 0.0015)); mal = null; spelar = false; autoB.textContent = "▶ Zooma in"; }, { passive: false });
 
   var förra = performance.now();
   function loop(nu) {
     var dt = Math.min(0.05, (nu - förra) / 1000); förra = nu;
-    if (spelar) { z = Math.min(5, z + dt * 0.28); if (z >= 5) { spelar = false; autoB.textContent = "↺ Börja om"; } }
+    if (spelar) { z = Math.min(S.length - 1, z + dt * 0.28); if (z >= S.length - 1) { spelar = false; autoB.textContent = "↺ Börja om"; } }
     else if (mal !== null) { var diff = mal - z; if (Math.abs(diff) < 0.01) { z = mal; mal = null; } else { z += Math.sign(diff) * Math.min(Math.abs(diff), dt * 1.4); } }
     rita(); uppdatera(); requestAnimationFrame(loop);
   }

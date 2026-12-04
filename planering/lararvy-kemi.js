@@ -102,6 +102,14 @@ window.lararKemi = {
     [
      "Jeopardy",
      "simuleringar/jeopardy-kemi-3.html"
+    ],
+    [
+     "🔍 Simulering: zooma in till atomen och kärnan",
+     "simuleringar/kemi-zooma-in.html"
+    ],
+    [
+     "🎯 Spel: Protonjakten (atomnummer och periodiska systemet)",
+     "simuleringar/protonjakten.html"
     ]
    ],
    "ppt": [
