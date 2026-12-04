@@ -100,9 +100,9 @@ table.rt{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
 <body>
 <div class="app">
   <div class="top">
-    <div class="brand"><div class="logo" aria-hidden="true">kr</div><div><h1>GREVE KVOTS SKATTKAMMARE</h1><small>Bråk, algebra och samband · Matematik 9</small></div></div>
+    <div class="brand"><div class="logo" aria-hidden="true">Au</div><div><h1>GREVE KVOTS SKATTKAMMARE</h1><small>Bråk, algebra och samband · Matematik 9</small></div></div>
     <div class="hud">
-      <div class="kassa" id="kassa" hidden aria-label="Din kassa">0 kr</div>
+      <div class="kassa" id="kassa" hidden aria-label="Dina guldtackor">0 guldtackor</div>
       <div class="timer" id="timer" aria-label="Tid" hidden>00:00</div>
       <div class="mus" id="mus"><button id="bMus" aria-label="Ljud av eller på" title="Ljud av eller på">🔊</button><input id="vol" type="range" min="0" max="100" value="45" aria-label="Volym"></div>
       <button class="btn ghost" id="bOm" hidden>Börja om</button>
@@ -110,15 +110,15 @@ table.rt{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
   </div>
 
   <section class="card start" id="start">
-    <svg class="crest" viewBox="0 0 120 120" aria-hidden="true"><path d="M20 108V54l14-10 6 8 10-14 10 14 10-14 10 14 6-8 14 10v54z" fill="#292345" stroke="#ffc94d" stroke-width="4" stroke-linejoin="round"/><path d="M48 108V82a12 12 0 0 1 24 0v26z" fill="#120f1c" stroke="#ffc94d" stroke-width="3"/><circle cx="60" cy="30" r="9" fill="#ffc94d"/><text x="60" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2100">kr</text></svg>
+    <svg class="crest" viewBox="0 0 120 120" aria-hidden="true"><path d="M20 108V54l14-10 6 8 10-14 10 14 10-14 10 14 6-8 14 10v54z" fill="#292345" stroke="#ffc94d" stroke-width="4" stroke-linejoin="round"/><path d="M48 108V82a12 12 0 0 1 24 0v26z" fill="#120f1c" stroke="#ffc94d" stroke-width="3"/><circle cx="60" cy="30" r="9" fill="#ffc94d"/><text x="60" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2100">Au</text></svg>
     <h2>Fångad i slottet!</h2>
     <p>Greve Kvot har låst in dig i sitt slott. Skattkammaren ligger längst in, och dörrarna öppnas bara med rätt svar. Det finns fem rum med fyra lås i varje. Lös alla lås i ett rum så öppnas dörren vidare.</p>
     <div class="regler">
-      <b>Så fungerar pengarna</b>
+      <b>Så fungerar guldtackorna</b>
       <ul>
-        <li>Rätt svar ger <b>+100 kr</b>. Rätt på första försöket utan ledtråd ger <b>+20 kr</b> extra.</li>
-        <li>Varje ledtråd kostar <b>30 kr</b> (högst två per lås). Kassan kan bli minus, och det gör inget. Du kommer vidare ändå.</li>
-        <li><b>Hoppa över</b> öppnar låset utan pengar. Använd det om du fastnat eller om svaret verkar vara fel.</li>
+        <li>Rätt svar ger <b>10 guldtackor</b>. Rätt på första försöket utan ledtråd ger <b>12</b>.</li>
+        <li>Varje ledtråd kostar <b>3 guldtackor</b> (högst två per lås). Antalet kan bli minus, och det gör inget. Du kommer vidare ändå.</li>
+        <li><b>Hoppa över</b> öppnar låset utan guldtackor. Använd det om du fastnat eller om svaret verkar vara fel.</li>
       </ul>
       <b>Så skriver du svar</b>
       <ul><li>Bråk: 3/4. Decimaltal: 2,5. Uttryck: 4x+5. Ekvation för en linje: y=2x+1.</li></ul>
@@ -146,10 +146,10 @@ table.rt{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
         </div>
         <div class="msg" id="msg" role="status" aria-live="polite"></div>
         <div class="row">
-          <button class="btn" id="bTips">Ledtråd 1 (−30 kr)</button>
+          <button class="btn" id="bTips">Ledtråd 1 (−3 guldtackor)</button>
           <button class="btn ghost" id="bHoppa">Hoppa över</button>
         </div>
-        <div class="skipnote">Hoppa över: låset öppnas utan pengar. Använd det om du fastnat eller om svaret verkar vara fel.</div>
+        <div class="skipnote">Hoppa över: låset öppnas utan guldtackor. Använd det om du fastnat eller om svaret verkar vara fel.</div>
       </div>
     </div>
   </section>
@@ -430,12 +430,12 @@ function nytt(){return {namn:'',klass:'',t0:0,t1:0,rum:0,cur:0,t:T.map(function(
 function spara(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function ladda(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t&&s.t.length===T.length)return s;}catch(e){}return null;}
 function rensa(){try{localStorage.removeItem(KEY);}catch(e){}}
-function pengar(x){return (x.st==='ok'?100+((x.fel===0&&x.tips===0)?20:0):0)-30*x.tips;}
+function pengar(x){return (x.st==='ok'?10+((x.fel===0&&x.tips===0)?2:0):0)-3*x.tips;}
 function kassa(){var k=0;S.t.forEach(function(x){k+=pengar(x);});return k;}
-function kr(n){return (n<0?'−':'')+Math.abs(n).toLocaleString('sv-SE')+' kr';}
+function kr(n){var a=Math.abs(n);return (n<0?'−':'')+a.toLocaleString('sv-SE')+(a===1?' guldtacka':' guldtackor');}
 function visaKassa(delta){
   var k=kassa(),e=$('kassa');e.hidden=false;e.textContent=kr(k);e.className='kassa'+(k<0?' neg':'');
-  if(delta){var p=document.createElement('span');p.className='pop '+(delta>0?'p':'n');p.textContent=(delta>0?'+':'−')+Math.abs(delta)+' kr';e.appendChild(p);setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p);},1400);}
+  if(delta){var p=document.createElement('span');p.className='pop '+(delta>0?'p':'n');p.textContent=(delta>0?'+':'−')+Math.abs(delta)+' 🪙';e.appendChild(p);setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p);},1400);}
 }
 function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
 function rumUppg(r){var o=[];T.forEach(function(p,i){if(p.rum===r)o.push(i);});return o;}
@@ -467,13 +467,13 @@ function ritaUppg(){
   $('svar').value='';$('svar').disabled=done;$('bSvara').disabled=done;$('bHoppa').disabled=done;
   var b=$('bTips');
   if(done||st.tips>=2){b.disabled=true;b.textContent=st.tips>=2?'Inga fler ledtrådar':'Ledtråd';}
-  else{b.disabled=false;b.textContent='Ledtråd '+(st.tips+1)+' (−30 kr)';}
+  else{b.disabled=false;b.textContent='Ledtråd '+(st.tips+1)+' (−3 guldtackor)';}
   var h='';
   if(st.tips>=1)h+='<div class="tips"><b>Ledtråd 1:</b> '+bit(p.t1)+'</div>';
   if(st.tips>=2)h+='<div class="tips"><b>Ledtråd 2:</b> '+bit(p.t2)+'</div>';
   if(done)h+='<div class="los"><b>'+(st.st==='ok'?'Rätt!':'Överhoppat.')+'</b> '+bit(p.los)+'</div>';
   $('uTips').innerHTML=h;
-  $('msg').className='msg';$('msg').textContent=done?(st.st==='ok'?'Låset är öppet.':'Låset öppnades utan pengar.'):'';
+  $('msg').className='msg';$('msg').textContent=done?(st.st==='ok'?'Låset är öppet.':'Låset öppnades utan guldtackor.'):'';
   if(!done)setTimeout(function(){try{$('svar').focus();}catch(e){}},30);
 }
 function nastaOppen(){
@@ -488,7 +488,7 @@ function efter(){
     if(sista){S.t1=Date.now();spara();ritaRum();sfx('vinst');setTimeout(slut,500);return;}
     sfx('dorr');
     var kod=ROOMS[S.rum].kod.join(' ');
-    oppna('Dörren öppnas!','Rummets kod: <b style="font-size:1.6rem;letter-spacing:.2em">'+kod+'</b><p>Din kassa just nu: <b>'+kr(kassa())+'</b>. Gå vidare till nästa rum.</p>',function(){S.rum++;S.cur=rumUppg(S.rum)[0];spara();ritaRum();ritaUppg();});
+    oppna('Dörren öppnas!','Rummets kod: <b style="font-size:1.6rem;letter-spacing:.2em">'+kod+'</b><p>Du har just nu: <b>'+kr(kassa())+'</b>. Gå vidare till nästa rum.</p>',function(){S.rum++;S.cur=rumUppg(S.rum)[0];spara();ritaRum();ritaUppg();});
   }else{var j=nastaOppen();if(j>=0)S.cur=j;spara();ritaRum();ritaUppg();}
 }
 function svara(){
@@ -496,8 +496,8 @@ function svara(){
   var v=$('svar').value.trim();if(!v){msg('Skriv ett svar först.','info');return;}
   st.sen=v;var r=ratt(i,v);
   if(r.ok){
-    var d=100+((st.fel===0&&st.tips===0)?20:0);
-    st.st='ok';msg('Rätt! +'+d+' kr','good');spara();visaKassa(d);sfx('mynt');ritaRum();
+    var d=10+((st.fel===0&&st.tips===0)?2:0);
+    st.st='ok';msg('Rätt! +'+d+' guldtackor','good');spara();visaKassa(d);sfx('mynt');ritaRum();
     setTimeout(efter,800);
   }else{
     st.fel++;spara();sfx('fel');
@@ -514,11 +514,11 @@ function svara(){
 function msg(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'');}
 function tips(){
   var st=S.t[S.cur];if(st.st!=='open'||st.tips>=2)return;
-  st.tips++;spara();visaKassa(-30);sfx('led');ritaUppg();
+  st.tips++;spara();visaKassa(-3);sfx('led');ritaUppg();
 }
 function hoppa(){
   var st=S.t[S.cur];if(st.st!=='open')return;
-  if(!confirm('Hoppa över det här låset? Det ger inga pengar.'))return;
+  if(!confirm('Hoppa över det här låset? Det ger inga guldtackor.'))return;
   st.st='skip';spara();efter();
 }
 function oppna(h,b,cb){$('ovlH').textContent=h;$('ovlB').innerHTML=b;$('ovl').hidden=false;$('ovlK').onclick=function(){$('ovl').hidden=true;cb();};setTimeout(function(){$('ovlK').focus();},30);}
@@ -538,12 +538,12 @@ function slut(){
   $('res').innerHTML='<h2>Du hittade skattkammaren!</h2>'
    +'<p><b>'+esc(S.namn||'–')+'</b>'+(S.klass?' · '+esc(S.klass):'')+' · '+new Date(S.t1).toLocaleDateString('sv-SE')+'</p>'
    +'<p>Visa den här sidan för din lärare.</p>'
-   +'<div class="stats"><div class="stat big'+(k<0?' neg':'')+'"><b>'+kr(k)+'</b><span>slutlig kassa</span></div><div class="stat"><b>'+ok+' / '+T.length+'</b><span>rätt svar</span></div><div class="stat"><b>'+o.direkt+'</b><span>rätt direkt utan ledtråd</span></div><div class="stat"><b>'+o.hopp+'</b><span>överhoppade</span></div><div class="stat"><b>'+o.tips+'</b><span>ledtrådar använda</span></div><div class="stat"><b>'+o.fel+'</b><span>felsvar totalt</span></div><div class="stat"><b>'+tid+'</b><span>tid</span></div></div>'
-   +'<table class="rt"><thead><tr><th>Lås</th><th>Nivå</th><th>Resultat</th><th>Pengar</th><th>Senaste svar</th></tr></thead><tbody>'+rader+'</tbody></table>'
+   +'<div class="stats"><div class="stat big'+(k<0?' neg':'')+'"><b>'+kr(k)+'</b><span>guldtackor totalt</span></div><div class="stat"><b>'+ok+' / '+T.length+'</b><span>rätt svar</span></div><div class="stat"><b>'+o.direkt+'</b><span>rätt direkt utan ledtråd</span></div><div class="stat"><b>'+o.hopp+'</b><span>överhoppade</span></div><div class="stat"><b>'+o.tips+'</b><span>ledtrådar använda</span></div><div class="stat"><b>'+o.fel+'</b><span>felsvar totalt</span></div><div class="stat"><b>'+tid+'</b><span>tid</span></div></div>'
+   +'<table class="rt"><thead><tr><th>Lås</th><th>Nivå</th><th>Resultat</th><th>Guldtackor</th><th>Senaste svar</th></tr></thead><tbody>'+rader+'</tbody></table>'
    +'<div class="row"><button class="btn" id="bKopia">Kopiera resultatet</button><button class="btn ghost" id="bNy">Spela igen</button></div><div class="msg" id="kopMsg"></div>';
   $('bNy').onclick=function(){if(confirm('Börja om från början? Resultatet raderas.'))borja();};
   $('bKopia').onclick=function(){
-    var t='Escape room Matte 9 · '+S.namn+(S.klass?' · '+S.klass:'')+' · kassa '+kr(k)+', '+ok+'/'+T.length+' rätt, '+o.hopp+' överhoppade, '+o.tips+' ledtrådar, '+o.fel+' felsvar, tid '+tid+'\n'+S.t.map(function(x,i){return (i+1)+': '+(x.st==='ok'?'rätt'+(x.fel?' ('+(x.fel+1)+' försök)':''):'hoppad')+(x.tips?' +'+x.tips+'L':'');}).join(', ');
+    var t='Escape room Matte 9 · '+S.namn+(S.klass?' · '+S.klass:'')+' · '+kr(k)+', '+ok+'/'+T.length+' rätt, '+o.hopp+' överhoppade, '+o.tips+' ledtrådar, '+o.fel+' felsvar, tid '+tid+'\n'+S.t.map(function(x,i){return (i+1)+': '+(x.st==='ok'?'rätt'+(x.fel?' ('+(x.fel+1)+' försök)':''):'hoppad')+(x.tips?' +'+x.tips+'L':'');}).join(', ');
     try{navigator.clipboard.writeText(t).then(function(){$('kopMsg').textContent='Kopierat.';$('kopMsg').className='msg good';},function(){$('kopMsg').textContent=t;});}catch(e){$('kopMsg').textContent=t;}
   };
   $('timer').hidden=true;$('kassa').hidden=true;visa('res');window.scrollTo(0,0);
