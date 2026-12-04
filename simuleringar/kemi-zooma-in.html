@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Zooma in: från en vattendroppe till en atom</title>
+<title>Zooma in: från ett material till en atom</title>
 <style>
 :root{--bg:#f3f8f1;--card:#fff;--ink:#1f2a24;--muted:#56655b;--line:#cfdccf;--accent:#38564A;color-scheme:light}
 *{box-sizing:border-box}
@@ -30,7 +30,8 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
 <div class="wrap">
 <h1>Zooma in</h1>
 <div class="card">
-  <canvas id="c" width="640" height="480" role="img" aria-label="Zoomad bild av vatten, från en droppe till en atom"></canvas>
+  <div id="mat" role="group" aria-label="Välj material"></div>
+  <canvas id="c" width="640" height="480" role="img" aria-label="Zoomad bild av ett material, från en bit till en atom"></canvas>
   <div class="zoomrad"><span>Ut</span><input id="z" type="range" min="0" max="5" step="0.005" value="0" aria-label="Zoom"><span>In</span></div>
   <div class="steg" id="steg"></div>
   <div style="margin-top:8px"><button class="btn stor" id="auto">▶ Zooma in</button></div>
@@ -39,7 +40,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
 </div>
 <script>
 (function () {
-  var S = [
+  var SV = [
     { namn: "Vattendroppe", kort: "Droppe", fält: "1 cm", w: -2, text: "En droppe vatten. Den ser slät och sammanhängande ut." },
     { namn: "Genom ett mikroskop", kort: "Mikroskop", fält: "1 µm", w: -6, text: "Även här ser vattnet slätt ut. Inga delar syns." },
     { namn: "Små partiklar", kort: "Partiklar", fält: "10 nm", w: -8, text: "Nu syns det: vatten består av ett mycket stort antal små partiklar som rör sig hela tiden." },
@@ -85,7 +86,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
     }
   }
 
-  var lager = [
+  var lagerV = [
     function (t) { // 0 droppe
       ctx.fillStyle = "rgba(0,0,0,.08)"; ctx.beginPath(); ctx.ellipse(CX + 12, CY + 205, 120, 16, 0, 0, 6.2832); ctx.fill();
       ctx.beginPath(); ctx.moveTo(CX, CY - 190);
@@ -127,8 +128,90 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
     }
   ];
 
+
+  // ---------- Material 2: koppar ----------
+  var SK = [
+    { namn: "Kopparbit", kort: "Kopparbit", fält: "1 cm", text: "En bit koppar. Den ser hård och blank ut och leder både värme och el." },
+    { namn: "Genom ett mikroskop", kort: "Mikroskop", fält: "0,1 mm", text: "Kopparen består av små korn som sitter tätt ihop. Inga atomer syns ännu." },
+    { namn: "Atomerna syns", kort: "Atomer", fält: "10 nm", text: "Nu syns det: koppar består av ett mycket stort antal atomer som sitter tätt i regelbundna rader." },
+    { namn: "Atomer på rad", kort: "Några atomer", fält: "2 nm", text: "Atomerna sitter på fasta platser och vibrerar lite. Koppar består av atomer direkt, inte av molekyler." },
+    { namn: "En kopparatom", kort: "Atom", fält: "0,5 nm", text: "En enda atom koppar. Symbolen för koppar är Cu." },
+    { namn: "Inuti atomen", kort: "Inuti", fält: "0,5 nm", text: "Mitt i atomen finns en liten kärna av protoner och neutroner. Kärnan i koppar har 29 protoner. Runt kärnan rör sig 29 elektroner i fyra skal." }
+  ];
+  var sprCache = {};
+  function sprite(r) {
+    if (sprCache[r]) { return sprCache[r]; }
+    var c = document.createElement("canvas"), n = Math.ceil(r * 2 + r * 0.12 + 8); c.width = n; c.height = n;
+    var x = c.getContext("2d"), g = x.createRadialGradient(n / 2 - r * 0.35, n / 2 - r * 0.35, r * 0.1, n / 2, n / 2, r);
+    g.addColorStop(0, "#ffd9b8"); g.addColorStop(1, "#b0551f");
+    x.beginPath(); x.arc(n / 2, n / 2, r, 0, 6.2832); x.fillStyle = g; x.fill();
+    x.strokeStyle = "#7a3510"; x.lineWidth = Math.max(1, r * 0.06); x.stroke();
+    return (sprCache[r] = c);
+  }
+  function atomGitter(r, avst, rad, ampl, t, fas) {
+    var sp = sprite(r), dy = avst * 0.866;
+    for (var j = -1, y = -avst; y < H + avst; j++, y += dy) {
+      for (var x = -avst + ((j % 2 + 2) % 2) * avst / 2; x < W + avst; x += avst) {
+        var vx = Math.sin(t * 2.1 + x * 0.13 + y * 0.07 + fas) * ampl, vy = Math.cos(t * 1.7 + x * 0.09 + y * 0.11 + fas) * ampl;
+        ctx.drawImage(sp, x + vx - sp.width / 2, y + vy - sp.height / 2);
+      }
+    }
+  }
+  var korn = null;
+  function kornBild() {
+    if (korn) { return korn; }
+    var w = 160, h = 120, c = document.createElement("canvas"); c.width = w; c.height = h;
+    var x = c.getContext("2d"), img = x.createImageData(w, h), R = slump(33), p = [], i, px, py;
+    for (i = 0; i < 38; i++) { p.push({ x: R() * w, y: R() * h, l: 0.78 + R() * 0.34 }); }
+    for (py = 0; py < h; py++) {
+      for (px = 0; px < w; px++) {
+        var d1 = 1e9, d2 = 1e9, k = 0;
+        for (i = 0; i < p.length; i++) {
+          var d = Math.hypot(p[i].x - px, p[i].y - py);
+          if (d < d1) { d2 = d1; d1 = d; k = i; } else if (d < d2) { d2 = d; }
+        }
+        var edge = d2 - d1 < 1.4, l = edge ? 0.45 : p[k].l, o = (py * w + px) * 4;
+        img.data[o] = Math.min(255, 205 * l); img.data[o + 1] = Math.min(255, 118 * l); img.data[o + 2] = Math.min(255, 62 * l); img.data[o + 3] = 255;
+      }
+    }
+    x.putImageData(img, 0, 0); return (korn = c);
+  }
+  var lagerK = [
+    function (t) { // 0 kopparbit
+      ctx.fillStyle = "rgba(0,0,0,.10)"; ctx.beginPath(); ctx.ellipse(CX + 10, CY + 150, 190, 18, 0, 0, 6.2832); ctx.fill();
+      var g = ctx.createLinearGradient(CX - 170, CY - 110, CX + 170, CY + 130); g.addColorStop(0, "#f6b784"); g.addColorStop(0.5, "#d2763a"); g.addColorStop(1, "#9c4a1d");
+      ctx.beginPath(); ctx.moveTo(CX - 150, CY - 70); ctx.lineTo(CX + 170, CY - 70); ctx.lineTo(CX + 170, CY + 120); ctx.lineTo(CX - 170, CY + 120); ctx.lineTo(CX - 170, CY - 40); ctx.closePath();
+      ctx.fillStyle = g; ctx.fill();
+      var t2 = ctx.createLinearGradient(CX - 170, CY - 130, CX + 190, CY - 70); t2.addColorStop(0, "#ffd7b3"); t2.addColorStop(1, "#e59a60");
+      ctx.beginPath(); ctx.moveTo(CX - 150, CY - 70); ctx.lineTo(CX - 110, CY - 120); ctx.lineTo(CX + 190, CY - 120); ctx.lineTo(CX + 170, CY - 70); ctx.closePath(); ctx.fillStyle = t2; ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.ellipse(CX - 90, CY + 10, 14, 60, 0.3, 0, 6.2832); ctx.fill();
+    },
+    function (t) { ctx.imageSmoothingEnabled = true; ctx.drawImage(kornBild(), 0, 0, W, H); },
+    function (t) { atomGitter(9, 21, 9, 1.6, t, 0); },
+    function (t) { atomGitter(34, 76, 34, 4, t, 1); },
+    function (t) { // 4 en atom
+      var g = ctx.createRadialGradient(CX, CY, 60, CX, CY, 260); g.addColorStop(0, "rgba(210,118,58,.35)"); g.addColorStop(1, "rgba(210,118,58,0)");
+      ctx.fillStyle = g; ctx.fillRect(CX - 300, CY - 300, 600, 600);
+      var sp = sprite(120); ctx.drawImage(sp, CX - sp.width / 2, CY - sp.height / 2);
+      ctx.fillStyle = "#4a210a"; ctx.font = "bold 64px DejaVu Sans, Verdana, Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("Cu", CX, CY);
+    },
+    function (t) { // 5 inuti: kärna och elektronskal 2, 8, 18, 1
+      [[48, 2, 1.9], [92, 8, -1.3], [138, 18, 0.9], [188, 1, -0.7]].forEach(function (sk) {
+        ctx.beginPath(); ctx.arc(CX, CY, sk[0], 0, 6.2832); ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.5; ctx.stroke();
+        for (var i = 0; i < sk[1]; i++) { var v = i * 6.2832 / sk[1] + t * sk[2] * 0.5; kula(CX + Math.cos(v) * sk[0], CY + Math.sin(v) * sk[0], 7, "#90caf9", "#1565c0"); }
+      });
+      var p = [[-9, -6], [3, -12], [11, -3], [6, 9], [-6, 11], [-12, 2]], n = [[-4, -10], [8, -10], [12, 5], [0, 12], [-10, 8], [-10, -3], [2, 2]];
+      n.forEach(function (q) { kula(CX + q[0], CY + q[1], 7, "#cfd8dc", "#78909c"); });
+      p.forEach(function (q) { kula(CX + q[0], CY + q[1], 7, "#ff8a80", "#c62828"); });
+    }
+  ];
+  var bakK = ["#efe9e3", "#8a4a22", "#2a1c16", "#2a1c16", "#f7efe9", "#101826"];
+
   // Bakgrunder ritas utan zoom, så att hela rutan alltid är täckt.
-  var bakgrund = ["#e9eef1", "#3f8fe0", "#cfe8fb", "#e3f2fd", "#f4f9fc", "#101826"];
+  var bakV = ["#e9eef1", "#3f8fe0", "#cfe8fb", "#e3f2fd", "#f4f9fc", "#101826"];
+  var MAT = { vatten: { namn: "Vatten", S: SV, lager: lagerV, bak: bakV, aria: "Zoomad bild av vatten, från en droppe till en atom" },
+              koppar: { namn: "Koppar", S: SK, lager: lagerK, bak: bakK, aria: "Zoomad bild av koppar, från en bit till en atom" } };
+  var mat = "vatten", S = SV, lager = lagerV, bakgrund = bakV;
   function rita() {
     var t = tid();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -139,7 +222,7 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
       if (a <= 0) { continue; }
       var k = Math.pow(4, d);
       ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = bakgrund[i]; ctx.fillRect(0, 0, W, H);
-      if (i === 1) { var g1 = ctx.createRadialGradient(CX, CY, 20, CX, CY, 420); g1.addColorStop(0, "#64b5f6"); g1.addColorStop(1, "#1976d2"); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H); } ctx.translate(CX, CY); ctx.scale(k, k); ctx.translate(-CX, -CY);
+      if (mat === "vatten" && i === 1) { var g1 = ctx.createRadialGradient(CX, CY, 20, CX, CY, 420); g1.addColorStop(0, "#64b5f6"); g1.addColorStop(1, "#1976d2"); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H); } ctx.translate(CX, CY); ctx.scale(k, k); ctx.translate(-CX, -CY);
       ctx.beginPath(); ctx.rect(-W * 3, -H * 3, W * 7, H * 7); ctx.clip();
       lager[i](t); ctx.restore();
     }
@@ -157,11 +240,27 @@ input[type=range]{flex:1;height:34px;accent-color:var(--accent)}
     }
     zin.value = z;
   }
-  S.forEach(function (s, i) {
-    var b = document.createElement("button"); b.className = "btn"; b.textContent = s.kort;
-    b.onclick = function () { gaTill(i); }; stegEl.appendChild(b);
-  });
   var mal = null;
+  function byggSteg() {
+    stegEl.innerHTML = "";
+    S.forEach(function (s, i) {
+      var b = document.createElement("button"); b.className = "btn"; b.textContent = s.kort;
+      b.onclick = function () { gaTill(i); }; stegEl.appendChild(b);
+    });
+  }
+  var matEl = document.getElementById("mat");
+  function valjMaterial(namn) {
+    mat = namn; S = MAT[namn].S; lager = MAT[namn].lager; bakgrund = MAT[namn].bak;
+    cv.setAttribute("aria-label", MAT[namn].aria);
+    z = 0; mal = null; spelar = false; autoB.textContent = "▶ Zooma in"; senast = -1;
+    [].forEach.call(matEl.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === namn ? "true" : "false"); });
+    byggSteg();
+  }
+  Object.keys(MAT).forEach(function (k) {
+    var b = document.createElement("button"); b.className = "btn"; b.textContent = MAT[k].namn; b.setAttribute("data-m", k);
+    b.onclick = function () { valjMaterial(k); }; matEl.appendChild(b);
+  });
+  byggSteg(); [].forEach.call(matEl.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === mat ? "true" : "false"); });
   function gaTill(i) { spelar = false; autoB.textContent = "▶ Zooma in"; mal = i; if (still) { z = i; mal = null; } }
   zin.addEventListener("input", function () { z = parseFloat(zin.value); mal = null; spelar = false; autoB.textContent = "▶ Zooma in"; });
   autoB.onclick = function () {
