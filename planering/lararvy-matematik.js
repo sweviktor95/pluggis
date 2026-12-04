@@ -12,6 +12,21 @@ window.lararExtra["matematik-ak7-procent"] = {
 };
 
 window.lararExtra["matematik-ak9-samband"] = {
-  grupp: "Escape room (beta) – Rymdstationen Origo: 13 uppgifter i fyra rum om funktioner, linjära funktioner och räta linjens ekvation. Körs på tv/tavla: klassen löser, ni skriver in koden. Nedräkningstimer, ledtrådar, lärarfacit med lösningar i spelet.",
-  lankar: [["🚀 Escape room: Station Origo", "simuleringar/escape-funktioner.html"], ["📄 Blad: formel, tabell, graf (A4 liggande)", "planering/matematik-ak9-samband/funktioner-formel-tabell-graf.pdf"]]
+  grupp: "Escape room (beta) – Rymdstationen Origo: 13 uppgifter i fyra rum om funktioner, linjära funktioner och räta linjens ekvation. Körs på tv/tavla: klassen löser, ni skriver in koden. Nedräkningstimer, ledtrådar, lärarfacit med lösningar i spelet. Elev-escape room (egen hand, pengar och ledtrådar, musik): Greve Kvots skattkammare med bråk, uttryck, ekvationer och linjer. Länkas bara här, lärare delar länken. Resultatet visas bara för eleven att visa läraren.",
+  lankar: [["🔐 Escape room för elever, egen hand: Greve Kvots skattkammare (dela länken)", "simuleringar/escape-matte9-kvots-slott.html"], ["🚀 Escape room: Station Origo", "simuleringar/escape-funktioner.html"], ["📄 Blad: formel, tabell, graf (A4 liggande)", "planering/matematik-ak9-samband/funktioner-formel-tabell-graf.pdf"]]
+};
+
+window.lararExtra["matematik-ak9-brak"] = {
+  grupp: "Elev-escape room (egen hand, pengar och ledtrådar, musik): Greve Kvots skattkammare med bråk, uttryck, ekvationer och linjer. Dela länken med eleverna. Resultatet visas bara på elevens skärm.",
+  lankar: [["🔐 Escape room för elever, egen hand: Greve Kvots skattkammare (dela länken)", "simuleringar/escape-matte9-kvots-slott.html"]]
+};
+
+window.lararExtra["matematik-ak9-algebra"] = {
+  grupp: "Elev-escape room (egen hand, pengar och ledtrådar, musik): Greve Kvots skattkammare med bråk, uttryck, ekvationer och linjer. Dela länken med eleverna. Resultatet visas bara på elevens skärm.",
+  lankar: [["🔐 Escape room för elever, egen hand: Greve Kvots skattkammare (dela länken)", "simuleringar/escape-matte9-kvots-slott.html"]]
+};
+
+window.lararExtra["matematik-ak9-ekvationer"] = {
+  grupp: "Elev-escape room (egen hand, pengar och ledtrådar, musik): Greve Kvots skattkammare med bråk, uttryck, ekvationer och linjer. Dela länken med eleverna. Resultatet visas bara på elevens skärm.",
+  lankar: [["🔐 Escape room för elever, egen hand: Greve Kvots skattkammare (dela länken)", "simuleringar/escape-matte9-kvots-slott.html"]]
 };

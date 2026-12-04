@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Escape room: Greve Kvots skattkammare</title>
+<style>
+:root{--bg:#120f1c;--panel:#1c1830;--panel2:#292345;--line:#463d6e;--ink:#f3effb;--mut:#aaa3c6;--gold:#ffc94d;--ok:#6fe08a;--bad:#ff7a66;--acc:#8fd0ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#3a2c63 0%,var(--bg) 65%);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.app{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
+h1,h2,h3{margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px}
+.btn{font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:46px}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#2b2100}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:42px;height:42px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:800}
+.brand h1{font-size:1.1rem;letter-spacing:.05em;color:var(--gold)}
+.brand small{display:block;color:var(--mut)}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.timer,.kassa{font-family:ui-monospace,Consolas,monospace;font-size:1.3rem;font-weight:800;border:2px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--panel);position:relative;white-space:nowrap}
+.kassa{color:var(--gold)}
+.kassa.neg{color:var(--bad);border-color:var(--bad)}
+.pop{position:absolute;right:6px;top:-6px;font-size:1rem;font-weight:800;pointer-events:none;animation:pop 1.3s ease-out forwards}
+.pop.p{color:var(--ok)}.pop.n{color:var(--bad)}
+@keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}
+@media (prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
+.mus{display:flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:2px 8px;background:var(--panel)}
+.mus button{background:none;border:0;color:var(--ink);font-size:1.3rem;cursor:pointer;min-width:36px;min-height:36px}
+.mus input{width:80px;accent-color:var(--gold)}
+.start{max-width:680px;margin:5vh auto 0;text-align:center}
+.start h2{font-size:1.9rem;color:var(--gold);margin:6px 0 8px}
+.start p{color:var(--mut);margin:8px 0}
+.crest{width:120px;height:120px;margin:0 auto 6px}
+.regler{text-align:left;background:var(--panel2);border-radius:12px;padding:10px 16px;margin:12px 0;color:var(--ink)}
+.regler ul{margin:4px 0;padding-left:20px}
+.regler li{margin:3px 0}
+.fld{display:block;text-align:left;margin:12px 0}
+.fld span{display:block;font-weight:700;margin-bottom:4px}
+.fld input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#0f0c1a;color:var(--ink);font-size:1.1rem}
+.rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.rm{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);font-size:.85rem;color:var(--mut);min-height:62px}
+.rm b{display:block;color:var(--ink)}
+.rm.cur{border-color:var(--gold)}
+.rm.done{border-color:var(--ok);color:var(--ok)}
+@media (max-width:760px){.rooms{grid-template-columns:repeat(2,1fr)}}
+.locks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.lock{min-width:56px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.2rem;font-weight:800;cursor:pointer}
+.lock.cur{border-color:var(--gold);box-shadow:0 0 0 3px #ffc94d44}
+.lock.ok{background:#1d3a28;border-color:var(--ok);color:var(--ok)}
+.lock.skip{background:#3a3220;border-color:var(--gold);color:var(--gold)}
+.digit{display:inline-grid;place-items:center;width:34px;height:42px;margin:0 3px;border-radius:8px;border:2px solid var(--line);font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:1.3rem;background:#0f0c1a;color:var(--mut)}
+.digit.on{border-color:var(--ok);color:var(--ok)}
+.rumhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;padding:2px 12px;border-radius:999px;background:#352d58;color:var(--gold);font-weight:700;font-size:.85rem}
+.q{font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.6;margin:12px 0}
+.q b{color:var(--acc)}
+.fx{display:inline-block;background:#0f0c1a;border:1px solid var(--line);border-radius:10px;padding:1px 12px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15;font-size:.9em}
+.fr i{font-style:normal;padding:0 .25em}
+.fr i:first-child{border-bottom:.1em solid currentColor}
+.fig{margin:8px 0}
+.fig svg{max-width:100%;height:auto;background:#0f0c1a;border:1px solid var(--line);border-radius:10px}
+.tab{border-collapse:collapse;margin:6px 0;font-size:1.1rem}
+.tab th,.tab td{border:1px solid var(--line);padding:4px 16px;text-align:center}
+.tab th{background:var(--panel2);color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ans{flex:1 1 180px;min-width:140px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#0f0c1a;color:var(--ink);font-size:1.25rem}
+.msg{min-height:1.6em;margin:10px 0;font-weight:700}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--gold)}
+.tips{background:#171b33;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;margin:8px 0;color:#d6e6f7}
+.los{background:#1d3a28;border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;margin:8px 0}
+.skipnote{color:var(--mut);font-size:.85rem;margin-top:6px}
+.ovl{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:5;padding:16px}
+.ovl .card{max-width:480px;text-align:center}
+.ovl h2{color:var(--gold);margin-bottom:8px}
+.res h2{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.7rem;color:var(--acc)}
+.stat.big b{color:var(--gold)}
+.stat.neg b{color:var(--bad)}
+.stat span{color:var(--mut);font-size:.85rem}
+table.rt{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+.rt th,.rt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.rt th{color:var(--mut);font-weight:600}
+.s-ok{color:var(--ok)}.s-skip{color:var(--gold)}.s-fel{color:var(--bad)}
+@media print{body{background:#fff;color:#000}.btn,.hud,.mus{display:none}.card{border-color:#999;background:#fff}.stat{background:#eee}.stat b{color:#000}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><div class="logo" aria-hidden="true">kr</div><div><h1>GREVE KVOTS SKATTKAMMARE</h1><small>Bråk, algebra och samband · Matematik 9</small></div></div>
+    <div class="hud">
+      <div class="kassa" id="kassa" hidden aria-label="Din kassa">0 kr</div>
+      <div class="timer" id="timer" aria-label="Tid" hidden>00:00</div>
+      <div class="mus" id="mus"><button id="bMus" aria-label="Ljud av eller på" title="Ljud av eller på">🔊</button><input id="vol" type="range" min="0" max="100" value="45" aria-label="Volym"></div>
+      <button class="btn ghost" id="bOm" hidden>Börja om</button>
+    </div>
+  </div>
+
+  <section class="card start" id="start">
+    <svg class="crest" viewBox="0 0 120 120" aria-hidden="true"><path d="M20 108V54l14-10 6 8 10-14 10 14 10-14 10 14 6-8 14 10v54z" fill="#292345" stroke="#ffc94d" stroke-width="4" stroke-linejoin="round"/><path d="M48 108V82a12 12 0 0 1 24 0v26z" fill="#120f1c" stroke="#ffc94d" stroke-width="3"/><circle cx="60" cy="30" r="9" fill="#ffc94d"/><text x="60" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2100">kr</text></svg>
+    <h2>Fångad i slottet!</h2>
+    <p>Greve Kvot har låst in dig i sitt slott. Skattkammaren ligger längst in, och dörrarna öppnas bara med rätt svar. Det finns fem rum med fyra lås i varje. Lös alla lås i ett rum så öppnas dörren vidare.</p>
+    <div class="regler">
+      <b>Så fungerar pengarna</b>
+      <ul>
+        <li>Rätt svar ger <b>+100 kr</b>. Rätt på första försöket utan ledtråd ger <b>+20 kr</b> extra.</li>
+        <li>Varje ledtråd kostar <b>30 kr</b> (högst två per lås). Kassan kan bli minus, och det gör inget. Du kommer vidare ändå.</li>
+        <li><b>Hoppa över</b> öppnar låset utan pengar. Använd det om du fastnat eller om svaret verkar vara fel.</li>
+      </ul>
+      <b>Så skriver du svar</b>
+      <ul><li>Bråk: 3/4. Decimaltal: 2,5. Uttryck: 4x+5. Ekvation för en linje: y=2x+1.</li></ul>
+    </div>
+    <label class="fld"><span>Ditt namn</span><input id="namn" autocomplete="off" maxlength="40"></label>
+    <label class="fld"><span>Klass (valfritt)</span><input id="klass" autocomplete="off" maxlength="12"></label>
+    <button class="btn pri" id="bStart">Starta (med musik)</button>
+    <div class="skipnote">Spelet har stämningsmusik. Du kan stänga av den uppe till höger.</div>
+    <div class="msg bad" id="startMsg" role="alert"></div>
+  </section>
+
+  <section id="spel" hidden>
+    <div class="rooms" id="rooms"></div>
+    <div class="card">
+      <div class="rumhead"><h2 id="rumNamn"></h2><div id="kod" aria-label="Rummets kod"></div></div>
+      <div class="locks" id="locks" role="group" aria-label="Lås i rummet"></div>
+      <div id="uppg">
+        <span class="tag" id="uTag"></span>
+        <div class="q" id="uText"></div>
+        <div class="fig" id="uFig"></div>
+        <div id="uTips"></div>
+        <div class="row">
+          <input class="ans" id="svar" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ditt svar">
+          <button class="btn pri" id="bSvara">Svara</button>
+        </div>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <div class="row">
+          <button class="btn" id="bTips">Ledtråd 1 (−30 kr)</button>
+          <button class="btn ghost" id="bHoppa">Hoppa över</button>
+        </div>
+        <div class="skipnote">Hoppa över: låset öppnas utan pengar. Använd det om du fastnat eller om svaret verkar vara fel.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card res" id="res" hidden></section>
+</div>
+
+<div class="ovl" id="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="ovlH"><div class="card"><h2 id="ovlH"></h2><div id="ovlB"></div><button class="btn pri" id="ovlK" style="margin-top:12px">Fortsätt</button></div></div>
+
+<script>
+(function(){
+'use strict';
+function $(i){return document.getElementById(i);}
+function fr(a,b){return '<span class="fr"><i>'+a+'</i><i>'+b+'</i></span>';}
+/* {a/b} i text blir stapplat bråk */
+function bit(t){return t.replace(/\{([^\/}]+)\/([^}]+)\}/g,function(m,x,y){return fr(x,y);});}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+/* ---------- figurer ---------- */
+function tabell(xs,ys){
+  return '<table class="tab"><tr><th>x</th>'+xs.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr><tr><th>y</th>'+ys.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr></table>';
+}
+function graf(){
+  var u=40,x0=-2,x1=4,y0=-2,y1=5,W=(x1-x0)*u,H=(y1-y0)*u;
+  function X(x){return (x-x0)*u;}function Y(y){return (y1-y)*u;}
+  var s='<svg viewBox="-24 -8 '+(W+36)+' '+(H+32)+'" width="'+(W+36)+'" role="img" aria-label="Koordinatsystem med en rät linje som går genom punkterna (0, 3) och (2, −1)">';
+  for(var x=x0;x<=x1;x++)s+='<line x1="'+X(x)+'" y1="0" x2="'+X(x)+'" y2="'+H+'" stroke="#463d6e" stroke-width="1"/>';
+  for(var y=y0;y<=y1;y++)s+='<line x1="0" y1="'+Y(y)+'" x2="'+W+'" y2="'+Y(y)+'" stroke="#463d6e" stroke-width="1"/>';
+  s+='<line x1="'+X(0)+'" y1="0" x2="'+X(0)+'" y2="'+H+'" stroke="#aaa3c6" stroke-width="2"/><line x1="0" y1="'+Y(0)+'" x2="'+W+'" y2="'+Y(0)+'" stroke="#aaa3c6" stroke-width="2"/>';
+  for(x=x0;x<=x1;x++)if(x)s+='<text x="'+X(x)+'" y="'+(Y(0)+14)+'" font-size="11" fill="#aaa3c6" text-anchor="middle">'+x+'</text>';
+  for(y=y0;y<=y1;y++)if(y)s+='<text x="'+(X(0)-6)+'" y="'+(Y(y)+4)+'" font-size="11" fill="#aaa3c6" text-anchor="end">'+y+'</text>';
+  s+='<text x="'+(W+4)+'" y="'+(Y(0)-6)+'" font-size="13" fill="#f3effb" font-weight="700">x</text><text x="'+(X(0)+6)+'" y="10" font-size="13" fill="#f3effb" font-weight="700">y</text>';
+  s+='<line x1="'+X(-1)+'" y1="'+Y(5)+'" x2="'+X(2.5)+'" y2="'+Y(-2)+'" stroke="#ffc94d" stroke-width="3.5" stroke-linecap="round"/>';
+  s+='<circle cx="'+X(0)+'" cy="'+Y(3)+'" r="5" fill="#8fd0ff"/><circle cx="'+X(2)+'" cy="'+Y(-1)+'" r="5" fill="#8fd0ff"/></svg>';
+  return s;
+}
+
+var ROOMS=[
+ {namn:'Rum 1 · Bråkkällaren',niva:'E-nivå',kod:[2,7,1,8]},
+ {namn:'Rum 2 · Räknekammaren',niva:'E/C-nivå',kod:[1,4,1,4]},
+ {namn:'Rum 3 · Uttrycksgalleriet',niva:'C-nivå',kod:[1,6,1,8]},
+ {namn:'Rum 4 · Ekvationssalen',niva:'C-nivå',kod:[3,1,4,2]},
+ {namn:'Rum 5 · Linjetornet',niva:'C/A-nivå',kod:[5,7,7,2]}
+];
+/* typ: tal (värde) eller uttr (algebrauttryck). enkel: bråket ska vara förkortat. krav: utanpar | par (med fakt). lhs: y= får skrivas. */
+var T=[
+ {rum:0,typ:'tal',svar:'30',
+  q:'Vilket tal ska stå i rutan? <span class="fx">{5/8} = {?/48}</span>',
+  t1:'Med vilket tal multiplicerades 8 för att bli 48?',t2:'8 · 6 = 48. Gör likadant med täljaren: 5 · 6.',
+  los:'48 / 8 = 6, så täljaren blir 5 · 6 = 30.'},
+ {rum:0,typ:'tal',svar:'3/4',enkel:true,
+  q:'Förkorta <span class="fx">{36/48}</span> så långt det går. Skriv bråket i enklaste form.',
+  t1:'Vilket stort tal går att dela både 36 och 48 med?',t2:'Det största talet är 12.',
+  los:'36 / 12 = 3 och 48 / 12 = 4, så bråket blir {3/4}.'},
+ {rum:0,typ:'tal',svar:'7/12',enkel:true,
+  q:'Beräkna <span class="fx">{5/6} − {1/4}</span>. Svara som bråk i enklaste form.',
+  t1:'Gör bråken liknämniga. Vad är minsta gemensamma nämnare till 6 och 4?',t2:'Nämnaren 12 fungerar: {5/6} = {10/12} och {1/4} = {3/12}.',
+  los:'{10/12} − {3/12} = {7/12}.'},
+ {rum:0,typ:'tal',svar:'5/9',
+  q:'Vilket av bråken {7/12}, {9/16} och {5/9} är <b>minst</b>? Skriv det bråket.',
+  t1:'Skriv alla tre med samma nämnare, till exempel 144.',t2:'{7/12} = {84/144}, {9/16} = {81/144} och {5/9} = {80/144}.',
+  los:'Minst är {80/144}, alltså {5/9}.'},
+
+ {rum:1,typ:'tal',svar:'4/3',enkel:true,
+  q:'Beräkna <span class="fx">3 · {4/9}</span>. Svara som bråk i enklaste form.',
+  t1:'Multiplicera heltalet med täljaren. Nämnaren behålls.',t2:'3 · 4 = 12, så det blir {12/9} innan du förkortar.',
+  los:'{12/9} = {4/3}.'},
+ {rum:1,typ:'tal',svar:'2/9',enkel:true,
+  q:'Beräkna <span class="fx">{7/12} · {8/21}</span>. Svara som bråk i enklaste form.',
+  t1:'Förkorta gärna först. 7 och 21 har en gemensam faktor. 8 och 12 också.',t2:'Förkorta 7 och 21 med 7, och 8 och 12 med 4. Då blir det {1/3} · {2/3}.',
+  los:'{1/3} · {2/3} = {2/9}.'},
+ {rum:1,typ:'tal',svar:'10',
+  q:'Slottets kock har <b>{5/6} liter</b> soppa. Varje portion är <b>{1/12} liter</b>. Hur många portioner blir det?',
+  t1:'Hur många gånger ryms {1/12} i {5/6}? Det är en division.',t2:'Att dela med {1/12} är samma sak som att multiplicera med 12.',
+  los:'{5/6} ÷ {1/12} = {5/6} · 12 = {60/6} = 10 portioner.'},
+ {rum:1,typ:'tal',svar:'900',
+  q:'Greve Kvot har <b>2 400 kr</b> per månad. <b>{3/8}</b> går till hyra och <b>{1/4}</b> till mat. Hur många kronor blir kvar?',
+  t1:'Lägg ihop bråken för att se hur stor del som går åt.',t2:'{3/8} + {2/8} = {5/8} går åt. Vilken del blir kvar?',
+  los:'Kvar är {3/8} av 2 400 kr. 2 400 / 8 = 300 och 3 · 300 = 900 kr.'},
+
+ {rum:2,typ:'uttr',svar:'4x+5',
+  q:'Förenkla uttrycket <span class="fx">7x + 9 − 3x − 4</span>',
+  t1:'Samla x-termerna för sig och talen för sig.',t2:'7x − 3x = 4x och 9 − 4 = 5.',
+  los:'7x − 3x + 9 − 4 = 4x + 5.'},
+ {rum:2,typ:'uttr',svar:'18y-30',krav:'utanpar',
+  q:'Multiplicera in i parentesen så att uttrycket blir utan parentes: <span class="fx">6(3y − 5)</span>',
+  t1:'Multiplicera 6 med varje term i parentesen.',t2:'6 · 3y = 18y. Vad blir 6 · (−5)?',
+  los:'6 · 3y − 6 · 5 = 18y − 30.'},
+ {rum:2,typ:'uttr',svar:'5(4x+3)',krav:'par',fakt:5,
+  q:'Bryt ut faktorn 5 ur <span class="fx">20x + 15</span>. Skriv svaret med parentes.',
+  t1:'Dela båda termerna med 5.',t2:'20x / 5 = 4x och 15 / 5 = 3. Svaret har formen 5( … ).',
+  los:'20x + 15 = 5(4x + 3).'},
+ {rum:2,typ:'uttr',svar:'3(x+4)',
+  q:'Mira är <b>x</b> år. Hennes bror är 4 år äldre än hon, och deras pappa är tre gånger så gammal som brodern. Skriv ett uttryck för pappans ålder.',
+  t1:'Broderns ålder är x + 4.',t2:'Pappan är tre gånger så gammal: multiplicera hela broderns ålder med 3.',
+  los:'3(x + 4), vilket också kan skrivas 3x + 12.'},
+
+ {rum:3,typ:'tal',svar:'6',
+  q:'Lös ekvationen <span class="fx">6x − 5 = 31</span>. Vad är x?',
+  t1:'Lägg till 5 på båda sidor.',t2:'6x = 36. Dela båda sidor med 6.',
+  los:'6x = 36, så x = 6.'},
+ {rum:3,typ:'tal',svar:'20',
+  q:'Lös ekvationen <span class="fx">{x/4} + 7 = 12</span>. Vad är x?',
+  t1:'Ta bort 7 från båda sidor först.',t2:'{x/4} = 5. Vilket tal delat med 4 blir 5?',
+  los:'{x/4} = 5, så x = 4 · 5 = 20.'},
+ {rum:3,typ:'tal',svar:'12',
+  q:'Lös ekvationen. Börja med att förenkla vänster led. <span class="fx">8x − (3x − 4) = 64</span>',
+  t1:'Minustecknet framför parentesen ändrar tecken på båda termerna i parentesen.',t2:'8x − 3x + 4 = 64, alltså 5x + 4 = 64.',
+  los:'5x + 4 = 64, så 5x = 60 och x = 12.'},
+ {rum:3,typ:'tal',svar:'250',
+  q:'Tre vänner delar på <b>1 500 guldmynt</b>. Noel får x mynt. Ida får dubbelt så många som Noel, och Jonas får tre gånger så många som Noel. Hur många mynt får Noel?',
+  t1:'Ställ upp en ekvation för alla tre tillsammans: x + 2x + 3x = 1 500.',t2:'Förenkla vänster led till 6x och dela båda sidor med 6.',
+  los:'6x = 1 500, så x = 250 mynt.'},
+
+ {rum:4,typ:'tal',svar:'35',
+  q:'Tabellen visar y som en funktion av x. Vilket värde har y när x = 10?',fig:tabell([0,1,2,3],[5,8,11,14]),
+  t1:'Hur mycket ökar y när x ökar med 1? Vad är y när x = 0?',t2:'Regeln är y = 3x + 5.',
+  los:'y = 3x + 5, så för x = 10 blir y = 3 · 10 + 5 = 35.'},
+ {rum:4,typ:'uttr',lhs:'y',svar:'18x+45',
+  q:'Ett taxibolag tar <b>45 kr</b> i startavgift och <b>18 kr</b> per kilometer. Skriv en formel för kostnaden y kr efter x km. Skriv till exempel y=2x+1.',
+  t1:'Det som ändras för varje kilometer är k. Startavgiften är m.',t2:'k = 18 och m = 45. Formeln har formen y = kx + m.',
+  los:'y = 18x + 45.'},
+ {rum:4,typ:'uttr',lhs:'y',svar:'-2x+3',
+  q:'Bilden visar en rät linje. Skriv linjens ekvation.',fig:graf(),
+  t1:'Var skär linjen y-axeln? Det är m. Hur mycket ändras y när x ökar med 1? Det är k.',t2:'Linjen går genom (0, 3) och (2, −1). När x ökar med 2 minskar y med 4.',
+  los:'m = 3 och k = −4 / 2 = −2, så y = −2x + 3.'},
+ {rum:4,typ:'tal',svar:'7',
+  q:'Två linjer har ekvationerna <span class="fx">y = 2x + 1</span> och <span class="fx">y = −x + 10</span>. De skär varandra i en punkt. Vilket <b>y-värde</b> har skärningspunkten?',
+  t1:'I skärningspunkten är y lika på båda linjerna. Sätt 2x + 1 = −x + 10 och lös ut x.',t2:'3x = 9, så x = 3. Sätt in x = 3 i en av ekvationerna.',
+  los:'2x + 1 = −x + 10 ger x = 3. Då är y = 2 · 3 + 1 = 7.'}
+];
+
+/* ---------- algebraparser (polynom i flera variabler) ---------- */
+function pAdd(a,b,s){var r={},k;for(k in a)r[k]=a[k];for(k in b)r[k]=(r[k]||0)+s*b[k];for(k in r)if(Math.abs(r[k])<1e-9)delete r[k];return r;}
+function pMul(a,b){var r={},ka,kb,k;for(ka in a)for(kb in b){k=(ka+kb).split('').sort().join('');r[k]=(r[k]||0)+a[ka]*b[kb];}for(k in r)if(Math.abs(r[k])<1e-9)delete r[k];return r;}
+function pEq(a,b){var d=pAdd(a,b,-1);for(var k in d)return false;return true;}
+function pConst(p){var n=0,k;for(k in p){if(k!=='')return null;n=p[k];}return n;}
+function pars(str){
+  var tk=str.match(/\d+(?:\.\d+)?|[a-z]|[-+*\/()]/g);
+  if(!tk||tk.join('')!==str)return null;
+  var i=0,bad=false;
+  function pk(){return tk[i];}
+  function isStart(t){return t!==undefined&&(/^[\da-z(]/.test(t));}
+  function expr(){var a=term();while(pk()==='+'||pk()==='-'){var o=tk[i++];a=pAdd(a,term(),o==='+'?1:-1);}return a;}
+  function term(){var a=un();for(;;){
+    var t=pk();
+    if(t==='*'){i++;a=pMul(a,un());}
+    else if(t==='/'){i++;var d=un(),c=pConst(d);if(c===null||c===0){bad=true;return a;}var inv={};inv['']=1/c;a=pMul(a,inv);}
+    else if(isStart(t)){a=pMul(a,un());}
+    else break;
+  }return a;}
+  function un(){var t=pk();if(t==='-'){i++;return pMul(un(),{'':-1});}if(t==='+'){i++;return un();}return atom();}
+  function atom(){var t=tk[i++];if(t===undefined){bad=true;return {};}
+    if(/^\d/.test(t)){var o={};o['']=parseFloat(t);return o;}
+    if(/^[a-z]$/.test(t)){var v={};v[t]=1;return v;}
+    if(t==='('){var e=expr();if(pk()!==')'){bad=true;return e;}i++;return e;}
+    bad=true;return {};}
+  var r=expr();if(bad||i!==tk.length)return null;return r;
+}
+function norm(s){return String(s).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/:/g,'/').replace(/[xX]\*/g,function(m){return m;});}
+function ratt(i,inmat){
+  var p=T[i],s=norm(inmat);
+  if(!s)return {ok:false,fmt:true};
+  if(p.typ==='uttr'){
+    if(p.lhs&&s.indexOf(p.lhs+'=')===0)s=s.slice(2);
+    if(s.indexOf('=')>=0)return {ok:false,fmt:true};
+    var g=pars(s);if(!g)return {ok:false,fmt:true};
+    var mal=pars(p.svar);
+    if(!pEq(g,mal)){return {ok:false,tal:pConst(g)!==null};}
+    if(p.krav==='utanpar'&&s.indexOf('(')>=0)return {ok:false,utan:true};
+    if(p.krav==='par'&&!new RegExp('^'+p.fakt+'\\*?\\(').test(s))return {ok:false,par:true};
+    return {ok:true};
+  }
+  s=s.replace(/^[a-z]=/,'').replace(/(kr|cm|km|st|%|procent|gånger|ggr|kg|min|mynt)+$/,'');
+  var m=/^(-?\d+)\/(\d+)$/.exec(s),v,frac=false,a,b;
+  if(m){a=parseInt(m[1],10);b=parseInt(m[2],10);if(!b)return {ok:false,fmt:true};v=a/b;frac=true;}
+  else{
+    var q=pars(s);if(!q)return {ok:false,fmt:true};
+    v=pConst(q);if(v===null)return {ok:false,fmt:true};
+  }
+  var ex=p.svar.indexOf('/')>=0?(function(x){var y=x.split('/');return parseInt(y[0],10)/parseInt(y[1],10);})(p.svar):parseFloat(p.svar);
+  if(Math.abs(v-ex)>1e-9)return {ok:false};
+  if(p.enkel){
+    if(!frac){ if(!Number.isInteger(ex))return {ok:false,beh:true}; }
+    else if(gcd(a,b)!==1)return {ok:false,ejenkel:true};
+  }
+  return {ok:true};
+}
+
+/* ---------- musik och ljud (Web Audio, inga filer) ---------- */
+var MK='pluggis-escape-matte9-kvot-ljud-v1';
+var M={ctx:null,master:null,bus:null,on:true,vol:0.45,igang:false,timer:null,nastaAkkord:0,nastaNot:0,ak:0};
+try{var ml=JSON.parse(localStorage.getItem(MK)||'null');if(ml){M.on=ml.on!==false;if(typeof ml.vol==='number')M.vol=ml.vol;}}catch(e){}
+function sparaLjud(){try{localStorage.setItem(MK,JSON.stringify({on:M.on,vol:M.vol}));}catch(e){}}
+function hz(m){return 440*Math.pow(2,(m-69)/12);}
+var AKK=[[45,52,57,60,64],[41,48,57,60,65-1],[38,50,57,60,65],[40,52,56,59,64]]; /* Am, F, Dm, E */
+function ljudInit(){
+  if(M.ctx)return;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{
+    var c=new AC();M.ctx=c;
+    M.master=c.createGain();M.master.gain.value=M.on?M.vol:0;M.master.connect(c.destination);
+    M.bus=c.createGain();M.bus.gain.value=1;
+    var dry=c.createGain();dry.gain.value=.75;M.bus.connect(dry);dry.connect(M.master);
+    var rev=c.createConvolver(),len=Math.floor(c.sampleRate*3),buf=c.createBuffer(2,len,c.sampleRate);
+    for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,2.6);}
+    rev.buffer=buf;var wet=c.createGain();wet.gain.value=.55;M.bus.connect(rev);rev.connect(wet);wet.connect(M.master);
+  }catch(e){M.ctx=null;}
+}
+function ton(f,t,dur,typ,vol,att,tillbus){
+  var c=M.ctx,o=c.createOscillator(),g=c.createGain();
+  o.type=typ;o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(tillbus||M.bus);o.start(t);o.stop(t+dur+.1);
+}
+function pad(ak,t,dur){
+  var c=M.ctx,lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.6;lp.connect(M.bus);
+  ak.forEach(function(m,k){
+    [0,7].forEach(function(det){
+      var o=c.createOscillator(),g=c.createGain();o.type=k===0?'sine':'triangle';o.frequency.value=hz(m);o.detune.value=det-3.5;
+      var v=k===0?.16:.055;
+      g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+2.4);g.gain.setValueAtTime(v,t+dur-1.2);g.gain.linearRampToValueAtTime(0.0001,t+dur+2.2);
+      o.connect(g);g.connect(lp);o.start(t);o.stop(t+dur+2.4);
+    });
+  });
+}
+function planera(){
+  var c=M.ctx;if(!c||c.state==='closed')return;
+  var nu=c.currentTime;
+  if(M.nastaAkkord<nu)M.nastaAkkord=nu+.1;
+  while(M.nastaAkkord<nu+4){
+    var ak=AKK[M.ak%AKK.length];pad(ak,M.nastaAkkord,8);
+    M.akt=ak;M.aktStart=M.nastaAkkord;M.ak++;M.nastaAkkord+=8;
+  }
+  var niva=(S&&typeof S.rum==='number')?S.rum:0;
+  if(M.nastaNot<nu)M.nastaNot=nu+.5;
+  while(M.nastaNot<nu+4){
+    var ak2=AKK[(M.ak-1+AKK.length)%AKK.length];
+    var pool=ak2.slice(2).concat([ak2[2]+12,ak2[3]+12,ak2[4]+12,69,72,76]);
+    var m=pool[Math.floor(Math.random()*pool.length)];
+    ton(hz(m),M.nastaNot,2.8,'sine',.07+Math.random()*.03,.01);
+    if(niva>=3&&Math.random()<.35)ton(hz(m)*2,M.nastaNot+.01,1.6,'sine',.025,.01);
+    M.nastaNot+=1.1+Math.random()*(2.4-niva*.28);
+  }
+}
+function musikStart(){
+  ljudInit();if(!M.ctx||M.igang)return;
+  M.igang=true;
+  try{if(M.ctx.state==='suspended')M.ctx.resume();}catch(e){}
+  planera();M.timer=setInterval(planera,1000);
+}
+function ljudUppdatera(){
+  if(M.master&&M.ctx)M.master.gain.setTargetAtTime(M.on?M.vol:0,M.ctx.currentTime,.05);
+  $('bMus').textContent=M.on&&M.vol>0?'🔊':'🔇';
+  $('vol').value=Math.round(M.vol*100);
+}
+function sfx(namn){
+  if(!M.ctx||!M.on||M.ctx.state!=='running')return;
+  var t=M.ctx.currentTime+.01;
+  if(namn==='mynt'){ton(1175,t,.25,'sine',.22,.005,M.master);ton(1568,t+.09,.45,'sine',.2,.005,M.master);}
+  else if(namn==='fel'){ton(170,t,.28,'sawtooth',.07,.01,M.master);ton(125,t+.1,.3,'sawtooth',.06,.01,M.master);}
+  else if(namn==='led'){ton(520,t,.3,'triangle',.14,.01,M.master);ton(390,t+.12,.4,'triangle',.12,.01,M.master);}
+  else if(namn==='dorr'){[262,330,392,523,659].forEach(function(f,k){ton(f,t+k*.14,1.2,'triangle',.16,.01,M.master);});}
+  else if(namn==='vinst'){[392,523,659,784,1047,1319].forEach(function(f,k){ton(f,t+k*.16,1.6,'triangle',.17,.01,M.master);});}
+}
+document.addEventListener('visibilitychange',function(){
+  if(!M.ctx)return;
+  try{if(document.hidden)M.ctx.suspend();else if(M.on)M.ctx.resume();}catch(e){}
+});
+$('bMus').onclick=function(){M.on=!M.on;if(M.on&&M.vol===0)M.vol=.45;sparaLjud();musikStart();try{if(M.on&&M.ctx)M.ctx.resume();}catch(e){}ljudUppdatera();};
+$('vol').oninput=function(){M.vol=parseInt($('vol').value,10)/100;M.on=M.vol>0;sparaLjud();musikStart();ljudUppdatera();};
+
+/* ---------- spelstate ---------- */
+var KEY='pluggis-escape-matte9-kvot-elev-v1';
+var S=null, tick=null;
+function nytt(){return {namn:'',klass:'',t0:0,t1:0,rum:0,cur:0,t:T.map(function(){return {st:'open',fel:0,tips:0,sen:''};})};}
+function spara(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function ladda(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t&&s.t.length===T.length)return s;}catch(e){}return null;}
+function rensa(){try{localStorage.removeItem(KEY);}catch(e){}}
+function pengar(x){return (x.st==='ok'?100+((x.fel===0&&x.tips===0)?20:0):0)-30*x.tips;}
+function kassa(){var k=0;S.t.forEach(function(x){k+=pengar(x);});return k;}
+function kr(n){return (n<0?'−':'')+Math.abs(n).toLocaleString('sv-SE')+' kr';}
+function visaKassa(delta){
+  var k=kassa(),e=$('kassa');e.hidden=false;e.textContent=kr(k);e.className='kassa'+(k<0?' neg':'');
+  if(delta){var p=document.createElement('span');p.className='pop '+(delta>0?'p':'n');p.textContent=(delta>0?'+':'−')+Math.abs(delta)+' kr';e.appendChild(p);setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p);},1400);}
+}
+function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function rumUppg(r){var o=[];T.forEach(function(p,i){if(p.rum===r)o.push(i);});return o;}
+function klar(i){return S.t[i].st!=='open';}
+function rumKlart(r){return rumUppg(r).every(klar);}
+function visa(id){['start','spel','res'].forEach(function(x){$(x).hidden=(x!==id);});}
+
+function ritaRum(){
+  $('rooms').innerHTML=ROOMS.map(function(r,i){
+    var c=i===S.rum?' cur':(rumKlart(i)?' done':'');
+    return '<div class="rm'+c+'"><b>'+r.namn+'</b><span>'+r.niva+(rumKlart(i)?' · öppen':'')+'</span></div>';
+  }).join('');
+  $('rumNamn').textContent=ROOMS[S.rum].namn+' ('+ROOMS[S.rum].niva+')';
+  var ids=rumUppg(S.rum);
+  $('kod').innerHTML=ids.map(function(i,k){return '<span class="digit'+(klar(i)?' on':'')+'">'+(klar(i)?ROOMS[S.rum].kod[k]:'?')+'</span>';}).join('');
+  $('locks').innerHTML=ids.map(function(i,k){
+    var st=S.t[i].st,c=(i===S.cur?' cur':'')+(st==='ok'?' ok':(st==='skip'?' skip':''));
+    var sym=st==='ok'?'✓':(st==='skip'?'⏭':String(k+1));
+    return '<button class="lock'+c+'" data-i="'+i+'" aria-label="Lås '+(k+1)+(st==='ok'?', klart':(st==='skip'?', överhoppat':''))+'">'+sym+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.lock'),function(b){b.onclick=function(){S.cur=parseInt(b.getAttribute('data-i'),10);spara();ritaUppg();ritaRum();};});
+}
+function ritaUppg(){
+  var i=S.cur,p=T[i],st=S.t[i],k=rumUppg(p.rum).indexOf(i)+1;
+  $('uTag').textContent='Lås '+k+' av 4';
+  $('uText').innerHTML=bit(p.q);
+  $('uFig').innerHTML=p.fig||'';
+  var done=st.st!=='open';
+  $('svar').value='';$('svar').disabled=done;$('bSvara').disabled=done;$('bHoppa').disabled=done;
+  var b=$('bTips');
+  if(done||st.tips>=2){b.disabled=true;b.textContent=st.tips>=2?'Inga fler ledtrådar':'Ledtråd';}
+  else{b.disabled=false;b.textContent='Ledtråd '+(st.tips+1)+' (−30 kr)';}
+  var h='';
+  if(st.tips>=1)h+='<div class="tips"><b>Ledtråd 1:</b> '+bit(p.t1)+'</div>';
+  if(st.tips>=2)h+='<div class="tips"><b>Ledtråd 2:</b> '+bit(p.t2)+'</div>';
+  if(done)h+='<div class="los"><b>'+(st.st==='ok'?'Rätt!':'Överhoppat.')+'</b> '+bit(p.los)+'</div>';
+  $('uTips').innerHTML=h;
+  $('msg').className='msg';$('msg').textContent=done?(st.st==='ok'?'Låset är öppet.':'Låset öppnades utan pengar.'):'';
+  if(!done)setTimeout(function(){try{$('svar').focus();}catch(e){}},30);
+}
+function nastaOppen(){
+  var ids=rumUppg(S.rum),n=ids.length,pos=ids.indexOf(S.cur);
+  for(var d=1;d<=n;d++){var j=ids[(pos+d)%n];if(!klar(j))return j;}
+  return -1;
+}
+function efter(){
+  visaKassa(0);
+  if(rumKlart(S.rum)){
+    var sista=S.rum===ROOMS.length-1;
+    if(sista){S.t1=Date.now();spara();ritaRum();sfx('vinst');setTimeout(slut,500);return;}
+    sfx('dorr');
+    var kod=ROOMS[S.rum].kod.join(' ');
+    oppna('Dörren öppnas!','Rummets kod: <b style="font-size:1.6rem;letter-spacing:.2em">'+kod+'</b><p>Din kassa just nu: <b>'+kr(kassa())+'</b>. Gå vidare till nästa rum.</p>',function(){S.rum++;S.cur=rumUppg(S.rum)[0];spara();ritaRum();ritaUppg();});
+  }else{var j=nastaOppen();if(j>=0)S.cur=j;spara();ritaRum();ritaUppg();}
+}
+function svara(){
+  var i=S.cur,st=S.t[i];if(st.st!=='open')return;
+  var v=$('svar').value.trim();if(!v){msg('Skriv ett svar först.','info');return;}
+  st.sen=v;var r=ratt(i,v);
+  if(r.ok){
+    var d=100+((st.fel===0&&st.tips===0)?20:0);
+    st.st='ok';msg('Rätt! +'+d+' kr','good');spara();visaKassa(d);sfx('mynt');ritaRum();
+    setTimeout(efter,800);
+  }else{
+    st.fel++;spara();sfx('fel');
+    if(r.fmt)msg('Det där går inte att läsa. Skriv till exempel 12, 3,5, 3/4 eller 4x+5.','bad');
+    else if(r.ejenkel)msg('Rätt värde, men bråket går att förkorta. Svara i enklaste form.','bad');
+    else if(r.beh)msg('Svara som bråk i enklaste form, till exempel 3/4.','bad');
+    else if(r.utan)msg('Rätt uttryck, men skriv det utan parentes.','bad');
+    else if(r.par)msg('Rätt värde, men skriv svaret med den faktor du ska bryta ut framför en parentes.','bad');
+    else if(r.tal===true)msg('Här ska svaret vara ett uttryck, inte bara ett tal.','bad');
+    else msg(st.fel>=2?'Inte riktigt. Testa en ledtråd om du vill.':'Inte riktigt. Försök igen.','bad');
+    $('svar').select();
+  }
+}
+function msg(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'');}
+function tips(){
+  var st=S.t[S.cur];if(st.st!=='open'||st.tips>=2)return;
+  st.tips++;spara();visaKassa(-30);sfx('led');ritaUppg();
+}
+function hoppa(){
+  var st=S.t[S.cur];if(st.st!=='open')return;
+  if(!confirm('Hoppa över det här låset? Det ger inga pengar.'))return;
+  st.st='skip';spara();efter();
+}
+function oppna(h,b,cb){$('ovlH').textContent=h;$('ovlB').innerHTML=b;$('ovl').hidden=false;$('ovlK').onclick=function(){$('ovl').hidden=true;cb();};setTimeout(function(){$('ovlK').focus();},30);}
+
+function stat(){
+  var o={direkt:0,efter:0,hopp:0,tips:0,fel:0};
+  S.t.forEach(function(x){if(x.st==='ok'){if(x.fel===0&&x.tips===0)o.direkt++;else o.efter++;}if(x.st==='skip')o.hopp++;o.tips+=x.tips;o.fel+=x.fel;});
+  return o;
+}
+function slut(){
+  clearInterval(tick);
+  var o=stat(),tid=fmt(S.t1-S.t0),ok=o.direkt+o.efter,k=kassa();
+  var rader=S.t.map(function(x,i){
+    var p=T[i],klass=x.st==='ok'?'s-ok':'s-skip',txt=x.st==='ok'?(x.fel===0&&x.tips===0?'Rätt direkt':'Rätt'+(x.fel?' efter '+(x.fel+1)+' försök':'')+(x.tips?', '+x.tips+' ledtråd'+(x.tips>1?'ar':''):'')):('Hoppade över'+(x.fel?' efter '+x.fel+' fel':'')+(x.tips?', '+x.tips+' ledtråd'+(x.tips>1?'ar':''):''));
+    return '<tr><td>'+(i+1)+'</td><td>'+ROOMS[p.rum].niva+'</td><td class="'+klass+'">'+txt+'</td><td>'+kr(pengar(x))+'</td><td>'+(x.sen?esc(x.sen):'–')+'</td></tr>';
+  }).join('');
+  $('res').innerHTML='<h2>Du hittade skattkammaren!</h2>'
+   +'<p><b>'+esc(S.namn||'–')+'</b>'+(S.klass?' · '+esc(S.klass):'')+' · '+new Date(S.t1).toLocaleDateString('sv-SE')+'</p>'
+   +'<p>Visa den här sidan för din lärare.</p>'
+   +'<div class="stats"><div class="stat big'+(k<0?' neg':'')+'"><b>'+kr(k)+'</b><span>slutlig kassa</span></div><div class="stat"><b>'+ok+' / '+T.length+'</b><span>rätt svar</span></div><div class="stat"><b>'+o.direkt+'</b><span>rätt direkt utan ledtråd</span></div><div class="stat"><b>'+o.hopp+'</b><span>överhoppade</span></div><div class="stat"><b>'+o.tips+'</b><span>ledtrådar använda</span></div><div class="stat"><b>'+o.fel+'</b><span>felsvar totalt</span></div><div class="stat"><b>'+tid+'</b><span>tid</span></div></div>'
+   +'<table class="rt"><thead><tr><th>Lås</th><th>Nivå</th><th>Resultat</th><th>Pengar</th><th>Senaste svar</th></tr></thead><tbody>'+rader+'</tbody></table>'
+   +'<div class="row"><button class="btn" id="bKopia">Kopiera resultatet</button><button class="btn ghost" id="bNy">Spela igen</button></div><div class="msg" id="kopMsg"></div>';
+  $('bNy').onclick=function(){if(confirm('Börja om från början? Resultatet raderas.'))borja();};
+  $('bKopia').onclick=function(){
+    var t='Escape room Matte 9 · '+S.namn+(S.klass?' · '+S.klass:'')+' · kassa '+kr(k)+', '+ok+'/'+T.length+' rätt, '+o.hopp+' överhoppade, '+o.tips+' ledtrådar, '+o.fel+' felsvar, tid '+tid+'\n'+S.t.map(function(x,i){return (i+1)+': '+(x.st==='ok'?'rätt'+(x.fel?' ('+(x.fel+1)+' försök)':''):'hoppad')+(x.tips?' +'+x.tips+'L':'');}).join(', ');
+    try{navigator.clipboard.writeText(t).then(function(){$('kopMsg').textContent='Kopierat.';$('kopMsg').className='msg good';},function(){$('kopMsg').textContent=t;});}catch(e){$('kopMsg').textContent=t;}
+  };
+  $('timer').hidden=true;$('kassa').hidden=true;visa('res');window.scrollTo(0,0);
+}
+function klocka(){clearInterval(tick);$('timer').hidden=false;function u(){$('timer').textContent=fmt(Date.now()-S.t0);}u();tick=setInterval(u,1000);}
+function spela(){visa('spel');$('bOm').hidden=false;klocka();visaKassa(0);ritaRum();ritaUppg();}
+function borja(){rensa();S=null;clearInterval(tick);$('timer').hidden=true;$('kassa').hidden=true;$('bOm').hidden=true;$('namn').value='';$('klass').value='';$('startMsg').textContent='';visa('start');}
+
+$('bStart').onclick=function(){
+  var n=$('namn').value.trim();
+  if(!n){$('startMsg').textContent='Skriv ditt namn först.';$('namn').focus();return;}
+  ljudInit();musikStart();ljudUppdatera();
+  S=nytt();S.namn=n;S.klass=$('klass').value.trim().toUpperCase();S.t0=Date.now();S.cur=0;spara();spela();
+};
+$('bSvara').onclick=svara;
+$('svar').addEventListener('keydown',function(e){if(e.key==='Enter')svara();});
+$('bTips').onclick=tips;$('bHoppa').onclick=hoppa;
+$('bOm').onclick=function(){if(confirm('Börja om från början? Du förlorar dina svar.'))borja();};
+
+ljudUppdatera();
+var gammal=ladda();
+if(gammal){
+  S=gammal;
+  if(S.t1){slut();$('bOm').hidden=false;}
+  else{
+    spela();
+    var forsta=function(){document.removeEventListener('pointerdown',forsta);document.removeEventListener('keydown',forsta);musikStart();};
+    document.addEventListener('pointerdown',forsta);document.addEventListener('keydown',forsta);
+  }
+}
+/*TEST*/
+})();
+</script>
+</body>
+</html>
