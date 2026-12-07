@@ -429,12 +429,13 @@ function ljudUppdatera(){
 }
 function sfx(namn){
   if(!M.ctx||!M.on||M.ctx.state!=='running'){return;}
+  if(!M.sfxg){M.sfxg=M.ctx.createGain();M.sfxg.gain.value=.4;M.sfxg.connect(M.master);}
   var t=M.ctx.currentTime+.01;
-  if(namn==='blom'){ton(1047,t,.5,'sine',.18,.005,M.master);ton(1568,t+.08,.8,'sine',.14,.005,M.master);}
-  else if(namn==='fel'){ton(110,t,.4,'sine',.3,.01,M.master);ton(82,t+.08,.5,'sine',.25,.01,M.master);}
-  else if(namn==='led'){ton(587,t,.5,'triangle',.12,.01,M.master);ton(440,t+.14,.6,'triangle',.1,.01,M.master);}
-  else if(namn==='dorr'){tempelklocka(t,196,.22,M.master);[392,494,587,740].forEach(function(f,k){ton(f,t+.5+k*.16,1.4,'triangle',.12,.01,M.master);});}
-  else if(namn==='vinst'){tempelklocka(t,165,.25,M.master);[294,370,440,587,740,880,1175].forEach(function(f,k){ton(f,t+.6+k*.17,1.8,'triangle',.13,.01,M.master);});}
+  if(namn==='blom'){ton(1047,t,.5,'sine',.18,.005,M.sfxg);ton(1568,t+.08,.8,'sine',.14,.005,M.sfxg);}
+  else if(namn==='fel'){ton(110,t,.4,'sine',.3,.01,M.sfxg);ton(82,t+.08,.5,'sine',.25,.01,M.sfxg);}
+  else if(namn==='led'){ton(587,t,.5,'triangle',.12,.01,M.sfxg);ton(440,t+.14,.6,'triangle',.1,.01,M.sfxg);}
+  else if(namn==='dorr'){tempelklocka(t,196,.22,M.sfxg);[392,494,587,740].forEach(function(f,k){ton(f,t+.5+k*.16,1.4,'triangle',.12,.01,M.sfxg);});}
+  else if(namn==='vinst'){tempelklocka(t,165,.25,M.sfxg);[294,370,440,587,740,880,1175].forEach(function(f,k){ton(f,t+.6+k*.17,1.8,'triangle',.13,.01,M.sfxg);});}
 }
 document.addEventListener('visibilitychange',function(){
   if(!M.ctx){return;}
