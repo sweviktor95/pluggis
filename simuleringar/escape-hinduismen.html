@@ -357,6 +357,7 @@ try{var ml=JSON.parse(localStorage.getItem(MK)||'null');if(ml){M.on=ml.on!==fals
 function sparaLjud(){try{localStorage.setItem(MK,JSON.stringify({on:M.on,vol:M.vol}));}catch(e){}}
 function hz(m){return 440*Math.pow(2,(m-69)/12);}
 /* D-dur pentatonisk (Bhupali-lik): D E F# A B */
+var LJUDX=4;
 var SKALA=[50,52,54,57,59,62,64,66,69,71,74,76,78,81];
 var TANP=[45,50,50,38]; /* Pa, Sa, Sa, låg Sa */
 function ljudInit(){
@@ -364,7 +365,7 @@ function ljudInit(){
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC){return;}
   try{
     var c=new AC();M.ctx=c;
-    M.master=c.createGain();M.master.gain.value=M.on?M.vol:0;M.master.connect(c.destination);
+    M.master=c.createGain();M.master.gain.value=M.on?M.vol*LJUDX:0;var kmp=c.createDynamicsCompressor();kmp.threshold.value=-14;kmp.ratio.value=6;M.master.connect(kmp);kmp.connect(c.destination);
     M.bus=c.createGain();M.bus.gain.value=1;
     var dry=c.createGain();dry.gain.value=.7;M.bus.connect(dry);dry.connect(M.master);
     var rev=c.createConvolver(),len=Math.floor(c.sampleRate*3.2),buf=c.createBuffer(2,len,c.sampleRate);
@@ -422,7 +423,7 @@ function musikStart(){
   planera();M.timer=setInterval(planera,1000);
 }
 function ljudUppdatera(){
-  if(M.master&&M.ctx){M.master.gain.setTargetAtTime(M.on?M.vol:0,M.ctx.currentTime,.05);}
+  if(M.master&&M.ctx){M.master.gain.setTargetAtTime(M.on?M.vol*LJUDX:0,M.ctx.currentTime,.05);}
   $('bMus').textContent=M.on&&M.vol>0?'🔊':'🔇';
   $('vol').value=Math.round(M.vol*100);
 }
