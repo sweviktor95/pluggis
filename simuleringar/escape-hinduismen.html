@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape room: Kunskapens tempel</title>
+<style>
+:root{--bg:#1d0c20;--panel:rgba(34,12,30,.88);--panel2:rgba(70,28,40,.9);--line:#c98a2e;--ink:#fff4de;--mut:#e6cfa0;--gold:#ffc65a;--saf:#ff9933;--ok:#9be8a8;--bad:#ff9a86;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#1d0c20;color:var(--ink);font-family:"DejaVu Sans",system-ui,Segoe UI,Arial,sans-serif;line-height:1.5;overflow-x:hidden}
+#scen{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#motes{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.mote{position:absolute;top:-30px;font-size:16px;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg)}}
+.flick{animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}30%{opacity:1}55%{opacity:.7}80%{opacity:.95}}
+@media (prefers-reduced-motion:reduce){.mote,.flick{animation:none}}
+.app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:14px 16px 40px}
+h1,h2,h3{margin:0}
+button,input,textarea{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 0 24px #0008;backdrop-filter:blur(3px)}
+.btn{font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:46px}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn.pri{background:var(--saf);border-color:var(--saf);color:#2a1100}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:44px;height:44px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-size:1.5rem;background:var(--panel);box-shadow:0 0 18px #ffc65a66}
+.brand h1{font-size:1.1rem;letter-spacing:.1em;color:var(--gold);font-family:Georgia,serif;text-shadow:0 0 10px #ffc65a55}
+.brand small{display:block;color:var(--mut)}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.timer,.kassa{font-family:ui-monospace,Consolas,monospace;font-size:1.25rem;font-weight:800;border:2px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--panel);position:relative;white-space:nowrap}
+.kassa{color:var(--gold)}
+.kassa.neg{color:var(--bad);border-color:var(--bad)}
+.pop{position:absolute;right:6px;top:-6px;font-size:1rem;font-weight:800;pointer-events:none;animation:pop 1.3s ease-out forwards}
+.pop.p{color:var(--ok)}.pop.n{color:var(--bad)}
+@keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}
+@media (prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
+.mus{display:flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:2px 8px;background:var(--panel)}
+.mus button{background:none;border:0;color:var(--ink);font-size:1.3rem;cursor:pointer;min-width:36px;min-height:36px}
+.mus input{width:80px;accent-color:var(--saf)}
+.start{max-width:700px;margin:4vh auto 0;text-align:center}
+.start h2{font-size:1.9rem;color:var(--gold);margin:6px 0 8px;font-family:Georgia,serif}
+.start p{color:var(--mut);margin:8px 0}
+.crest{width:130px;height:130px;margin:0 auto 4px;display:block}
+.regler{text-align:left;background:var(--panel2);border-radius:12px;padding:10px 16px;margin:12px 0}
+.regler ul{margin:4px 0;padding-left:20px}
+.regler li{margin:3px 0}
+.fld{display:block;text-align:left;margin:12px 0}
+.fld span{display:block;font-weight:700;margin-bottom:4px}
+.fld input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#14070f;color:var(--ink);font-size:1.1rem}
+.rooms{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.rm{border:2px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--panel);font-size:.78rem;color:var(--mut);min-height:60px}
+.rm b{display:block;color:var(--ink);font-size:.8rem}
+.rm.cur{border-color:var(--gold);box-shadow:0 0 12px #ffc65a66}
+.rm.done{border-color:var(--ok);color:var(--ok)}
+@media (max-width:820px){.rooms{grid-template-columns:repeat(2,1fr)}}
+.locks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.lock{min-width:54px;min-height:54px;border-radius:12px 12px 22px 22px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.15rem;font-weight:800;cursor:pointer}
+.lock.cur{border-color:var(--gold);box-shadow:0 0 0 3px #ffc65a44}
+.lock.ok{background:#1d3a28;border-color:var(--ok);color:var(--ok)}
+.lock.skip{background:#3d3018;border-color:var(--gold);color:var(--gold)}
+.digit{display:inline-grid;place-items:center;width:32px;height:42px;margin:0 2px;border-radius:8px 8px 16px 16px;border:2px solid var(--line);font-family:Georgia,serif;font-weight:800;font-size:1.25rem;background:#14070f;color:var(--mut)}
+.digit.on{border-color:var(--ok);color:var(--ok)}
+.rumhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.rumhead h2{font-family:Georgia,serif;color:var(--gold);font-size:1.3rem}
+.tag{display:inline-block;padding:2px 12px;border-radius:999px;background:#4a2a3c;color:var(--gold);font-weight:700;font-size:.85rem}
+.q{font-size:clamp(1.1rem,2.4vw,1.4rem);line-height:1.6;margin:12px 0}
+.q b{color:#8fd0ff}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opt{font-weight:600;text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;line-height:1.4}
+.opt b{color:var(--gold);margin-right:8px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+.opt.fel{border-color:var(--bad);text-decoration:line-through}
+.opt.ratt{border-color:var(--ok);background:#1d3a28;opacity:1}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ans{flex:1 1 200px;min-width:140px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#14070f;color:var(--ink);font-size:1.2rem}
+textarea.ans{width:100%;min-height:130px;font-size:1.05rem;resize:vertical;flex:none}
+.msg{min-height:1.6em;margin:10px 0;font-weight:700}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--gold)}
+.tips{background:#201a38;border-left:4px solid #8fd0ff;padding:8px 12px;border-radius:6px;margin:8px 0;color:#dbe9f7}
+.los{background:#1d3a28;border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;margin:8px 0}
+.skipnote{color:var(--mut);font-size:.85rem;margin-top:6px}
+.ovl{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:5;padding:16px}
+.ovl .card{max-width:480px;text-align:center}
+.ovl h2{color:var(--gold);margin-bottom:8px;font-family:Georgia,serif}
+.res h2{color:var(--gold);font-family:Georgia,serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.6rem;color:#8fd0ff}
+.stat.big b{color:var(--gold)}
+.stat.neg b{color:var(--bad)}
+.stat span{color:var(--mut);font-size:.85rem}
+table.rt{width:100%;border-collapse:collapse;margin:10px 0;font-size:.9rem}
+.rt th,.rt td{border-bottom:1px solid #6b4a3a;padding:6px 8px;text-align:left;vertical-align:top}
+.rt th{color:var(--mut);font-weight:600}
+.s-ok{color:var(--ok)}.s-skip{color:var(--gold)}
+.egna{background:var(--panel2);border-radius:12px;padding:8px 14px;margin:10px 0}
+.egna p{white-space:pre-wrap;margin:4px 0 10px}
+@media print{body{background:#fff;color:#000}#scen,#motes{display:none}.btn,.hud,.mus{display:none}.card{border-color:#999;background:#fff;box-shadow:none}.stat{background:#eee}.stat b,.res h2{color:#000}.egna{background:#f4f4f4}}
+</style>
+</head>
+<body>
+<svg id="scen" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b2a"/><stop offset=".45" stop-color="#5a1d3a"/><stop offset=".75" stop-color="#c2531f"/><stop offset="1" stop-color="#f0a043"/></linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe29a"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <g fill="#fff6dc"><circle cx="160" cy="90" r="2"/><circle cx="420" cy="150" r="1.6"/><circle cx="700" cy="60" r="2"/><circle cx="980" cy="120" r="1.8"/><circle cx="1260" cy="70" r="2"/><circle cx="1480" cy="170" r="1.6"/><circle cx="1100" cy="220" r="1.4"/><circle cx="300" cy="260" r="1.4"/></g>
+  <circle cx="800" cy="640" r="300" fill="url(#sun)"/>
+  <path d="M0 740 Q 300 690 560 730 T 1100 720 T 1600 700 V900 H0z" fill="#3a1424"/>
+  <g fill="#1a0814">
+    <!-- huvudtempel -->
+    <rect x="640" y="700" width="320" height="30"/>
+    <rect x="660" y="660" width="280" height="42"/>
+    <rect x="690" y="620" width="220" height="42"/>
+    <path d="M720 620 Q 720 520 760 440 Q 790 380 800 330 Q 810 380 840 440 Q 880 520 880 620z"/>
+    <rect x="796" y="300" width="8" height="34"/>
+    <ellipse cx="800" cy="296" rx="14" ry="10"/>
+    <circle cx="800" cy="282" r="5"/>
+    <!-- sidotempel -->
+    <rect x="470" y="680" width="120" height="50"/>
+    <path d="M485 680 Q 485 620 510 580 Q 525 556 530 540 Q 535 556 550 580 Q 575 620 575 680z"/>
+    <rect x="1010" y="680" width="120" height="50"/>
+    <path d="M1025 680 Q 1025 620 1050 580 Q 1065 556 1070 540 Q 1075 556 1090 580 Q 1115 620 1115 680z"/>
+    <rect x="740" y="680" width="120" height="50"/>
+    <path d="M770 690 V660 Q 800 630 830 660 V690z" fill="#f0a043" opacity=".85" class="flick"/>
+  </g>
+  <g fill="#ffcf6b" class="flick"><circle cx="600" cy="712" r="5"/><circle cx="640" cy="718" r="4"/><circle cx="960" cy="718" r="4"/><circle cx="1000" cy="712" r="5"/><circle cx="700" cy="725" r="4"/><circle cx="900" cy="725" r="4"/></g>
+  <path d="M0 800 Q 400 770 800 800 T 1600 790 V900 H0z" fill="#120510"/>
+</svg>
+<div id="motes"></div>
+
+<div class="app">
+  <div class="top">
+    <div class="brand"><div class="logo" aria-hidden="true">🪔</div><div><h1>KUNSKAPENS TEMPEL</h1><small>Hinduismen · Religion åk 8</small></div></div>
+    <div class="hud">
+      <div class="kassa" id="kassa" hidden aria-label="Dina blommor">0 blommor</div>
+      <div class="timer" id="timer" aria-label="Tid" hidden>00:00</div>
+      <div class="mus" id="mus"><button id="bMus" aria-label="Ljud av eller på" title="Ljud av eller på">🔊</button><input id="vol" type="range" min="0" max="100" value="45" aria-label="Volym"></div>
+      <button class="btn ghost" id="bOm" hidden>Börja om</button>
+    </div>
+  </div>
+
+  <section class="card start" id="start">
+    <svg class="crest" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#46202e" stroke="#ffc65a" stroke-width="3"/><path d="M60 14 C 66 28 80 34 80 52 C 80 66 72 74 60 78 C 48 74 40 66 40 52 C 40 34 54 28 60 14z" fill="#ff9933"/><path d="M60 40 C 63 48 70 50 70 58 C 70 64 66 68 60 70 C 54 68 50 64 50 58 C 50 50 57 48 60 40z" fill="#ffe29a"/><path d="M28 92 Q 44 80 60 92 Q 76 80 92 92 Q 76 106 60 98 Q 44 106 28 92z" fill="#e87aa0" stroke="#ffc65a" stroke-width="2"/></svg>
+    <h2>Dörren slår igen</h2>
+    <p>Du har klivit in i Kunskapens tempel, ett gammalt tempel som bara finns i det här spelet. Bakom dig har dörren stängts. För att ta dig ut måste du öppna lås i sju rum, och varje lås öppnas med ett rätt svar om hinduismen.</p>
+    <div class="regler">
+      <b>Så fungerar blommorna</b>
+      <ul>
+        <li>Rätt svar ger <b>10 blommor</b>. Rätt på första försöket utan ledtråd ger <b>12</b>.</li>
+        <li>Varje ledtråd kostar <b>3 blommor</b> (högst två per lås). Antalet kan bli minus, och det gör inget. Du kommer vidare ändå.</li>
+        <li><b>Hoppa över</b> öppnar låset utan blommor. Använd det om du fastnat eller om svaret verkar vara fel.</li>
+      </ul>
+      <b>Så svarar du</b>
+      <ul><li>De flesta lås har fyra svarsalternativ. Vissa kräver ett ord, och de två sista lås kräver att du skriver med egna ord.</li></ul>
+    </div>
+    <label class="fld"><span>Ditt namn</span><input id="namn" autocomplete="off" maxlength="40"></label>
+    <label class="fld"><span>Klass (valfritt)</span><input id="klass" autocomplete="off" maxlength="12"></label>
+    <button class="btn pri" id="bStart">Starta (med musik)</button>
+    <div class="skipnote">Spelet har musik. Du kan stänga av den uppe till höger. Dina svar sparas bara i din egen webbläsare.</div>
+    <div class="msg bad" id="startMsg" role="alert"></div>
+  </section>
+
+  <section id="spel" hidden>
+    <div class="rooms" id="rooms"></div>
+    <div class="card">
+      <div class="rumhead"><h2 id="rumNamn"></h2><div id="kod" aria-label="Rummets kod"></div></div>
+      <div class="locks" id="locks" role="group" aria-label="Lås i rummet"></div>
+      <div id="uppg">
+        <span class="tag" id="uTag"></span>
+        <div class="q" id="uText"></div>
+        <div class="opts" id="opts" role="group" aria-label="Svarsalternativ"></div>
+        <div id="uTips"></div>
+        <div class="row" id="ordRad"><input class="ans" id="svar" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ditt svar"><button class="btn pri" id="bSvara">Svara</button></div>
+        <div id="reflRad"><textarea class="ans" id="refl" aria-label="Skriv ditt svar med egna ord" placeholder="Skriv med egna ord. Det finns inget rätt svar."></textarea><div class="row" style="margin-top:8px"><button class="btn pri" id="bSkicka">Lämna in svaret</button><span class="skipnote" id="ordRakn"></span></div></div>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <div class="row">
+          <button class="btn" id="bTips">Ledtråd 1 (−3 blommor)</button>
+          <button class="btn ghost" id="bHoppa">Hoppa över</button>
+        </div>
+        <div class="skipnote">Hoppa över: låset öppnas utan blommor. Använd det om du fastnat eller om svaret verkar vara fel.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card res" id="res" hidden></section>
+</div>
+
+<div class="ovl" id="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="ovlH"><div class="card"><h2 id="ovlH"></h2><div id="ovlB"></div><button class="btn pri" id="ovlK" style="margin-top:12px">Fortsätt</button></div></div>
+
+<script>
+(function(){
+'use strict';
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+/* flytande blomblad */
+(function(){var m=$('motes'),i,e,em=['🌼','🌸','🪷'];for(i=0;i<12;i++){e=document.createElement('span');e.className='mote';e.textContent=em[i%3];e.style.left=(Math.random()*100)+'%';e.style.animationDuration=(14+Math.random()*16)+'s';e.style.animationDelay=(-Math.random()*20)+'s';e.style.fontSize=(12+Math.random()*10)+'px';m.appendChild(e);}})();
+
+/* ---------- rum och uppgifter ----------
+   typ val: rätt alternativ står först i opts (blandas vid spelstart).
+   typ ord: ok = godtagna svar (jämförs utan versaler och accenter, med 1 felskrivning tillåten för långa ord).
+   typ refl: egna ord, godkänns vid minst 15 ord. */
+var ROOMS=[
+ {namn:'Rum 1 · Indusdalens ruiner',kod:[3,0,0,0]},
+ {namn:'Rum 2 · Skriftrullarnas sal',kod:[1,2,0,0,8]},
+ {namn:'Rum 3 · Kretsloppets hall',kod:[1,3,5,2,9]},
+ {namn:'Rum 4 · Gudarnas helgedom',kod:[2,0,2,6,7]},
+ {namn:'Rum 5 · Kastsalen',kod:[2,0,1,9]},
+ {namn:'Rum 6 · Festernas innergård',kod:[1,0,8,5,3]},
+ {namn:'Rum 7 · Tankens kammare',kod:[4,2]}
+];
+var T=[
+ /* Rum 1 */
+ {rum:0,typ:'val',q:'Omkring år 3000 f.Kr. levde ett folk vid floden Indus. Vad kallar vi deras kultur?',
+  opts:['Induskulturen','Vedakulturen','Ariernas kultur','Gangeskulturen'],
+  t1:'Kulturen har fått sitt namn efter floden.',t2:'Namnet börjar på Indus-.',
+  los:'Induskulturen. Två av de största städerna hette Harappa och Mohenjodaro.'},
+ {rum:0,typ:'val',q:'Varför vet vi så lite om induskulturens religion?',
+  opts:['Skrifter har hittats, men ingen har ännu lyckats översätta dem','Folket hade ingen religion','Arierna brände upp alla skrifter','Skrifterna handlar bara om handel och jordbruk'],
+  t1:'Det finns skrifter, men något hindrar oss från att läsa dem.',t2:'Man kan inte tyda skriftspråket.',
+  los:'Ingen har ännu lyckats översätta skrifterna, så vi får till stor del gissa vad folket trodde på.'},
+ {rum:0,typ:'val',q:'Arkeologer har hittat spår i Harappa och Mohenjodaro som kan höra ihop med religion. Vilka?',
+  opts:['Statyetter och sigill som kan visa gudar, tjurbilder och en bassäng som kanske användes för rituella bad','Ett stort tempel med skrifter om Brahman','Vedaböckerna, nedskrivna på lertavlor','En färdig lista över de fyra kasterna'],
+  t1:'Fynden är små föremål och en byggnad i borgen, inte färdiga böcker.',t2:'Tänk på gudabilder, en tjur och ett vattenbad.',
+  los:'Statyetter, lertavlor och sigill som troligen visar gudar, bilder på en tjurkult, svastikan som sol- och lyckosymbol och en bassäng i borgen.'},
+ {rum:0,typ:'val',q:'Från 1700-talet f.Kr. kom arierna in i landet. Vad stämmer om dem?',
+  opts:['De var ett krigarfolk från nordväst med egna gudar, och de tog makten','De var fredliga bönder som kom från söder','De var präster som skrev upanishaderna','De var ett folk som levde vid Indus sedan tidigare'],
+  t1:'Tänk på varifrån de kom, vid Kaspiska havet.',t2:'De var ett krigarfolk.',
+  los:'Arierna kom från trakterna vid Kaspiska havet och tog makten. Så småningom flätades de två kulturerna samman, och det vi kallar hinduism växte fram.'},
+ /* Rum 2 */
+ {rum:1,typ:'ord',ok:['veda','vedaböckerna','vedaboackerna','vedas','vedan'],q:'Hinduismens äldsta skrifter kallas De fyra ...-böckerna. Ordet betyder "veta" eller "kunskap". Vilket ord fattas?',
+  t1:'Ordet betyder kunskap.',t2:'Det är fyra bokstäver, och det börjar på V.',
+  los:'Veda. Vedaböckerna är hinduismens äldsta skrifter, och sångerna började skrivas ned på 1200-talet f.Kr.'},
+ {rum:1,typ:'val',q:'I en av vedaböckerna berättas om en gud vars vapen är blixten. Vem är det?',
+  opts:['Indra','Krishna','Rama','Shiva'],
+  t1:'Han liknar den nordiska guden Tor och den grekiske guden Zeus.',t2:'Namnet börjar på I.',
+  los:'Indra. Han slog sönder bergens inre och besegrade draken.'},
+ {rum:1,typ:'val',q:'Upanishaderna skrevs på 800-talet f.Kr. Vad är nytt i dem?',
+  opts:['De är mer filosofiska och säger att man finner Gud genom meditation, eftersom Gud finns i människans inre','De handlar mest om hur många djur man ska offra','De förbjuder alla former av tro på gudar','De är en lagbok för kastsystemet'],
+  t1:'Meditation betyder att man tänker intensivt på ett ord eller på sitt inre.',t2:'Var finns Gud enligt upanishaderna?',
+  los:'Upanishaderna är mer filosofiska än vedaböckerna. Budskapet är att människan finner Gud genom meditation, eftersom Gud finns i människans inre.'},
+ {rum:1,typ:'val',q:'Bhagavadgita är Indiens mest älskade skrift. Vilken gud handlar den om, och vad betyder namnet Bhagavadgita?',
+  opts:['Krishna, och namnet betyder "den höges sång"','Indra, och namnet betyder "blixtens bok"','Shiva, och namnet betyder "de tre strecken"','Rama, och namnet betyder "apornas bro"'],
+  t1:'Allt går ut på att älska den här guden.',t2:'Gita betyder sång.',
+  los:'Bhagavadgita handlar om Krishna och betyder "den höges sång". Den kom till på 300-talet f.Kr.'},
+ {rum:1,typ:'val',q:'I Ramayana rövar en demon bort Ramas fru Sita. Hur klarar Rama och Sita att fly, och vad har det gett apor för status i vissa delar av Indien?',
+  opts:['Aporna bildar en bro med sina kroppar, och därför är apor heliga i vissa delar av Indien','Rama bygger en båt, och därför är fiskar heliga','Sita besegrar demonen själv, och därför är demoner heliga','Indra skickar blixten, och därför är åskan helig'],
+  t1:'Rama får hjälp av sina vänner.',t2:'Det handlar om en bro över vattnet.',
+  los:'Aporna bildar en bro över vattnet med sina kroppar. Därför är apor heliga i vissa delar av Indien.'},
+ /* Rum 3 */
+ {rum:2,typ:'ord',ok:['samsara','sansara','samsāra'],q:'Det eviga kretsloppet, där växter, djur och människor föds om och om igen, heter på det gamla språket sanskrit ...?',
+  t1:'Ordet börjar på S.',t2:'Det har sju bokstäver och slutar på -sara.',
+  los:'Samsara. Allt levande är en del av kretsloppet.'},
+ {rum:2,typ:'val',q:'Ordet reinkarnation betyder "åter kropp". Vad stämmer om reinkarnation enligt hinduismen?',
+  opts:['Man föds till nya liv, och i nästa liv kan man bli människa men lika gärna ett djur','Man föds alltid som människa igen','Man föds aldrig mer efter döden','Man får behålla samma kropp i alla liv'],
+  t1:'Det är inte säkert att man blir människa.',t2:'Tänk på att allt levande ingår i kretsloppet.',
+  los:'Reinkarnation är att födas till nya liv. Man kan bli människa igen, men lika gärna ett djur.'},
+ {rum:2,typ:'val',q:'Vad är karma, och vad avgör den?',
+  opts:['Det samlade resultatet av livets handlingar, och den avgör vad man blir i nästa liv','En präst som bedömer själen när man dör','Reglerna för vilken mat man får äta, och de avgör vilken kast man föds i','Ett sätt att meditera genom att upprepa ett ord'],
+  t1:'Det är ingen person eller gud som bedömer. Det bara sker.',t2:'Handlingar får följder.',
+  los:'Karma är det samlade resultatet av livets handlingar. Den avgör vad man blir i nästa liv, till exempel vilken kast man hamnar i.'},
+ {rum:2,typ:'ord',ok:['moksha','moksa','mokscha'],q:'Målet för en hindu är att bryta kretsloppet och inte återfödas. Vad heter den befrielsen?',
+  t1:'Ordet börjar på M.',t2:'Det har sex bokstäver och slutar på -sha.',
+  los:'Moksha, befrielsen. Man är då fri från samsara.'},
+ {rum:2,typ:'val',q:'Vad händer vid en hinduisk begravning?',
+  opts:['Kroppen kremeras så att själen kan komma loss, de sörjande sjunger heliga texter, och på tredje dagen strös askan ut i en flod','Kroppen begravs i jorden, eftersom jorden är helig','Kroppen lämnas i templet, och askan sparas i ett hus','Kroppen kremeras, och askan strös ut på ett fält'],
+  t1:'Vatten är heligt för hinduer.',t2:'Askan samlas ihop på tredje dagen.',
+  los:'Kroppen kremeras för att själen ska komma loss. På tredje dagen samlas askan ihop och strös ut i en flod, eftersom vatten är heligt.'},
+ /* Rum 4 */
+ {rum:3,typ:'ord',ok:['atman','atma','ātman'],q:'I varje människa finns Brahman i form av själen. Vad heter själen? Kroppen är bara ett skal som vi bär under ett liv.',
+  t1:'Ordet börjar på A.',t2:'Det har fem bokstäver och slutar på -man.',
+  los:'Atman. Atman är densamma i alla liv, medan kroppen är en lånad klädnad.'},
+ {rum:3,typ:'val',q:'Enligt hinduismen finns det miljoner gudar. Hur förklaras det?',
+  opts:['Brahman, det gudomliga, visar sig som många gudar med olika namn och egenskaper så att människor kan förstå det','Varje by har hittat på sin egen religion','Arierna förbjöd folket att tillbe bara en gud','Gudarna är indelade i fyra kaster'],
+  t1:'Tänk på vad Brahman är: det gudomliga som finns i allt.',t2:'Gudarna visar olika sidor av det gudomliga.',
+  los:'Det gudomliga, Brahman, visar sig som många gudar med namn och olika egenskaper, så att människor ska kunna förstå vad det gudomliga är.'},
+ {rum:3,typ:'val',q:'Varför är kon helig inom hinduismen?',
+  opts:['Brahman finns i allt levande, och kon anses vara livets ursprung, så att vårda den är att visa livet respekt','Kon är ett vapen som Indra använde','Kon är den enda gud som arierna tillbad','Kon kan meditera bättre än andra djur'],
+  t1:'Ingen får döda en ko.',t2:'I vedaskrifterna sägs att livet skapades ur kon.',
+  los:'Brahman lever i allt, även i djuren. Kon anses mer helig än andra djur, och i vedaskrifterna sägs att livet skapades ur kon.'},
+ {rum:3,typ:'val',q:'Hur kan man se att någon tillber guden Shiva?',
+  opts:['Personen målar tre parallella streck på kroppen','Personen bär en helig tråd runt halsen','Personen strör aska på pannan varje dag','Personen bär bara blommor i håret'],
+  t1:'Det syns på kroppen.',t2:'Det handlar om tre streck.',
+  los:'Den som tillber Shiva målar tre parallella streck på kroppen. Andra tillber Vishnu, som också kallas Rama och Krishna.'},
+ {rum:3,typ:'val',q:'Många tillber bara de kvinnliga gudarna. Vad heter den stora huvudgudinnan, och vilka andra namn har hon?',
+  opts:['Devi, som också heter Durga och Kali','Sita, som också heter Parvati och Durga','Brahman, som också heter Devi och Kali','Kali, som också heter Rama och Krishna'],
+  t1:'Namnet börjar på D och är kort.',t2:'Hon visar sig under flera namn, bland annat Durga.',
+  los:'Devi är huvudgudinnan. Hon visar sig också som Durga och Kali. De som tillber gudinnorna menar att den gudomliga kraften går genom dem.'},
+ /* Rum 5 */
+ {rum:4,typ:'val',q:'Vilken är rätt ordning på de fyra huvudkasterna, uppifrån och ned?',
+  opts:['Präster, krigare och ämbetsmän, affärsmän och jordbrukare, tjänare och servicefolk','Krigare och ämbetsmän, präster, tjänare och servicefolk, affärsmän och jordbrukare','Affärsmän och jordbrukare, präster, krigare och ämbetsmän, tjänare och servicefolk','Tjänare och servicefolk, affärsmän och jordbrukare, krigare och ämbetsmän, präster'],
+  t1:'Brahminerna är kastens översta grupp.',t2:'Tjänare och servicefolk står längst ned bland huvudkasterna.',
+  los:'1. Präster (brahminer), 2. krigare och ämbetsmän, 3. affärsmän och jordbrukare, 4. tjänare och servicefolk. Man hamnar automatiskt i sina föräldrars kast.'},
+ {rum:4,typ:'ord',ok:['dharma','darma','dharm'],q:'Varje kast har sina speciella regler, till exempel om vilken mat man får äta och vem man får gifta sig med. Vad kallas de reglerna?',
+  t1:'Ordet börjar på D.',t2:'Det har sex bokstäver och slutar på -ma.',
+  los:'Dharma. Varje kast har sin dharma.'},
+ {rum:4,typ:'val',q:'De som inte tillhör någon huvudkast har kallats oberörbara. Vad kallas de allt oftare i dag, och vad betyder ordet?',
+  opts:['Daliter, som betyder "förtryckt"','Brahminer, som betyder "lärare"','Daliter, som betyder "rena"','Arier, som betyder "krigare"'],
+  t1:'Ordet har att göra med hur gruppen behandlas.',t2:'Namnet börjar på D, och betydelsen är negativ.',
+  los:'Daliter, som betyder förtryckt. Ungefär 20 procent av Indiens befolkning tillhör gruppen, och de har ofta fått ta hand om det som anses orent.'},
+ {rum:4,typ:'val',q:'Stämmer det att kastsystemet är förbjudet i Indien?',
+  opts:['Nej. Systemet är inte förbjudet, men det är förbjudet att diskriminera någon på grund av kast','Ja, systemet har varit förbjudet i flera hundra år','Nej, och det är tillåtet att diskriminera på grund av kast','Ja, men bara för daliter'],
+  t1:'Politiker har försökt förbjuda systemet men inte lyckats.',t2:'Det är något annat som är förbjudet.',
+  los:'Kastsystemet är inte förbjudet. Det som är förbjudet är att diskriminera en person på grund av kasttillhörighet.'},
+ /* Rum 6 */
+ {rum:5,typ:'ord',ok:['puja','pooja','pudja'],q:'Den hinduiska gudstjänsten består av böner och blomoffer och kan hållas hemma eller i ett tempel. Vad heter den?',
+  t1:'Ordet börjar på P.',t2:'Det har fyra bokstäver och slutar på -ja.',
+  los:'Puja. Den kan hållas ensam eller tillsammans med andra, och ingen särskild dag är bestämd.'},
+ {rum:5,typ:'val',q:'Diwali är en stor ljusfest. Vad betyder namnet, och när firas nyår i norra Indien?',
+  opts:['Ljusraden, och nyåret firas på hösten vid höstdagjämningen','Ljusraden, och nyåret firas på våren vid vårdagjämningen','Färgernas fest, och nyåret firas på hösten','Eldens dag, och nyåret firas på sommaren'],
+  t1:'I södra Indien firas nyår på våren. I norra Indien är det tvärtom.',t2:'Diwali betyder något med ljus.',
+  los:'Diwali betyder ljusraden. I norra Indien firas nyåret på hösten vid höstdagjämningen, och i södra Indien på våren (Yugadi).'},
+ {rum:5,typ:'val',q:'Vad gör man under glädjefesten Holi?',
+  opts:['Tänder heliga eldar, stryker aska på pannan för tur och kastar vatten och färgpuder på varandra','Går sju steg runt en eld och lovar varandra trohet','Fastar i tre dagar och mediterar i tystnad','Får en helig tråd av en präst'],
+  t1:'Det är en glädjefest, med både eldar och färger.',t2:'Krishna är den viktigaste guden under festen.',
+  los:'Under Holi tänds heliga eldar, man stryker aska på pannan för att få tur, kastar vatten och färgpuder och byter sedan till rena kläder.'},
+ {rum:5,typ:'val',q:'Vad händer vid den heliga trådens ceremoni?',
+  opts:['En pojke från en av de tre högsta kasterna får en helig tråd av en präst, som han bär resten av livet, och han får en guru','Ett brudpar knyter en helig tråd runt varandras handleder','Alla barn i byn får ett nytt namn av en präst','En dalit får gå upp i en högre kast'],
+  t1:'Ceremonin gäller pojkar som är ungefär åtta år.',t2:'Pojken får också en egen lärare.',
+  los:'Pojken får en helig tråd av en präst och bär den under resten av livet. Han lär sig heliga texter på sanskrit och får en guru, en egen lärare.'},
+ {rum:5,typ:'val',q:'Vad gör brudparet vid ett hinduiskt bröllop, vid den heliga elden?',
+  opts:['De går sju steg runt elden, och senare på kvällen ser de upp mot Polstjärnan och lovar varandra evig trohet','De hoppar över elden tre gånger och kastar färgpuder','De går runt en ko tre varv','De tänder eldar och stryker aska på varandras pannor'],
+  t1:'Det är ett litet antal steg.',t2:'Löftet ges under natthimlen.',
+  los:'En helig eld tänds i en metallskål. Brudparet går sju steg runt den och lovar senare varandra evig trohet inför Polstjärnan. Oftast har föräldrarna bestämt äktenskapet, och brudparet kommer från samma kast.'},
+ /* Rum 7 */
+ {rum:6,typ:'refl',q:'Hinduer tror att det man gör i det här livet påverkar hur man föds nästa gång. Hur tror du att en sådan tro kan påverka hur en människa lever sitt liv? Ta upp både något som kan bli bra och något som kan bli svårt.',
+  t1:'Tänk på plikter och på att handlingar får följder. Vad kan bli bra av det?',t2:'Tänk också på hur man kan se på människor som har det svårt, om man tror att det beror på ett tidigare liv.',
+  los:'Här finns inget rätt svar. Tron på karma kan få någon att vara ärlig och hjälpsam och sköta sina plikter. Men den kan också leda till att man tänker att den som har det svårt är skyldig till det själv, eller att det inte är någon idé att försöka ändra sin situation.'},
+ {rum:6,typ:'refl',q:'Kastsystemet delar in människor i grupper som de föds in i och inte kan byta under livet. Längst ned står daliterna. Vilka orättvisor kan ett sådant system leda till, särskilt för daliterna? Varför tror du att systemet ändå finns kvar?',
+  t1:'Tänk på vilka yrken man kan få och om man kan arbeta sig uppåt.',t2:'Tänk på varför många anser att systemet ger ordning och trygghet, och vad som händer med dem som drabbas.',
+  los:'Här finns inget rätt svar. Daliterna hamnar utanför huvudkasterna, har betraktats som orena och får ofta yrken ingen annan vill ha. Man kan inte arbeta sig ur sin kast. Systemet är flera tusen år gammalt, och många upplever att det ger ordning och trygghet. Det är förbjudet att diskriminera, men det har inte räckt för att systemet ska försvinna.'}
+];
+
+/* ---------- svarskontroll ---------- */
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');}
+function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i];}for(j=1;j<=n;j++){d[0][j]=j;}for(i=1;i<=m;i++){for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));}}return d[m][n];}
+function ordRatt(p,v){
+  var s=norm(v);if(!s){return false;}
+  return p.ok.some(function(o){var t=norm(o);return s===t||(t.length>=5&&lev(s,t)<=1);});
+}
+function ordAntal(t){var m=t.trim().match(/\S+/g);return m?m.length:0;}
+var MINORD=15;
+
+/* ---------- musik och ljud (Web Audio, inga filer) ---------- */
+var MK='pluggis-escape-hinduismen-ljud-v1';
+var M={ctx:null,master:null,bus:null,on:true,vol:0.45,igang:false,timer:null,tan:0,ti:0,nasta:0,klocka:0,fras:[],fi:0,idx:3};
+try{var ml=JSON.parse(localStorage.getItem(MK)||'null');if(ml){M.on=ml.on!==false;if(typeof ml.vol==='number'){M.vol=ml.vol;}}}catch(e){}
+function sparaLjud(){try{localStorage.setItem(MK,JSON.stringify({on:M.on,vol:M.vol}));}catch(e){}}
+function hz(m){return 440*Math.pow(2,(m-69)/12);}
+/* D-dur pentatonisk (Bhupali-lik): D E F# A B */
+var SKALA=[50,52,54,57,59,62,64,66,69,71,74,76,78,81];
+var TANP=[45,50,50,38]; /* Pa, Sa, Sa, låg Sa */
+function ljudInit(){
+  if(M.ctx){return;}
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC){return;}
+  try{
+    var c=new AC();M.ctx=c;
+    M.master=c.createGain();M.master.gain.value=M.on?M.vol:0;M.master.connect(c.destination);
+    M.bus=c.createGain();M.bus.gain.value=1;
+    var dry=c.createGain();dry.gain.value=.7;M.bus.connect(dry);dry.connect(M.master);
+    var rev=c.createConvolver(),len=Math.floor(c.sampleRate*3.2),buf=c.createBuffer(2,len,c.sampleRate);
+    for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var k=0;k<len;k++){d[k]=(Math.random()*2-1)*Math.pow(1-k/len,2.4);}}
+    rev.buffer=buf;var wet=c.createGain();wet.gain.value=.6;M.bus.connect(rev);rev.connect(wet);wet.connect(M.master);
+  }catch(e){M.ctx=null;}
+}
+function ton(f,t,dur,typ,vol,att,till){
+  var c=M.ctx,o=c.createOscillator(),g=c.createGain();
+  o.type=typ;o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(till||M.bus);o.start(t);o.stop(t+dur+.1);
+}
+function tanpura(m,t){
+  var c=M.ctx,f=hz(m),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1300;lp.Q.value=1.2;lp.connect(M.bus);
+  [[1,.07,'sawtooth'],[1.003,.05,'sawtooth'],[3,.018,'sine'],[5,.01,'sine']].forEach(function(p){
+    var o=c.createOscillator(),g=c.createGain();o.type=p[2];o.frequency.value=f*p[0];
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(p[1],t+.03);g.gain.exponentialRampToValueAtTime(0.0001,t+4.2);
+    o.connect(g);g.connect(lp);o.start(t);o.stop(t+4.4);
+  });
+}
+function plocka(m,t,vol,glid){
+  var c=M.ctx,f=hz(m),o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain();
+  o.type='triangle';o2.type='sine';o.frequency.setValueAtTime(glid?f*0.94:f,t);if(glid){o.frequency.exponentialRampToValueAtTime(f,t+.09);}
+  o2.frequency.value=f*2;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+2.2);
+  g2.gain.setValueAtTime(0.0001,t);g2.gain.linearRampToValueAtTime(vol*.35,t+.012);g2.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+  o.connect(g);o2.connect(g2);g.connect(M.bus);g2.connect(M.bus);o.start(t);o2.start(t);o.stop(t+2.3);o2.stop(t+1.3);
+}
+function tempelklocka(t,f,vol,till){
+  [[1,1,5],[2.76,.55,3.6],[5.4,.3,2.4],[8.9,.14,1.6]].forEach(function(p){ton(f*p[0],t,p[2],'sine',vol*p[1],.004,till);});
+}
+function planera(){
+  var c=M.ctx;if(!c||c.state==='closed'){return;}
+  var nu=c.currentTime,niva=(S&&typeof S.rum==='number')?S.rum:0;
+  if(M.tan<nu){M.tan=nu+.2;}
+  while(M.tan<nu+4){tanpura(TANP[M.ti%4],M.tan);M.ti++;M.tan+=(M.ti%4===1?1.9:1.55);}
+  if(M.nasta<nu){M.nasta=nu+1;}
+  while(M.nasta<nu+4){
+    if(!M.fras.length||M.fi>=M.fras.length){ /* ny fras: stegvis gång genom skalan */
+      var n=3+Math.floor(Math.random()*3),i,st=M.idx;M.fras=[];M.fi=0;
+      for(i=0;i<n;i++){st+=Math.floor(Math.random()*3)-1;if(Math.random()<.2){st+=(Math.random()<.5?-2:2);}st=Math.max(1,Math.min(SKALA.length-1,st));M.fras.push(st);}
+      M.idx=M.fras[M.fras.length-1];
+    }
+    var k=M.fras[M.fi++];
+    plocka(SKALA[k],M.nasta,.07+Math.random()*.02,Math.random()<.3);
+    M.nasta+=(M.fi>=M.fras.length)?(3+Math.random()*(4-niva*.35)):(.55+Math.random()*.6);
+  }
+  if(M.klocka<nu){M.klocka=nu+8+Math.random()*10;}
+  while(M.klocka<nu+4){tempelklocka(M.klocka,740+Math.random()*60,.035);M.klocka+=(20+Math.random()*14)-niva*1.5;}
+}
+function musikStart(){
+  ljudInit();if(!M.ctx||M.igang){return;}
+  M.igang=true;try{if(M.ctx.state==='suspended'){M.ctx.resume();}}catch(e){}
+  planera();M.timer=setInterval(planera,1000);
+}
+function ljudUppdatera(){
+  if(M.master&&M.ctx){M.master.gain.setTargetAtTime(M.on?M.vol:0,M.ctx.currentTime,.05);}
+  $('bMus').textContent=M.on&&M.vol>0?'🔊':'🔇';
+  $('vol').value=Math.round(M.vol*100);
+}
+function sfx(namn){
+  if(!M.ctx||!M.on||M.ctx.state!=='running'){return;}
+  var t=M.ctx.currentTime+.01;
+  if(namn==='blom'){ton(1047,t,.5,'sine',.18,.005,M.master);ton(1568,t+.08,.8,'sine',.14,.005,M.master);}
+  else if(namn==='fel'){ton(110,t,.4,'sine',.3,.01,M.master);ton(82,t+.08,.5,'sine',.25,.01,M.master);}
+  else if(namn==='led'){ton(587,t,.5,'triangle',.12,.01,M.master);ton(440,t+.14,.6,'triangle',.1,.01,M.master);}
+  else if(namn==='dorr'){tempelklocka(t,196,.22,M.master);[392,494,587,740].forEach(function(f,k){ton(f,t+.5+k*.16,1.4,'triangle',.12,.01,M.master);});}
+  else if(namn==='vinst'){tempelklocka(t,165,.25,M.master);[294,370,440,587,740,880,1175].forEach(function(f,k){ton(f,t+.6+k*.17,1.8,'triangle',.13,.01,M.master);});}
+}
+document.addEventListener('visibilitychange',function(){
+  if(!M.ctx){return;}
+  try{if(document.hidden){M.ctx.suspend();}else if(M.on){M.ctx.resume();}}catch(e){}
+});
+$('bMus').onclick=function(){M.on=!M.on;if(M.on&&M.vol===0){M.vol=.45;}sparaLjud();musikStart();try{if(M.on&&M.ctx){M.ctx.resume();}}catch(e){}ljudUppdatera();};
+$('vol').oninput=function(){M.vol=parseInt($('vol').value,10)/100;M.on=M.vol>0;sparaLjud();musikStart();ljudUppdatera();};
+
+/* ---------- spelstate ---------- */
+var KEY='pluggis-escape-hinduismen-elev-v1';
+var S=null,tick=null;
+function blanda(a){var b=a.slice(),i,j,t;for(i=b.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function nytt(){return {namn:'',klass:'',t0:0,t1:0,rum:0,cur:0,
+  t:T.map(function(){return {st:'open',fel:0,tips:0,sen:'',bad:[]};}),
+  perm:T.map(function(p){return p.typ==='val'?blanda([0,1,2,3]):null;})};}
+function spara(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function ladda(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t&&s.t.length===T.length&&s.perm){return s;}}catch(e){}return null;}
+function rensa(){try{localStorage.removeItem(KEY);}catch(e){}}
+function pengar(x){return (x.st==='ok'?10+((x.fel===0&&x.tips===0)?2:0):0)-3*x.tips;}
+function kassa(){var k=0;S.t.forEach(function(x){k+=pengar(x);});return k;}
+function kr(n){var a=Math.abs(n);return (n<0?'−':'')+a.toLocaleString('sv-SE')+(a===1?' blomma':' blommor');}
+function visaKassa(delta){
+  var k=kassa(),e=$('kassa');e.hidden=false;e.textContent=kr(k);e.className='kassa'+(k<0?' neg':'');
+  if(delta){var p=document.createElement('span');p.className='pop '+(delta>0?'p':'n');p.textContent=(delta>0?'+':'−')+Math.abs(delta)+' 🌼';e.appendChild(p);setTimeout(function(){if(p.parentNode){p.parentNode.removeChild(p);}},1400);}
+}
+function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function rumUppg(r){var o=[];T.forEach(function(p,i){if(p.rum===r){o.push(i);}});return o;}
+function klar(i){return S.t[i].st!=='open';}
+function rumKlart(r){return rumUppg(r).every(klar);}
+function visa(id){['start','spel','res'].forEach(function(x){$(x).hidden=(x!==id);});}
+function msg(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'');}
+
+function ritaRum(){
+  $('rooms').innerHTML=ROOMS.map(function(r,i){
+    var c=i===S.rum?' cur':(rumKlart(i)?' done':'');
+    return '<div class="rm'+c+'"><b>'+r.namn.split(' · ')[0]+'</b><span>'+r.namn.split(' · ')[1]+(rumKlart(i)?' · öppen':'')+'</span></div>';
+  }).join('');
+  $('rumNamn').textContent=ROOMS[S.rum].namn;
+  var ids=rumUppg(S.rum);
+  $('kod').innerHTML=ids.map(function(i,k){return '<span class="digit'+(klar(i)?' on':'')+'">'+(klar(i)?ROOMS[S.rum].kod[k]:'?')+'</span>';}).join('');
+  $('locks').innerHTML=ids.map(function(i,k){
+    var st=S.t[i].st,c=(i===S.cur?' cur':'')+(st==='ok'?' ok':(st==='skip'?' skip':''));
+    var sym=st==='ok'?'✓':(st==='skip'?'⏭':String(k+1));
+    return '<button class="lock'+c+'" data-i="'+i+'" aria-label="Lås '+(k+1)+(st==='ok'?', klart':(st==='skip'?', överhoppat':''))+'">'+sym+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.lock'),function(b){b.onclick=function(){S.cur=parseInt(b.getAttribute('data-i'),10);spara();ritaUppg();ritaRum();};});
+}
+var LETT=['A','B','C','D'];
+function ritaUppg(){
+  var i=S.cur,p=T[i],st=S.t[i],ids=rumUppg(p.rum),k=ids.indexOf(i)+1,done=st.st!=='open';
+  $('uTag').textContent='Lås '+k+' av '+ids.length;
+  $('uText').textContent=p.q;
+  /* svarsområden */
+  $('opts').hidden=p.typ!=='val';$('ordRad').hidden=p.typ!=='ord';$('reflRad').hidden=p.typ!=='refl';
+  if(p.typ==='val'){
+    $('opts').innerHTML=S.perm[i].map(function(oi,pos){
+      var bad=st.bad.indexOf(oi)>=0,rat=done&&oi===0;
+      return '<button class="opt'+(bad?' fel':'')+(rat?' ratt':'')+'" data-o="'+oi+'"'+((done||bad)?' disabled':'')+'><b>'+LETT[pos]+'</b>'+esc(p.opts[oi])+'</button>';
+    }).join('');
+    Array.prototype.forEach.call($('opts').querySelectorAll('.opt'),function(b){b.onclick=function(){valj(parseInt(b.getAttribute('data-o'),10));};});
+  }
+  if(p.typ==='ord'){$('svar').value='';$('svar').disabled=done;$('bSvara').disabled=done;}
+  if(p.typ==='refl'){var r=$('refl');if(done&&st.sen){r.value=st.sen;}else if(!done&&r.getAttribute('data-i')!==String(i)){r.value=st.sen||'';}r.setAttribute('data-i',String(i));r.disabled=done;$('bSkicka').disabled=done;raknaOrd();}
+  $('bHoppa').disabled=done;
+  var b=$('bTips');
+  if(done||st.tips>=2){b.disabled=true;b.textContent=st.tips>=2?'Inga fler ledtrådar':'Ledtråd';}
+  else{b.disabled=false;b.textContent='Ledtråd '+(st.tips+1)+' (−3 blommor)';}
+  var h='';
+  if(st.tips>=1){h+='<div class="tips"><b>Ledtråd 1:</b> '+esc(p.t1)+'</div>';}
+  if(st.tips>=2){h+='<div class="tips"><b>Ledtråd 2:</b> '+esc(p.t2)+'</div>';}
+  if(done){h+='<div class="los"><b>'+(st.st==='ok'?'Rätt!':'Överhoppat.')+'</b> '+esc(p.los)+'</div>';}
+  $('uTips').innerHTML=h;
+  $('msg').className='msg';$('msg').textContent=done?(st.st==='ok'?'Låset är öppet.':'Låset öppnades utan blommor.'):'';
+  if(!done&&p.typ==='ord'){setTimeout(function(){try{$('svar').focus();}catch(e){}},30);}
+}
+function raknaOrd(){var n=ordAntal($('refl').value);$('ordRakn').textContent=n+' ord (minst '+MINORD+')';}
+function nastaOppen(){
+  var ids=rumUppg(S.rum),n=ids.length,pos=ids.indexOf(S.cur);
+  for(var d=1;d<=n;d++){var j=ids[(pos+d)%n];if(!klar(j)){return j;}}
+  return -1;
+}
+function ratt(i,sen){
+  var st=S.t[i],d=10+((st.fel===0&&st.tips===0)?2:0);
+  st.st='ok';st.sen=sen;msg('Rätt! +'+d+' blommor','good');spara();visaKassa(d);sfx('blom');ritaRum();ritaUppg();
+  setTimeout(efter,1200);
+}
+function efter(){
+  visaKassa(0);
+  if(rumKlart(S.rum)){
+    if(S.rum===ROOMS.length-1){S.t1=Date.now();spara();ritaRum();sfx('vinst');setTimeout(slut,600);return;}
+    sfx('dorr');
+    oppna('Dörren öppnas!','Rummets kod: <b style="font-size:1.6rem;letter-spacing:.2em">'+ROOMS[S.rum].kod.join(' ')+'</b><p>Du har just nu: <b>'+kr(kassa())+'</b>. Gå vidare till nästa rum.</p>',function(){S.rum++;S.cur=rumUppg(S.rum)[0];spara();ritaRum();ritaUppg();});
+  }else{var j=nastaOppen();if(j>=0){S.cur=j;}spara();ritaRum();ritaUppg();}
+}
+function valj(oi){
+  var i=S.cur,st=S.t[i],p=T[i];if(st.st!=='open'){return;}
+  st.sen=p.opts[oi];
+  if(oi===0){ratt(i,p.opts[0]);}
+  else{st.fel++;st.bad.push(oi);spara();sfx('fel');ritaUppg();msg(st.fel>=2?'Inte riktigt. Testa en ledtråd om du vill.':'Inte riktigt. Försök igen.','bad');}
+}
+function svaraOrd(){
+  var i=S.cur,st=S.t[i],p=T[i];if(st.st!=='open'||p.typ!=='ord'){return;}
+  var v=$('svar').value.trim();if(!v){msg('Skriv ett svar först.','info');return;}
+  st.sen=v;
+  if(ordRatt(p,v)){ratt(i,v);}
+  else{st.fel++;spara();sfx('fel');msg(st.fel>=2?'Inte riktigt. Testa en ledtråd om du vill.':'Inte riktigt. Kontrollera stavningen och försök igen.','bad');$('svar').select();}
+}
+function skickaRefl(){
+  var i=S.cur,st=S.t[i];if(st.st!=='open'||T[i].typ!=='refl'){return;}
+  var v=$('refl').value.trim(),n=ordAntal(v);st.sen=v;spara();
+  if(n<MINORD){msg('Skriv lite mer, minst '+MINORD+' ord. Du har skrivit '+n+'.','info');return;}
+  ratt(i,v);
+}
+function tips(){
+  var st=S.t[S.cur];if(st.st!=='open'||st.tips>=2){return;}
+  if(T[S.cur].typ==='refl'){st.sen=$('refl').value;}
+  st.tips++;spara();visaKassa(-3);sfx('led');ritaUppg();
+}
+function hoppa(){
+  var st=S.t[S.cur];if(st.st!=='open'){return;}
+  if(!confirm('Hoppa över det här låset? Det ger inga blommor.')){return;}
+  if(T[S.cur].typ==='refl'){st.sen=$('refl').value.trim();}
+  st.st='skip';spara();ritaRum();ritaUppg();setTimeout(efter,900);
+}
+function oppna(h,b,cb){$('ovlH').textContent=h;$('ovlB').innerHTML=b;$('ovl').hidden=false;$('ovlK').onclick=function(){$('ovl').hidden=true;cb();};setTimeout(function(){$('ovlK').focus();},30);}
+
+function stat(){
+  var o={direkt:0,efter:0,hopp:0,tips:0,fel:0};
+  S.t.forEach(function(x){if(x.st==='ok'){if(x.fel===0&&x.tips===0){o.direkt++;}else{o.efter++;}}if(x.st==='skip'){o.hopp++;}o.tips+=x.tips;o.fel+=x.fel;});
+  return o;
+}
+function slut(){
+  clearInterval(tick);
+  var o=stat(),tid=fmt(S.t1-S.t0),ok=o.direkt+o.efter,k=kassa();
+  var rader=S.t.map(function(x,i){
+    var p=T[i],kl=x.st==='ok'?'s-ok':'s-skip',
+        txt=x.st==='ok'?(x.fel===0&&x.tips===0?'Rätt direkt':'Rätt'+(x.fel?' efter '+(x.fel+1)+' försök':'')+(x.tips?', '+x.tips+' ledtråd'+(x.tips>1?'ar':''):'')):('Hoppade över'+(x.fel?' efter '+x.fel+' fel':'')+(x.tips?', '+x.tips+' ledtråd'+(x.tips>1?'ar':''):''));
+    var sv=p.typ==='refl'?(x.sen?'(egen text, se nedan)':'–'):(x.sen?esc(x.sen.length>70?x.sen.slice(0,68)+'…':x.sen):'–');
+    return '<tr><td>'+(i+1)+'</td><td>'+ROOMS[p.rum].namn.split(' · ')[0]+'</td><td class="'+kl+'">'+txt+'</td><td>'+kr(pengar(x))+'</td><td>'+sv+'</td></tr>';
+  }).join('');
+  var egna=T.map(function(p,i){return p.typ==='refl'?'<b>Fråga '+(i+1)+':</b> '+esc(p.q)+'<p>'+(S.t[i].sen?esc(S.t[i].sen):'(inget svar)')+'</p>':'';}).join('');
+  $('res').innerHTML='<h2>Du hittade ut ur templet!</h2>'
+   +'<p><b>'+esc(S.namn||'–')+'</b>'+(S.klass?' · '+esc(S.klass):'')+' · '+new Date(S.t1).toLocaleDateString('sv-SE')+'</p>'
+   +'<p>Visa den här sidan för din lärare.</p>'
+   +'<div class="stats"><div class="stat big'+(k<0?' neg':'')+'"><b>'+kr(k)+'</b><span>blommor totalt</span></div><div class="stat"><b>'+ok+' / '+T.length+'</b><span>lås öppnade med rätt svar</span></div><div class="stat"><b>'+o.direkt+'</b><span>rätt direkt utan ledtråd</span></div><div class="stat"><b>'+o.hopp+'</b><span>överhoppade</span></div><div class="stat"><b>'+o.tips+'</b><span>ledtrådar använda</span></div><div class="stat"><b>'+o.fel+'</b><span>felsvar totalt</span></div><div class="stat"><b>'+tid+'</b><span>tid</span></div></div>'
+   +'<table class="rt"><thead><tr><th>Lås</th><th>Rum</th><th>Resultat</th><th>Blommor</th><th>Senaste svar</th></tr></thead><tbody>'+rader+'</tbody></table>'
+   +'<div class="egna"><b>Dina svar med egna ord</b><br>'+egna+'</div>'
+   +'<div class="row"><button class="btn" id="bKopia">Kopiera resultatet</button><button class="btn ghost" id="bNy">Spela igen</button></div><div class="msg" id="kopMsg"></div>';
+  $('bNy').onclick=function(){if(confirm('Börja om från början? Resultatet raderas.')){borja();}};
+  $('bKopia').onclick=function(){
+    var t='Escape room Hinduismen · '+S.namn+(S.klass?' · '+S.klass:'')+' · '+kr(k)+', '+ok+'/'+T.length+' rätt, '+o.hopp+' överhoppade, '+o.tips+' ledtrådar, '+o.fel+' felsvar, tid '+tid+'\n'+S.t.map(function(x,i){return (i+1)+': '+(x.st==='ok'?'rätt'+(x.fel?' ('+(x.fel+1)+' försök)':''):'hoppad')+(x.tips?' +'+x.tips+'L':'');}).join(', ')
+      +'\n\n'+T.map(function(p,i){return p.typ==='refl'?('Fråga '+(i+1)+': '+(S.t[i].sen||'(inget svar)')):'';}).filter(Boolean).join('\n\n');
+    try{navigator.clipboard.writeText(t).then(function(){$('kopMsg').textContent='Kopierat.';$('kopMsg').className='msg good';},function(){$('kopMsg').textContent=t;});}catch(e){$('kopMsg').textContent=t;}
+  };
+  $('timer').hidden=true;$('kassa').hidden=true;visa('res');window.scrollTo(0,0);
+}
+function klocka(){clearInterval(tick);$('timer').hidden=false;function u(){$('timer').textContent=fmt(Date.now()-S.t0);}u();tick=setInterval(u,1000);}
+function spela(){visa('spel');$('bOm').hidden=false;klocka();visaKassa(0);ritaRum();ritaUppg();}
+function borja(){rensa();S=null;clearInterval(tick);$('timer').hidden=true;$('kassa').hidden=true;$('bOm').hidden=true;$('namn').value='';$('klass').value='';$('startMsg').textContent='';visa('start');}
+
+$('bStart').onclick=function(){
+  var n=$('namn').value.trim();
+  if(!n){$('startMsg').textContent='Skriv ditt namn först.';$('namn').focus();return;}
+  ljudInit();musikStart();ljudUppdatera();
+  S=nytt();S.namn=n;S.klass=$('klass').value.trim().toUpperCase();S.t0=Date.now();S.cur=0;spara();spela();
+};
+$('bSvara').onclick=svaraOrd;
+$('svar').addEventListener('keydown',function(e){if(e.key==='Enter'){svaraOrd();}});
+$('bSkicka').onclick=skickaRefl;
+$('refl').addEventListener('input',raknaOrd);
+$('bTips').onclick=tips;$('bHoppa').onclick=hoppa;
+$('bOm').onclick=function(){if(confirm('Börja om från början? Du förlorar dina svar.')){borja();}};
+
+ljudUppdatera();
+var gammal=ladda();
+if(gammal){
+  S=gammal;
+  if(S.t1){slut();$('bOm').hidden=false;}
+  else{
+    spela();
+    var forsta=function(){document.removeEventListener('pointerdown',forsta);document.removeEventListener('keydown',forsta);musikStart();};
+    document.addEventListener('pointerdown',forsta);document.addEventListener('keydown',forsta);
+  }
+}
+/*TEST*/
+})();
+</script>
+</body>
+</html>

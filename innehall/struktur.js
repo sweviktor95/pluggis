@@ -1591,6 +1591,13 @@ var struktur = [
           { id: "religion-kristendom-tidsresa", titel: "Tidsresa: kristendomens historia (spel)" },
           { id: "religion-kristendom-escape", titel: "Escape room: Uppståndelsens katedral (spel)" }
         ]
+      },
+      {
+        id: "religion-hinduismen",
+        titel: "Hinduismen",
+        barn: [
+          { id: "religion-hinduismen-escape", titel: "Escape room: Kunskapens tempel (spel)" }
+        ]
       }
     ]
   },
