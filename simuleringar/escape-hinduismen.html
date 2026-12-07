@@ -429,13 +429,14 @@ function ljudUppdatera(){
 }
 function sfx(namn){
   if(!M.ctx||!M.on||M.ctx.state!=='running'){return;}
-  if(!M.sfxg){M.sfxg=M.ctx.createGain();M.sfxg.gain.value=.4;M.sfxg.connect(M.master);}
-  var t=M.ctx.currentTime+.01;
-  if(namn==='blom'){ton(1047,t,.5,'sine',.18,.005,M.sfxg);ton(1568,t+.08,.8,'sine',.14,.005,M.sfxg);}
-  else if(namn==='fel'){ton(110,t,.4,'sine',.3,.01,M.sfxg);ton(82,t+.08,.5,'sine',.25,.01,M.sfxg);}
-  else if(namn==='led'){ton(587,t,.5,'triangle',.12,.01,M.sfxg);ton(440,t+.14,.6,'triangle',.1,.01,M.sfxg);}
-  else if(namn==='dorr'){tempelklocka(t,196,.22,M.sfxg);[392,494,587,740].forEach(function(f,k){ton(f,t+.5+k*.16,1.4,'triangle',.12,.01,M.sfxg);});}
-  else if(namn==='vinst'){tempelklocka(t,165,.25,M.sfxg);[294,370,440,587,740,880,1175].forEach(function(f,k){ton(f,t+.6+k*.17,1.8,'triangle',.13,.01,M.sfxg);});}
+  /* samma ljudeffekter som i matte-rummen; sfxg tar bort LJUDX-förstärkningen så nivån blir densamma */
+  if(!M.sfxg){M.sfxg=M.ctx.createGain();M.sfxg.gain.value=1/LJUDX;M.sfxg.connect(M.master);}
+  var t=M.ctx.currentTime+.01,o=M.sfxg;
+  if(namn==='blom'){ton(1175,t,.25,'sine',.22,.005,o);ton(1568,t+.09,.45,'sine',.2,.005,o);}
+  else if(namn==='fel'){ton(170,t,.28,'sawtooth',.07,.01,o);ton(125,t+.1,.3,'sawtooth',.06,.01,o);}
+  else if(namn==='led'){ton(520,t,.3,'triangle',.14,.01,o);ton(390,t+.12,.4,'triangle',.12,.01,o);}
+  else if(namn==='dorr'){[262,330,392,523,659].forEach(function(f,k){ton(f,t+k*.14,1.2,'triangle',.16,.01,o);});}
+  else if(namn==='vinst'){[392,523,659,784,1047,1319].forEach(function(f,k){ton(f,t+k*.16,1.6,'triangle',.17,.01,o);});}
 }
 document.addEventListener('visibilitychange',function(){
   if(!M.ctx){return;}
