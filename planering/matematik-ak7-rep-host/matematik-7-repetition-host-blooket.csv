@@ -1,0 +1,80 @@
+﻿"Blooket
+Import Template",,,,,,,
+Question #,Question Text,Answer 1,Answer 2,"Answer 3 
+(Optional)","Answer 4 
+(Optional)","Time Limit (sec) 
+(Max: 300 Seconds)","Correct Answer(s) 
+(Only Include Answer #)"
+1,"Elever svarade på hur många syskon de har: 2, 1, 3, 1, 0, 2, 1, 4, 1, 2. Vad är typvärdet?",2,1,4,"1,5",20,2
+2,"Vad är medianen av talen 7, 3, 9, 5, 11?",7,9,5,11,20,1
+3,"Vad är medianen av talen 4, 8, 6, 10?",6,8,28,7,20,4
+4,"Vad är medelvärdet av talen 12, 15, 9 och 14?",12,13,"12,5",50,20,3
+5,"Temperaturerna under fyra dagar var 4, −2, 7 och 1 grader. Hur stor är variationsbredden?",5 grader,9 grader,7 grader,3 grader,20,2
+6,Vad betyder frekvens i en frekvenstabell?,Hur många gånger ett värde förekommer,Det största värdet,Medelvärdet,Antalet olika värden,20,1
+7,Vilket diagram passar bäst för att visa hur en helhet är delad i delar?,Linjediagram,Punktdiagram,Frekvenstabell,Cirkeldiagram,20,4
+8,Vilket diagram passar bäst för att visa hur temperaturen ändras under en dag?,Cirkeldiagram,Frekvenstabell,Linjediagram,Piktogram,20,3
+9,En cirkelsektor i ett cirkeldiagram är 90°. Hur stor andel av helheten är det?,1/2,1/4,1/9,1/90,20,2
+10,Fem elever har medelåldern 13 år. Vad är summan av deras åldrar?,65 år,18 år,13 år,8 år,30,1
+11,Vilket mått påverkas mest av ett enda mycket avvikande värde?,Medianen,Typvärdet,Inget av dem,Medelvärdet,20,4
+12,"Mål per match: 0 mål i 3 matcher, 1 mål i 5, 2 mål i 4 och 3 mål i 2 matcher. Hur många mål totalt?",14,6,19,10,30,3
+13,"Samma tabell: 0 mål i 3 matcher, 1 mål i 5, 2 mål i 4 och 3 mål i 2 matcher. Vad är typvärdet?",5 mål,1 mål,2 mål,0 mål,30,2
+14,"Vad är medianen av 2, 2, 3, 9, 9, 10?",6,9,3,"5,8",20,1
+15,"Beräkna 3,6 · 100.",36,3 600,"0,036",360,20,4
+16,Beräkna 4 500 / 1 000.,45,"0,45","4,5",4 500 000,20,3
+17,"Beräkna 0,07 · 10.",7,"0,7","0,007","0,07",20,2
+18,Vilket tal är störst?,"0,5","0,45","0,098","0,4999",20,1
+19,"Vilken ordning är rätt, från minst till störst?","0,3; 0,25; 0,305","0,305; 0,3; 0,25","0,25; 0,305; 0,3","0,25; 0,3; 0,305",20,4
+20,"Vilket tal ligger mitt emellan 1,2 och 1,3?","1,5","1,23","1,25","12,5",20,3
+21,"Vilket tal ligger mellan 1,6 och 1,7?","1,06","1,65","1,7","1,59",20,2
+22,"Beräkna 0,5 · 24.",12,120,48,"2,4",20,1
+23,"Beräkna 12 / 0,5.",6,"2,4",60,24,20,4
+24,"Beräkna 3 · 0,2.",6,"0,06","0,6","0,5",20,3
+25,"Beräkna 1,5 · 0,4.",6,"0,6","0,06","1,9",20,2
+26,"Beräkna 9 / 0,3.",30,3,27,"0,3",20,1
+27,Vad händer med ett tal när man multiplicerar det med ett tal mellan 0 och 1?,Det blir större,Det blir lika stort,Det blir negativt,Det blir mindre,20,4
+28,"En liter mjölk kostar 14,50 kr. Vad kostar 4 liter?",56 kr,"18,50 kr",58 kr,"60,50 kr",20,3
+29,Vilket av talen är delbart med 3?,262,261,145,310,20,2
+30,Vilket av talen är delbart med både 2 och 5?,340,325,254,415,20,1
+31,Vilket av talen är ett primtal?,39,51,57,37,20,4
+32,Primtalsfaktorisera 60.,2 · 3 · 10,4 · 15,2 · 2 · 3 · 5,2 · 5 · 6,20,3
+33,Primtalsfaktorisera 45.,5 · 9,3 · 3 · 5,3 · 15,1 · 3 · 15,20,2
+34,Är 1 ett primtal?,"Nej, ett primtal har exakt två delare","Ja, det är det minsta primtalet","Ja, för 1 går bara att dela med sig självt","Nej, för 1 är ett jämnt tal",30,1
+35,Hur många primtal finns det mellan 10 och 20?,3,5,6,4,20,4
+36,Vilket är det enda jämna primtalet?,0,4,2,1,20,3
+37,Vilka tal är delare till 18?,"2, 3, 9","1, 2, 3, 6, 9, 18","1, 3, 6, 9, 18","1, 2, 3, 6, 18",30,2
+38,Vilken siffra ska stå i rutan för att 7▢4 ska vara delbart med 9?,7,5,9,3,30,1
+39,Avrunda 4 726 till hundratal.,4 800,5 000,4 730,4 700,20,4
+40,"Avrunda 8,46 till en decimal.","8,4","8,0","8,5",9,20,3
+41,Avrunda 2 950 till tusental.,2 000,3 000,2 900,2 950,20,2
+42,Vilka heltal blir 30 när man avrundar till tiotal?,25 till och med 34,26 till och med 34,25 till och med 35,20 till och med 30,30,1
+43,"Avrunda 0,0765 till hundradelar.","0,07","0,1","0,076","0,08",20,4
+44,Gör ett överslag: 398 + 205 + 599 är ungefär,1 000,1 400,1 200,1 500,20,3
+45,Gör ett överslag: 49 · 21 är ungefär,100,1 000,10 000,1 500,20,2
+46,Gör ett överslag: 6 120 / 29 är ungefär,200,20,2 000,600,20,1
+47,"En bil drar 0,62 liter per mil. Ungefär hur många liter går åt på 48 mil?",3 liter,300 liter,24 liter,30 liter,30,4
+48,Beräkna 5 + 3 · 4.,32,12,17,23,20,3
+49,Beräkna (5 + 3) · 4.,17,32,20,12,20,2
+50,Beräkna 20 − 12 / 4.,17,2,8,32,20,1
+51,Beräkna 6 + 2 · (9 − 4).,40,20,31,16,20,4
+52,Vilket uttryck har värdet 10?,(4 + 2) · 3,4 · 2 + 3,4 + 2 · 3,4 + 2 + 3,20,3
+53,Varför är 2 + 3 · 4 inte lika med (2 + 3) · 4?,Man räknar alltid från vänster till höger,"Multiplikation räknas före addition, men parentesen ändrar ordningen",Parenteser går att ta bort utan att värdet ändras,Båda uttrycken har samma värde,30,2
+54,Vilket bråk är störst?,3/4,2/3,5/8,1/2,20,1
+55,Förkorta 18/24 så långt det går.,6/8,9/12,2/3,3/4,20,4
+56,Beräkna 3/5 + 1/10.,4/15,4/10,7/10,3/50,20,3
+57,Beräkna 5/6 − 1/3.,4/3,1/2,4/6,1/3,20,2
+58,Beräkna 2/3 · 3/8.,1/4,6/11,5/24,2/3,20,1
+59,Hur mycket är 3/4 av 48?,12,16,45,36,20,4
+60,Skriv 4 1/2 som ett bråk.,5/2,41/2,9/2,8/2,20,3
+61,Skriv 7/3 i blandad form.,2 3/7,2 1/3,3 1/2,1 4/3,20,2
+62,"Vilket bråk är lika med 0,75?",3/4,7/5,1/75,75/10,20,1
+63,Hur många halvor ryms i 3 hela?,1 1/2,3,2,6,20,4
+64,Hur mycket är 25 % av 80?,25,32,20,55,20,3
+65,Hur mycket är 15 % av 600?,9,90,150,40,20,2
+66,En jacka kostar 480 kr. Du får 30 % rabatt. Vad betalar du?,336 kr,144 kr,450 kr,510 kr,30,1
+67,Hyran är 7 500 kr och höjs med 4 %. Vad blir den nya hyran?,7 504 kr,7 540 kr,300 kr,7 800 kr,30,4
+68,18 av 60 elever cyklar till skolan. Hur många procent är det?,18 %,42 %,30 %,33 %,30,3
+69,En tröja höjs från 40 kr till 50 kr. Hur många procent har priset ökat?,10 %,25 %,20 %,50 %,30,2
+70,Skriv 3/5 i procentform.,60 %,35 %,6 %,30 %,20,1
+71,15 % av ett tal är 45. Vilket är talet?,30,675,60,300,30,4
+72,Vilken förändringsfaktor motsvarar en ökning med 12 %?,"0,12","1,012","1,12","0,88",20,3
+73,Vilken förändringsfaktor motsvarar en minskning med 20 %?,"1,2","0,8","0,2",20,20,2
