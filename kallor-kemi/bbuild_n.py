@@ -138,7 +138,7 @@ def first_page(M, variant, pages):
     for nr, t, pg in pages:
         toc += f'<div class="toc"><span>{shownr(nr)}</span><span>{t}</span><span class="pgn">{pg}</span></div>'
     lara = "".join(f"<li>{x}</li>" for x in M.MAL)
-    return f"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><style>{css(f'Kapitel {M.NR} · {M.NAMN}', 1)}
+    return f"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><style>{css(f'Kapitel {M.NR} · {M.NAMN}', 1)}@page:first{{@bottom-left{{content:none}}@bottom-right{{content:none}}}}
 @page{{margin:0}}
 body{{margin:0}}
 .cv img{{width:210mm;height:87.6mm;display:block}}

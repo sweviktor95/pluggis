@@ -150,7 +150,7 @@ def test_pages():
 def first_page():
     cards = "".join(f'<div><b>{i}</b><br>{t}</div>' for i, t in enumerate(L.SA_GOR, 1))
     lara = "".join(f"<li>{x}</li>" for x in L.LARA)
-    return f"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><style>{css(f'Kapitel {L.NR} · {L.NAMN} · Lättläst', 1)}{LCSS}
+    return f"""<!doctype html><html lang="sv"><head><meta charset="utf-8"><style>{css(f'Kapitel {L.NR} · {L.NAMN} · Lättläst', 1)}@page:first{{@bottom-left{{content:none}}@bottom-right{{content:none}}}}{LCSS}
 @page{{margin:0}}
 body{{margin:0}}
 .cv img{{width:210mm;height:87.6mm;display:block}}
