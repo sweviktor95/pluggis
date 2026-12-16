@@ -1449,15 +1449,24 @@ function ikonHtml(ikon) {
     app.innerHTML = html;
   }
 
+  // Delområden har ingen egen sida längre: allt visas i kapitelkartan.
+  function motKapitel(id) {
+    var e = nodKarta[id], f = e && e.parentId ? nodKarta[e.parentId] : null;
+    if (f && f.parentId && arKapitelNod(nodKarta[f.parentId].node)) { return f.parentId; }
+    return e ? e.parentId : null;
+  }
   function renderaNod(id) {
     var entry = nodKarta[id];
+    if (entry.node.barn && entry.node.barn.length && !arKapitelNod(entry.node) && entry.parentId && nodKarta[entry.parentId].parentId && arKapitelNod(nodKarta[entry.parentId].node)) {
+      id = entry.parentId; entry = nodKarta[id];
+    }
     var node = entry.node;
     var harBarn = node.barn && node.barn.length > 0;
 
     var html = renderaBrodsmulor(id);
     if (!harBarn && innehall[id]) { html += stegRadHtml(id); }
     if (entry.parentId && !harBarn) {
-      html += '<button class="knapp tillbaka tillbaka-topp" onclick="visNod(\'' + entry.parentId + '\')">⬅️ Tillbaka</button>';
+      html += '<button class="knapp tillbaka tillbaka-topp" onclick="visNod(\'' + motKapitel(id) + '\')">⬅️ Tillbaka</button>';
     }
     var faktaStart = -1;
 
