@@ -4500,7 +4500,10 @@ function ikonHtml(ikon) {
     b.forEach(function(f, i) { var t = repTillstand[kap + ":" + i]; if (t && t.d <= idag) { r++; } });
     return r;
   }
+  // Avstängd tills vidare (sparas till senare): sätt till true för att visa "Repetera kapitlet" igen.
+  var REP_AKTIV = false;
   function repKortHtml(id) {
+    if (!REP_AKTIV) { return ""; }
     if (typeof repBank === "undefined" || !repBank[id]) { return ""; }
     if (repKlaraMoment(id) === 0) {
       return '<div class="rep-kort last"><h3>🔁 Repetera kapitlet</h3><p>Markera några moment som klara, så låses repetitionen för det här kapitlet upp.</p></div>';
