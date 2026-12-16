@@ -121,6 +121,33 @@
   .grann-knapp { background: #8AA698; margin: 10px 0 0; font-size: 16px; }
   .grann-knapp:hover { background: #7A9788; }
   .grann-nasta { text-align: right; }
+
+  /* ===== Förenklad navigering: kapitelkarta + fast navigeringsrad ===== */
+  .kk-nasta { background: #c1663a; margin: 0 0 14px; }
+  .kk-nasta:hover { background: #a5522c; }
+  .kk-rubrik { margin: 20px 0 6px; font-size: 1.05em; color: #3c5a4c; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 2px solid #DCE6DF; padding-bottom: 4px; }
+  .kk-rubrik .framsteg-tagg { float: none; background: #5F8472; color: #fff; font-size: 13px; margin: 0; white-space: nowrap; }
+  .kk-rubrik .framsteg-tagg.klar { background: #2f8a4b; }
+  .kk-rad { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin: 4px 0; padding: 12px 12px; min-height: 48px; border: 2px solid #DCE6DF; border-radius: 10px; background: #fff; color: #23332b; font-size: 16px; font-family: inherit; cursor: pointer; }
+  .kk-rad:hover { border-color: #5F8472; background: #f3f7f4; }
+  .kk-rad .kk-ikon { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; border: 2px solid #b5c4bb; color: #7a8f82; background: #fff; }
+  .kk-rad.klar .kk-ikon { background: #2f8a4b; border-color: #2f8a4b; color: #fff; }
+  .kk-rad.nu { border-color: #c1663a; background: #fff6f0; }
+  .kk-rad.nu .kk-ikon { border-color: #c1663a; color: #c1663a; }
+  .kk-rad.last { background: #eceff3; color: #7a8394; border-style: dashed; cursor: not-allowed; }
+  .kk-rad .kk-lank { margin-left: auto; font-size: 12px; color: #7a8394; white-space: nowrap; }
+  .steg-rad { font-size: 0.9em; color: #5C6B62; margin: -6px 0 10px; }
+  .steg-rad b { color: #23332b; }
+  .steg-rad .framsteg-bar { height: 6px; margin: 6px 0 0; }
+  body.har-stickynav { padding-bottom: 84px; }
+  #stickyNav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 2px solid #DCE6DF; box-shadow: 0 -4px 14px rgba(0,0,0,.08); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  #stickyNav .sn-in { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto 1.4fr; gap: 8px; align-items: center; }
+  #stickyNav button { margin: 0; width: 100%; min-height: 48px; font-size: 15px; padding: 8px 10px; }
+  #stickyNav .sn-bak { background: #8AA698; }
+  #stickyNav .sn-klar { background: #fff; color: #3c5a4c; border: 2px solid #5F8472; width: auto; white-space: nowrap; }
+  #stickyNav .sn-klar.ar-klar { background: #2f8a4b; color: #fff; border-color: #2f8a4b; }
+  #stickyNav .sn-nasta { background: #c1663a; }
+  #stickyNav .sn-nasta:disabled, #stickyNav .sn-bak:disabled { opacity: .35; cursor: default; }
   .fortsatt-knapp { background: #c1663a; margin: 0 0 16px; }
   .fortsatt-knapp:hover { background: #a5522c; }
   .amne-framsteg { display: block; font-size: 0.85em; color: #5C6B62; margin-top: 4px; }
@@ -944,7 +971,7 @@
   .larar-lank a { color: #999; }
 
   @media print {
-    .knapp, .brodsmulor, .hafte-rad, .inbaddad-ruta, .inbaddad-lank { display: none !important; }
+    .knapp, .brodsmulor, .hafte-rad, .inbaddad-ruta, .inbaddad-lank, #stickyNav, .kk-nasta, .steg-rad { display: none !important; }
     canvas, .slider-rad { display: none !important; }
     .sektion, .begrepp-box, .kontrollfraga, .exit-ticket {
       break-inside: avoid;
@@ -1045,7 +1072,11 @@ function ikonHtml(ikon) {
   }
 
   function renderaBrodsmulor(id) {
-    var vag = hamtaSokvag(id);
+    // Kort väg: ämne och kapitel. Aktuell sida står som rubrik, och delområden utan egen sida i kartan hoppas över.
+    var vag = hamtaSokvag(id).slice(0, -1).filter(function(n) {
+      var f = nodKarta[n.id].parentId;
+      return !(f && n.barn && n.barn.length && arKapitelNod(nodKarta[f].node));
+    });
     var html = '<div class="brodsmulor"><span onclick="visStartsida()">Pluggis</span>';
     vag.forEach(function(n) {
       html += ' &raquo; <span onclick="visNod(\'' + n.id + '\')">' + n.titel + '</span>';
@@ -1107,6 +1138,13 @@ function ikonHtml(ikon) {
       knapp.className = "knapp klar-knapp" + (klar ? " ar-klar" : "");
       knapp.innerHTML = klar ? "✅ Klar (klicka för att ångra)" : "☐ Markera som klar";
     }
+    var sn = document.getElementById("snKlar");
+    if (sn) {
+      var k2 = !!framsteg.klara[id];
+      sn.className = "knapp sn-klar" + (k2 ? " ar-klar" : "");
+      sn.setAttribute("aria-pressed", k2);
+      sn.textContent = k2 ? "✓ Klar" : "☐ Klar";
+    }
   }
 
   function aterstallFramsteg() {
@@ -1129,6 +1167,76 @@ function ikonHtml(ikon) {
     for (j = i - 1; j >= 0; j--) { if (innehall[blad[j].id]) { foreg = blad[j]; break; } }
     for (j = i + 1; j < blad.length; j++) { if (innehall[blad[j].id]) { nasta = blad[j]; break; } }
     return { foreg: foreg, nasta: nasta };
+  }
+
+
+  // ===== Kapitelkarta och fast navigeringsrad =====
+  // Kapitlet = noden direkt under ämnet. Alla moment i kapitlet är ett enda spår att gå igenom.
+  function kapitelRotId(id) {
+    var cur = id;
+    while (nodKarta[cur].parentId && nodKarta[nodKarta[cur].parentId].parentId) { cur = nodKarta[cur].parentId; }
+    return cur;
+  }
+  function kapitelMoment(rotId) {
+    var ut = [];
+    (function g(n) {
+      if (!n.barn || n.barn.length === 0) { if (innehall[n.id]) { ut.push(n); } } else { n.barn.forEach(g); }
+    })(nodKarta[rotId].node);
+    return ut;
+  }
+  function kkRad(b) {
+    if (!innehall[b.id]) {
+      return '<button class="kk-rad last" disabled aria-disabled="true"><span class="kk-ikon">🔒</span><span>' + b.titel + '</span><span class="kk-lank">kommer snart</span></button>';
+    }
+    var klar = !!framsteg.klara[b.id], nu = (framsteg.senast === b.id) && !klar, lab = arLabb(b);
+    return '<button class="kk-rad' + (klar ? ' klar' : '') + (nu ? ' nu' : '') + '" onclick="visNod(\'' + b.id + '\')">' +
+           '<span class="kk-ikon">' + (klar ? '✓' : (lab ? '🧪' : (nu ? '▶' : ''))) + '</span><span>' + b.titel + '</span></button>';
+  }
+  // Ett kapitel (noder vars barn har barn) visas som en enda lista med alla moment, grupperade per delområde.
+  function arKapitelNod(node) {
+    if (!node.barn || node.barn.length === 0) { return false; }
+    var harDjup = node.barn.some(function(b) { return b.barn && b.barn.length; });
+    var grunt = node.barn.every(function(b) { return !b.barn || b.barn.every(function(c) { return !c.barn || c.barn.length === 0; }); });
+    return harDjup && grunt;
+  }
+  function kapitelkartaHtml(id, node) {
+    var h = "", moment = kapitelMoment(id), nasta = null;
+    for (var i = 0; i < moment.length; i++) { if (!framsteg.klara[moment[i].id] && !arLabb(moment[i])) { nasta = moment[i]; break; } }
+    if (nasta) {
+      var borjat = moment.some(function(m) { return framsteg.klara[m.id]; });
+      h += '<button class="knapp kk-nasta" onclick="visNod(\'' + nasta.id + '\')">▶ ' + (borjat ? 'Nästa att göra: ' : 'Börja här: ') + nasta.titel + '</button>';
+    }
+    var lost = "";
+    node.barn.forEach(function(b) {
+      if (b.barn && b.barn.length) {
+        h += '<h3 class="kk-rubrik"><span>' + b.titel + '</span>' + framstegTagg(b) + '</h3>';
+        b.barn.forEach(function(c) { h += kkRad(c); });
+      } else {
+        lost += kkRad(b);
+      }
+    });
+    if (lost) { h += '<h3 class="kk-rubrik"><span>Mer</span></h3>' + lost; }
+    return h;
+  }
+  function klarNastaRad(id) {
+    var rot = kapitelRotId(id), moment = kapitelMoment(rot), i = moment.map(function(m) { return m.id; }).indexOf(id);
+    return { rot: rot, i: i, n: moment.length, foreg: i > 0 ? moment[i - 1] : null, nasta: (i >= 0 && i < moment.length - 1) ? moment[i + 1] : null };
+  }
+  function stegRadHtml(id) {
+    var r = klarNastaRad(id);
+    if (r.i < 0 || r.n <= 1) { return ""; }
+    var fr = raknaFramsteg(nodKarta[r.rot].node), klara = fr.klara;
+    return '<div class="steg-rad"><b>Steg ' + (r.i + 1) + ' av ' + r.n + '</b> · ' + nodKarta[r.rot].node.titel +
+           '<div class="framsteg-bar"><div class="framsteg-bar-fyll" style="width:' + Math.round(100 * klara / Math.max(1, fr.totalt)) + '%"></div></div></div>';
+  }
+  function stickyNavHtml(id) {
+    var r = klarNastaRad(id), lab = arLabb(nodKarta[id].node), klar = !!framsteg.klara[id];
+    var tillKap = "visNod('" + r.rot + "')";
+    return '<div id="stickyNav" role="navigation" aria-label="Gå mellan moment"><div class="sn-in">' +
+      '<button class="knapp sn-bak"' + (r.foreg ? ' onclick="visNod(\'' + r.foreg.id + '\')"' : ' disabled') + ' aria-label="Föregående moment">← Före</button>' +
+      (lab ? '<span></span>' : '<button id="snKlar" class="knapp sn-klar' + (klar ? ' ar-klar' : '') + '" onclick="vaxlaKlar(\'' + id + '\')" aria-pressed="' + klar + '">' + (klar ? '✓ Klar' : '☐ Klar') + '</button>') +
+      '<button class="knapp sn-nasta" onclick="' + (r.nasta ? "visNod('" + r.nasta.id + "')" : tillKap) + '">' + (r.nasta ? 'Nästa →' : (r.n <= 1 ? 'Tillbaka' : 'Till kapitlet')) + '</button>' +
+      '</div></div>';
   }
 
   function visaFranHash() {
@@ -1226,7 +1334,7 @@ function ikonHtml(ikon) {
   }
 
   function renderaStartsida() {
-    var html = "";
+    var html = ""; document.body.classList.remove("har-stickynav");
     html += '<div class="startsida-grid">';
     var harKlara = false;
     var amnen = struktur.slice().sort(function(x, y) { return x.titel.localeCompare(y.titel, "sv"); });
@@ -1262,6 +1370,7 @@ function ikonHtml(ikon) {
     var harBarn = node.barn && node.barn.length > 0;
 
     var html = renderaBrodsmulor(id);
+    if (!harBarn && innehall[id]) { html += stegRadHtml(id); }
     if (entry.parentId) {
       html += '<button class="knapp tillbaka tillbaka-topp" onclick="visNod(\'' + entry.parentId + '\')">⬅️ Tillbaka</button>';
     }
@@ -1281,7 +1390,9 @@ function ikonHtml(ikon) {
                 Math.round(100 * sammanfattning.klara / sammanfattning.totalt) + '%"></div></div>';
       }
       html += repKortHtml(id);
-      node.barn.forEach(function(barn) {
+      if (arKapitelNod(node)) {
+        html += kapitelkartaHtml(id, node);
+      } else node.barn.forEach(function(barn) {
         if (raknaFramsteg(barn).totalt === 0 && !(window.hafte && window.hafte[barn.id]) && !barn.ramverk) {
           // Inget innehåll här än: låst knapp som inte går att öppna.
           html += '<button class="knapp last-knapp" disabled aria-disabled="true" title="Kommer snart">🔒 ' + barn.titel +
@@ -1633,26 +1744,18 @@ function ikonHtml(ikon) {
     if (!harBarn) {
       if (innehall[id] && arLabb(entry.node)) {
         html += '<p class="labb-not">🧪 Labben gör du tillsammans med din lärare. Här finns inget att bocka av.</p>';
-      } else if (innehall[id]) {
-        var arKlar = !!framsteg.klara[id];
-        html += '<button id="klarKnapp" class="knapp klar-knapp' + (arKlar ? ' ar-klar' : '') +
-                '" onclick="vaxlaKlar(\'' + id + '\')">' +
-                (arKlar ? '✅ Klar (klicka för att ångra)' : '☐ Markera som klar') + '</button>';
-      }
-      var grannar = hittaGrannar(id);
-      if (grannar.foreg || grannar.nasta) {
-        html += '<div class="grann-nav">' +
-          (grannar.foreg ? '<button class="knapp grann-knapp" onclick="visNod(\'' + grannar.foreg.id +
-            '\')">← ' + grannar.foreg.titel + '</button>' : '<span></span>') +
-          (grannar.nasta ? '<button class="knapp grann-knapp grann-nasta" onclick="visNod(\'' + grannar.nasta.id +
-            '\')">' + grannar.nasta.titel + ' →</button>' : '<span></span>') +
-          '</div>';
       }
     }
 
-    html += '<button class="knapp tillbaka" onclick="' +
-            (entry.parentId ? "visNod('" + entry.parentId + "')" : "visStartsida()") +
-            '">⬅️ Tillbaka</button>';
+    var momentSida = !harBarn && !!innehall[id];
+    if (momentSida) {
+      html += stickyNavHtml(id);
+    } else {
+      html += '<button class="knapp tillbaka" onclick="' +
+              (entry.parentId ? "visNod('" + entry.parentId + "')" : "visStartsida()") +
+              '">⬅️ Tillbaka</button>';
+    }
+    document.body.classList.toggle("har-stickynav", momentSida);
 
     app.innerHTML = html;
 
