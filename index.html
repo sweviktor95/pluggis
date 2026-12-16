@@ -1263,10 +1263,6 @@ function ikonHtml(ikon) {
   function kapitelkartaHtml(id, node) {
     var h = "", moment = kapitelMoment(id), nasta = null, g = kapitelGrupper(node);
     for (var i = 0; i < moment.length; i++) { if (!framsteg.klara[moment[i].id]) { nasta = moment[i]; break; } }
-    if (nasta) {
-      var borjat = moment.some(function(m) { return framsteg.klara[m.id]; });
-      h += '<button class="knapp kk-nasta" onclick="visNod(\'' + nasta.id + '\')">▶ ' + (borjat ? 'Nästa att göra: ' : 'Börja här: ') + nasta.titel + '</button>';
-    }
     var fler = (g.sim.length || g.rep.length || repKortHtml(id)) ? true : false;
     if (g.lar.length) {
       if (fler) { h += '<div class="kk-grupp">Lär dig</div>'; }
