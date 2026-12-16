@@ -1849,7 +1849,7 @@ function ikonHtml(ikon) {
       html += stickyNavHtml(id);
     } else {
       html += '<button class="knapp tillbaka" onclick="' +
-              (entry.parentId ? "visNod('" + entry.parentId + "')" : "visStartsida()") +
+              (entry.parentId ? "visNod('" + motKapitel(id) + "')" : "visStartsida()") +
               '">⬅️ Tillbaka</button>';
     }
     document.body.classList.toggle("har-stickynav", momentSida);
