@@ -122,6 +122,40 @@
   .grann-knapp:hover { background: #7A9788; }
   .grann-nasta { text-align: right; }
 
+  /* ===== Delkapitel: läsläge-knappar till vänster + moment som toggles ===== */
+  .dk { --tc: #c1663a; --tb: #fff4ec; --tl: #f1d2bf; display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; }
+  .dk.t-lattlast { --tc: #2f8a4b; --tb: #eef8f1; --tl: #c9e6d2; }
+  .dk-rail { position: sticky; top: 10px; flex: 0 0 56px; display: flex; flex-direction: column; gap: 8px; }
+  .dk-rb { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 56px; padding: 8px 2px; border-radius: 12px; border: 2px solid var(--tl); background: #fff; color: #3c4a43; font-family: inherit; cursor: pointer; font-size: 18px; line-height: 1.1; }
+  .dk-rb small { font-size: 10px; font-weight: 700; }
+  .dk-rb.aktiv { background: var(--tc); border-color: var(--tc); color: #fff; }
+  .dk-rb.ls.aktiv { background: #3c5a4c; border-color: #3c5a4c; }
+  .dk-main { flex: 1; min-width: 0; background: var(--tb); border-radius: 14px; padding: 10px; }
+  .dk-main h2 { color: var(--tc); margin: 4px 0 8px; }
+  .mom { margin: 8px 0; border-radius: 12px; background: #fff; border: 2px solid var(--tl); overflow: hidden; }
+  .mom-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px; min-height: 52px; background: #fff; border: 0; border-left: 6px solid var(--tc); font-family: inherit; font-size: 16px; color: #23332b; cursor: pointer; }
+  .mom-head b { display: block; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--tc); }
+  .mom-head .mom-tit { flex: 1; font-weight: 600; }
+  .mom-head .mom-ok { flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid #b5c4bb; display: grid; place-items: center; font-size: 13px; color: transparent; }
+  .mom-head .mom-pil { transition: transform .15s; color: var(--tc); }
+  .mom.oppen { border-color: var(--tc); }
+  .mom.oppen .mom-head { background: var(--tc); color: #fff; }
+  .mom.oppen .mom-head b, .mom.oppen .mom-head .mom-pil { color: #fff; }
+  .mom.oppen .mom-pil { transform: rotate(180deg); }
+  .mom.klar .mom-ok { background: #2f8a4b; border-color: #2f8a4b; color: #fff; }
+  .mom.klar:not(.oppen) { background: #bfe3c9; border-color: #2f8a4b; }
+  .mom.klar:not(.oppen) .mom-head { background: #bfe3c9; }
+  .mom.last .mom-head { background: #eceff3; color: #7a8394; cursor: not-allowed; border-left-color: #c5ccd6; }
+  .mom-body { display: none; padding: 4px 14px 16px; }
+  .mom.oppen .mom-body { display: block; }
+  .mom-klar { display: block; width: 100%; margin-top: 16px; padding: 12px; border-radius: 12px; border: 2px solid #2f8a4b; background: #fff; color: #2f8a4b; font-weight: 700; font-size: 16px; font-family: inherit; cursor: pointer; }
+  .mom-klar.ar-klar { background: #2f8a4b; color: #fff; }
+  .kk-del { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; margin: 8px 0; padding: 14px; min-height: 60px; border: 2px solid #c9e0d0; border-radius: 14px; background: #eef7f0; color: #1f3a2c; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .kk-del:hover { border-color: #5F8472; }
+  .kk-del .kk-d-tit { flex: 1; }
+  .kk-del .framsteg-tagg { float: none; margin: 0; background: #5F8472; color: #fff; font-size: 13px; }
+  .kk-del.klar { background: #2f8a4b; border-color: #256f3c; color: #fff; }
+  .kk-del.klar .framsteg-tagg { background: #fff; color: #2f8a4b; }
   /* ===== Brickor, gröna markeringar och grupper i kapitlet ===== */
   .brickor { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0; }
   @media (min-width: 700px) { .brickor { grid-template-columns: repeat(3, 1fr); } }
@@ -1202,7 +1236,7 @@ function ikonHtml(ikon) {
     while (nodKarta[cur].parentId && nodKarta[nodKarta[cur].parentId].parentId) { cur = nodKarta[cur].parentId; }
     return cur;
   }
-  function arSim(n) { return /^Simulering/.test(n.titel); }
+  function arSim(n) { return /^Simulering/.test(n.titel) || /-sim$/.test(n.id) || !!(innehall[n.id] && !innehall[n.id].nivaer && innehall[n.id].inbaddad); }
   function arRepMoment(n) { return /^(Sammanfattning|Testa|Flashcards|Repetition)/.test(n.titel); }
   // Delar upp ett kapitel i tre grupper: lär dig (delområden), utforska (simuleringar) och repetera. Labbar visas inte för elever.
   function kapitelGrupper(node) {
@@ -1260,6 +1294,116 @@ function ikonHtml(ikon) {
     renderaNod(rot);
     window.scrollTo(0, y);
   }
+  // ===== Delkapitel (t.ex. 2.1) med läsläge och moment som toggles =====
+  var dkOppna = {};
+  function arNivaDel(id) {
+    var e = nodKarta[id];
+    if (!e || !e.parentId || !e.node.barn || !e.node.barn.length || !nodKarta[e.parentId].parentId) { return false; }
+    if (!arKapitelNod(nodKarta[e.parentId].node)) { return false; }
+    return e.node.barn.some(function(c) { return !c.barn && !arLabb(c) && !arSim(c) && innehall[c.id] && innehall[c.id].nivaer; });
+  }
+  function delMomentNoder(node) { return node.barn.filter(function(c) { return !c.barn && !arLabb(c) && !arSim(c) && (!innehall[c.id] || innehall[c.id].nivaer); }); }
+  function dkNiva(data) {
+    var v = "vanlig";
+    try { v = localStorage.getItem("pluggis-niva") || "vanlig"; } catch (e) {}
+    return v === "lattlast" ? "lattlast" : "vanlig";
+  }
+  function dkBodyHtml(delId, m, niva, lasStod) {
+    var d = innehall[m.id], n = d.nivaer[niva] || d.nivaer.vanlig || d.nivaer.lattlast;
+    var klar = !!framsteg.klara[m.id];
+    return '<div class="nivaruta' + (lasStod ? ' lasstod' : '') + '">' + byggSektioner(n) + '</div>' +
+           '<button class="mom-klar' + (klar ? ' ar-klar' : '') + '" onclick="dkKlar(\'' + delId + '\',\'' + m.id + '\')" aria-pressed="' + klar + '">' + (klar ? '✓ Klart (klicka för att ångra)' : 'Klar med det här momentet') + '</button>';
+  }
+  function dkMomHtml(delId, m, i, niva, lasStod, oppen) {
+    if (!innehall[m.id]) {
+      return '<div class="mom last"><button class="mom-head" disabled aria-disabled="true"><span class="mom-tit"><b>Moment ' + (i + 1) + '</b>' + m.titel + '</span><span>🔒</span></button></div>';
+    }
+    var klar = !!framsteg.klara[m.id];
+    return '<div class="mom' + (oppen ? ' oppen' : '') + (klar ? ' klar' : '') + '" id="mom-' + m.id + '" data-fylld="' + (oppen ? 1 : 0) + '">' +
+           '<button class="mom-head" aria-expanded="' + oppen + '" onclick="dkVaxla(\'' + delId + '\',\'' + m.id + '\')"><span class="mom-tit"><b>Moment ' + (i + 1) + '</b>' + m.titel + '</span><span class="mom-ok">✓</span><span class="mom-pil">▾</span></button>' +
+           '<div class="mom-body">' + (oppen ? dkBodyHtml(delId, m, niva, lasStod) : '') + '</div></div>';
+  }
+  function dkFramstegHtml(node) {
+    var fr = raknaFramsteg(node);
+    return fr.totalt ? '<p class="framsteg-sammanfattning" id="dkFr">' + fr.klara + ' av ' + fr.totalt + ' moment klara</p><div class="framsteg-bar"><div class="framsteg-bar-fyll" style="width:' + Math.round(100 * fr.klara / fr.totalt) + '%"></div></div>' : '';
+  }
+  function renderaDelkapitel(id) {
+    var entry = nodKarta[id], node = entry.node, niva = dkNiva();
+    var lasStod = false;
+    try { lasStod = localStorage.getItem("pluggis-lasstod") === "1"; } catch (e) {}
+    var moms = delMomentNoder(node), open = dkOppna[id];
+    if (!open || !Object.keys(open).length) {
+      open = dkOppna[id] = {};
+      var f = moms.filter(function(m) { return innehall[m.id] && !framsteg.klara[m.id]; })[0] || moms.filter(function(m) { return innehall[m.id]; })[0];
+      if (f) { open[f.id] = true; }
+    }
+    var rot = id;
+    while (nodKarta[rot].parentId) { rot = nodKarta[rot].parentId; }
+    if (!framsteg.senastAmne) { framsteg.senastAmne = {}; }
+    framsteg.senastAmne[rot] = id;
+    sparaFramsteg();
+    var html = renderaBrodsmulor(id) +
+      '<button class="knapp tillbaka tillbaka-topp" onclick="visNod(\'' + motKapitel(id) + '\')">⬅️ Tillbaka</button>' +
+      '<div class="dk t-' + niva + '" id="dk"><div class="dk-rail" role="group" aria-label="Läsläge">' +
+      '<button class="dk-rb ls' + (lasStod ? ' aktiv' : '') + '" id="dkLs" onclick="dkLasstod()" aria-pressed="' + lasStod + '">Aa<small>Lässtöd</small></button>' +
+      '<button class="dk-rb' + (niva === 'lattlast' ? ' aktiv' : '') + '" onclick="dkByt(\'' + id + '\',\'lattlast\')" aria-pressed="' + (niva === 'lattlast') + '">🌿<small>Lättläst</small></button>' +
+      '<button class="dk-rb' + (niva === 'vanlig' ? ' aktiv' : '') + '" onclick="dkByt(\'' + id + '\',\'vanlig\')" aria-pressed="' + (niva === 'vanlig') + '">📘<small>Grundtext</small></button>' +
+      '</div><div class="dk-main"><h2>' + node.titel + '</h2>' + dkFramstegHtml(node);
+    moms.forEach(function(m, i) { html += dkMomHtml(id, m, i, niva, lasStod, !!open[m.id]); });
+    var ids = klarIds(moms);
+    var alla = ids.length && ids.every(function(i) { return framsteg.klara[i]; });
+    html += '<button class="kk-kapklar' + (alla ? ' ar-klar' : '') + '" onclick="vaxlaGrupp(\'' + id + '\',\'' + ids.join(',') + '\')">' + (alla ? '✓ Hela delen är klar (klicka för att ångra)' : 'Markera hela delen som klar') + '</button>';
+    html += '</div></div><button class="knapp tillbaka" onclick="visNod(\'' + motKapitel(id) + '\')">⬅️ Tillbaka</button>';
+    document.body.classList.remove("har-stickynav");
+    document.getElementById("app").innerHTML = html;
+  }
+  function dkVaxla(delId, momId) {
+    var el = document.getElementById("mom-" + momId), open = dkOppna[delId] || (dkOppna[delId] = {});
+    if (!el) { return; }
+    var pa = !el.classList.contains("oppen");
+    if (pa && el.getAttribute("data-fylld") !== "1") {
+      var m = nodKarta[momId].node, i = delMomentNoder(nodKarta[delId].node).indexOf(m), lasStod = false;
+      try { lasStod = localStorage.getItem("pluggis-lasstod") === "1"; } catch (e) {}
+      el.querySelector(".mom-body").innerHTML = dkBodyHtml(delId, m, dkNiva(), lasStod);
+      el.setAttribute("data-fylld", "1");
+    }
+    el.classList.toggle("oppen", pa);
+    el.querySelector(".mom-head").setAttribute("aria-expanded", pa ? "true" : "false");
+    if (pa) { open[momId] = true; } else { delete open[momId]; }
+  }
+  function dkKlar(delId, momId) {
+    if (framsteg.klara[momId]) { delete framsteg.klara[momId]; } else { framsteg.klara[momId] = true; }
+    sparaFramsteg();
+    var klar = !!framsteg.klara[momId], el = document.getElementById("mom-" + momId);
+    el.classList.toggle("klar", klar);
+    var k = el.querySelector(".mom-klar");
+    k.classList.toggle("ar-klar", klar); k.setAttribute("aria-pressed", klar);
+    k.textContent = klar ? "✓ Klart (klicka för att ångra)" : "Klar med det här momentet";
+    var node = nodKarta[delId].node, fr = raknaFramsteg(node), t = document.getElementById("dkFr");
+    if (t) { t.textContent = fr.klara + " av " + fr.totalt + " moment klara"; t.nextSibling.firstChild.style.width = Math.round(100 * fr.klara / Math.max(1, fr.totalt)) + "%"; }
+    if (klar) {
+      var moms = delMomentNoder(node).filter(function(m) { return innehall[m.id]; }), i = moms.map(function(m) { return m.id; }).indexOf(momId);
+      dkVaxla(delId, momId);
+      var nasta = moms[i + 1];
+      if (nasta) {
+        dkVaxla(delId, nasta.id);
+        var h = document.getElementById("mom-" + nasta.id);
+        if (h && h.scrollIntoView) { h.scrollIntoView({ block: "start", behavior: "smooth" }); }
+      }
+    }
+  }
+  function dkLasstod() {
+    var k = document.getElementById("dkLs"), pa = !k.classList.contains("aktiv");
+    k.classList.toggle("aktiv", pa); k.setAttribute("aria-pressed", pa);
+    document.querySelectorAll("#dk .nivaruta").forEach(function(r) { r.classList.toggle("lasstod", pa); });
+    try { localStorage.setItem("pluggis-lasstod", pa ? "1" : "0"); } catch (e) {}
+  }
+  function dkByt(delId, niva) {
+    try { localStorage.setItem("pluggis-niva", niva); } catch (e) {}
+    var y = window.scrollY;
+    renderaDelkapitel(delId);
+    window.scrollTo(0, y);
+  }
   function kapitelkartaHtml(id, node) {
     var h = "", moment = kapitelMoment(id), nasta = null, g = kapitelGrupper(node);
     for (var i = 0; i < moment.length; i++) { if (!framsteg.klara[moment[i].id]) { nasta = moment[i]; break; } }
@@ -1267,6 +1411,12 @@ function ikonHtml(ikon) {
     if (g.lar.length) {
       if (fler) { h += '<div class="kk-grupp">Lär dig</div>'; }
       g.lar.forEach(function(d) {
+        if (d.node && arNivaDel(d.node.id)) {
+          var dfr = raknaFramsteg(d.node);
+          if (dfr.totalt === 0) { h += '<button class="kk-del" disabled style="opacity:.55"><span class="kk-d-tit">' + d.node.titel + '</span><span>🔒</span></button>'; return; }
+          h += '<button class="kk-del' + (dfr.klara === dfr.totalt ? ' klar' : '') + '" onclick="visNod(\'' + d.node.id + '\')"><span class="kk-d-tit">' + d.node.titel + '</span>' + framstegTagg(d.node) + '<span>›</span></button>';
+          return;
+        }
         if (d.node) {
           h += '<h3 class="kk-rubrik"><span>' + d.node.titel + '</span>' + framstegTagg(d.node) + delKlarKnapp(id, klarIds(d.leaves)) + '</h3>';
         }
@@ -1455,6 +1605,12 @@ function ikonHtml(ikon) {
   }
   function renderaNod(id) {
     var entry = nodKarta[id];
+    if (!(entry.node.barn && entry.node.barn.length) && entry.parentId && arNivaDel(entry.parentId) && innehall[id] && innehall[id].nivaer && !arSim(entry.node) && !arLabb(entry.node)) {
+      // Moment i ett delkapitel öppnas som toggle på delkapitlets sida.
+      (dkOppna[entry.parentId] = dkOppna[entry.parentId] || {})[id] = true;
+      id = entry.parentId; entry = nodKarta[id];
+    }
+    if (arNivaDel(id)) { renderaDelkapitel(id); return; }
     if (entry.node.barn && entry.node.barn.length && !arKapitelNod(entry.node) && entry.parentId && nodKarta[entry.parentId].parentId && arKapitelNod(nodKarta[entry.parentId].node)) {
       id = entry.parentId; entry = nodKarta[id];
     }
