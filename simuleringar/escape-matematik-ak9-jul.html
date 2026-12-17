@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Escape room: Nordpolens isvalv</title>
+<style>
+:root{--bg:#0b1812;--panel:#14261e;--panel2:#1d3a2c;--line:#3f6b55;--ink:#f3effb;--mut:#a8c4b4;--gold:#ffc94d;--ok:#6fe08a;--bad:#ff7a66;--acc:#ff8f8f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#1f4a36 0%,var(--bg) 65%);color:var(--ink);font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+.app{max-width:1000px;margin:0 auto;padding:14px 16px 40px}
+h1,h2,h3{margin:0}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px}
+.btn{font-weight:700;padding:10px 18px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;min-height:46px}
+.btn:hover:not(:disabled){border-color:var(--acc)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#2b2100}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand .logo{width:42px;height:42px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:800}
+.brand h1{font-size:1.1rem;letter-spacing:.05em;color:var(--gold)}
+.brand small{display:block;color:var(--mut)}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.timer,.kassa{font-family:ui-monospace,Consolas,monospace;font-size:1.3rem;font-weight:800;border:2px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--panel);position:relative;white-space:nowrap}
+.kassa{color:var(--gold)}
+.kassa.neg{color:var(--bad);border-color:var(--bad)}
+.pop{position:absolute;right:6px;top:-6px;font-size:1rem;font-weight:800;pointer-events:none;animation:pop 1.3s ease-out forwards}
+.pop.p{color:var(--ok)}.pop.n{color:var(--bad)}
+@keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}
+@media (prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
+.mus{display:flex;gap:6px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:2px 8px;background:var(--panel)}
+.mus button{background:none;border:0;color:var(--ink);font-size:1.3rem;cursor:pointer;min-width:36px;min-height:36px}
+.mus input{width:80px;accent-color:var(--gold)}
+.start{max-width:680px;margin:5vh auto 0;text-align:center}
+.start h2{font-size:1.9rem;color:var(--gold);margin:6px 0 8px}
+.start p{color:var(--mut);margin:8px 0}
+.crest{width:120px;height:120px;margin:0 auto 6px}
+.regler{text-align:left;background:var(--panel2);border-radius:12px;padding:10px 16px;margin:12px 0;color:var(--ink)}
+.regler ul{margin:4px 0;padding-left:20px}
+.regler li{margin:3px 0}
+.fld{display:block;text-align:left;margin:12px 0}
+.fld span{display:block;font-weight:700;margin-bottom:4px}
+.fld input{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#0a1410;color:var(--ink);font-size:1.1rem}
+.rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.rm{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);font-size:.85rem;color:var(--mut);min-height:62px}
+.rm b{display:block;color:var(--ink)}
+.rm.cur{border-color:var(--gold)}
+.rm.done{border-color:var(--ok);color:var(--ok)}
+@media (max-width:760px){.rooms{grid-template-columns:repeat(2,1fr)}}
+.locks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.lock{min-width:56px;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.2rem;font-weight:800;cursor:pointer}
+.lock.cur{border-color:var(--gold);box-shadow:0 0 0 3px #ffc94d44}
+.lock.ok{background:#1d3a28;border-color:var(--ok);color:var(--ok)}
+.lock.skip{background:#3a3220;border-color:var(--gold);color:var(--gold)}
+.digit{display:inline-grid;place-items:center;width:34px;height:42px;margin:0 3px;border-radius:8px;border:2px solid var(--line);font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:1.3rem;background:#0a1410;color:var(--mut)}
+.digit.on{border-color:var(--ok);color:var(--ok)}
+.rumhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;padding:2px 12px;border-radius:999px;background:#25402f;color:var(--gold);font-weight:700;font-size:.85rem}
+.q{font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.6;margin:12px 0}
+.q b{color:var(--acc)}
+.fx{display:inline-block;background:#0a1410;border:1px solid var(--line);border-radius:10px;padding:1px 12px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15;font-size:.9em}
+.fr i{font-style:normal;padding:0 .25em}
+.fr i:first-child{border-bottom:.1em solid currentColor}
+.fig{margin:8px 0}
+.fig svg{max-width:100%;height:auto;background:#0a1410;border:1px solid var(--line);border-radius:10px}
+.tab{border-collapse:collapse;margin:6px 0;font-size:1.1rem}
+.tab th,.tab td{border:1px solid var(--line);padding:4px 16px;text-align:center}
+.tab th{background:var(--panel2);color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ans{flex:1 1 180px;min-width:140px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:#0a1410;color:var(--ink);font-size:1.25rem}
+.msg{min-height:1.6em;margin:10px 0;font-weight:700}
+.msg.good{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--gold)}
+.tips{background:#112a1f;border-left:4px solid var(--acc);padding:8px 12px;border-radius:6px;margin:8px 0;color:#f3d9d9}
+.los{background:#1d3a28;border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;margin:8px 0}
+.skipnote{color:var(--mut);font-size:.85rem;margin-top:6px}
+.ovl{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:5;padding:16px}
+.ovl .card{max-width:480px;text-align:center}
+.ovl h2{color:var(--gold);margin-bottom:8px}
+.res h2{color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.7rem;color:var(--acc)}
+.stat.big b{color:var(--gold)}
+.stat.neg b{color:var(--bad)}
+.stat span{color:var(--mut);font-size:.85rem}
+table.rt{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+.rt th,.rt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.rt th{color:var(--mut);font-weight:600}
+.s-ok{color:var(--ok)}.s-skip{color:var(--gold)}.s-fel{color:var(--bad)}
+@media print{body{background:#fff;color:#000}.btn,.hud,.mus{display:none}.card{border-color:#999;background:#fff}.stat{background:#eee}.stat b{color:#000}}
+
+.alts{display:grid;gap:8px;margin:8px 0}
+.alt{text-align:left;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-size:1.1rem;min-height:48px}
+.alt:hover:not(:disabled){border-color:var(--acc)}
+.alt.sel{border-color:var(--gold);background:#3b3a1c}
+.alt.on{border-color:var(--ok);background:#1d3a28}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;background:var(--panel2);border-radius:10px}
+.prow .pl{flex:1 1 140px;font-size:1.15rem}
+.prow select{flex:1 1 150px;min-width:130px;padding:10px;border-radius:10px;border:2px solid var(--line);background:#0a1410;color:var(--ink);font-size:1.05rem}
+.ord{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.oi{position:relative;min-width:84px;min-height:54px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);font-size:1.2rem;cursor:pointer}
+.oi.sel{border-color:var(--gold);background:#3b3a1c}
+.oi.on{border-color:var(--ok);background:#1d3a28}
+.oi .nr{position:absolute;top:-9px;left:-9px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2b2100;font-weight:800;font-size:.85rem;display:none;place-items:center}
+.oi.sel .nr,.oi.on .nr{display:grid}
+.sfr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;background:var(--panel2);border-radius:10px}
+.sfr .st{flex:1 1 220px}
+.sfr button{min-width:76px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#0a1410;color:var(--ink);font-weight:700;cursor:pointer}
+.sfr button.sel{border-color:var(--gold);background:#3b3a1c}
+.sfr button.on{border-color:var(--ok);background:#1d3a28}
+.lk{width:5.2em;padding:6px 8px;border-radius:8px;border:2px solid var(--line);background:#0a1410;color:var(--gold);font-size:1.1rem;text-align:center;font-weight:700}
+.lk:disabled{color:var(--ok)}
+sup{font-size:.7em;line-height:0}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 70px 80px,#fffa,transparent),radial-gradient(3px 3px at 130px 20px,#fff,transparent),radial-gradient(2px 2px at 40px 120px,#fffb,transparent),radial-gradient(2px 2px at 110px 140px,#fff,transparent);background-size:160px 160px;animation:snow 16s linear infinite}
+@keyframes snow{to{background-position:-40px 160px}}
+@media (prefers-reduced-motion:reduce){.snow{animation:none}}
+.app{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<div class="app">
+  <div class="top">
+    <div class="brand"><div class="logo" aria-hidden="true">★</div><div><h1>NORDPOLENS ISVALV</h1><small>Julescape · Matematik 9</small></div></div>
+    <div class="hud">
+      <div class="kassa" id="kassa" hidden aria-label="Dina julstjärnor">0 julstjärnor</div>
+      <div class="timer" id="timer" aria-label="Tid" hidden>00:00</div>
+      <div class="mus" id="mus"><button id="bMus" aria-label="Ljud av eller på" title="Ljud av eller på">🔊</button><input id="vol" type="range" min="0" max="100" value="45" aria-label="Volym"></div>
+      <button class="btn ghost" id="bOm" hidden>Börja om</button>
+    </div>
+  </div>
+
+  <section class="card start" id="start">
+    <svg class="crest" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#1d3a2c" stroke="#ffc94d" stroke-width="5"/><polygon points="60,18 80,50 70,50 88,78 32,78 50,50 40,50" fill="#2f8a4b" stroke="#6fe08a" stroke-width="2"/><rect x="54" y="78" width="12" height="14" fill="#8a5a2b"/><polygon points="60,10 63,17 70,17 64,22 66,29 60,25 54,29 56,22 50,17 57,17" fill="#ffc94d"/><circle cx="52" cy="60" r="3.5" fill="#ff6b6b"/><circle cx="68" cy="68" r="3.5" fill="#ffc94d"/><circle cx="58" cy="46" r="3" fill="#ff8f8f"/></svg>
+    <h2>Fast i Nordpolens isvalv!</h2>
+    <p>Isvalvet vid Nordpolen har slagit igen och juldeltagarna väntar på sina klappar. Det finns fem rum med fyra lås i varje. Lös alla lås i ett rum så öppnas dörren till nästa. Kan du lösa koden innan snön lägger sig?</p>
+    <div class="regler">
+      <b>Så fungerar julstjärnorna</b>
+      <ul>
+        <li>Rätt svar ger <b>10 julstjärnor</b>. Rätt på första försöket utan ledtråd ger <b>12</b>.</li>
+        <li>Varje ledtråd kostar <b>3 julstjärnor</b> (högst två per lås). Antalet kan bli minus, och det gör inget. Du kommer vidare ändå.</li>
+        <li><b>Hoppa över</b> öppnar låset utan julstjärnor. Använd det om du fastnat eller om svaret verkar vara fel.</li>
+      </ul>
+      <b>Så skriver du svar</b>
+      <ul><li>Olika sorters lås: ibland skriver du ett tal, ibland väljer du ett alternativ, parar ihop, fyller i luckor, ordnar eller svarar sant och falskt.</li><li>Tal: bråk 3/4, decimaltal 2,5. Procent: skriv bara talet, till exempel 40. Negativa tal: -4.</li></ul>
+    </div>
+    <label class="fld"><span>Ditt namn</span><input id="namn" autocomplete="off" maxlength="40"></label>
+    <label class="fld"><span>Klass (valfritt)</span><input id="klass" autocomplete="off" maxlength="12"></label>
+    <button class="btn pri" id="bStart">Starta (med musik)</button>
+    <div class="skipnote">Spelet har stämningsmusik. Du kan stänga av den uppe till höger.</div>
+    <div class="msg bad" id="startMsg" role="alert"></div>
+  </section>
+
+  <section id="spel" hidden>
+    <div class="rooms" id="rooms"></div>
+    <div class="card">
+      <div class="rumhead"><h2 id="rumNamn"></h2><div id="kod" aria-label="Rummets kod"></div></div>
+      <div class="locks" id="locks" role="group" aria-label="Lås i rummet"></div>
+      <div id="uppg">
+        <span class="tag" id="uTag"></span>
+        <div class="q" id="uText"></div>
+        <div class="fig" id="uFig"></div>
+        <div id="uWidget"></div>
+        <div id="uTips"></div>
+        <div class="row" id="svarRad">
+          <input class="ans" id="svar" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ditt svar">
+          </div>
+        <div class="row"><button class="btn pri" id="bSvara">Svara</button></div>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <div class="row">
+          <button class="btn" id="bTips">Ledtråd 1 (−3 julstjärnor)</button>
+          <button class="btn ghost" id="bHoppa">Hoppa över</button>
+        </div>
+        <div class="skipnote">Hoppa över: låset öppnas utan julstjärnor. Använd det om du fastnat eller om svaret verkar vara fel.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card res" id="res" hidden></section>
+</div>
+
+<div class="ovl" id="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="ovlH"><div class="card"><h2 id="ovlH"></h2><div id="ovlB"></div><button class="btn pri" id="ovlK" style="margin-top:12px">Fortsätt</button></div></div>
+
+<script>
+(function(){
+'use strict';
+function $(i){return document.getElementById(i);}
+function fr(a,b){return '<span class="fr"><i>'+a+'</i><i>'+b+'</i></span>';}
+/* {a/b} i text blir stapplat bråk */
+function bit(t){return t.replace(/\{([^\/}]+)\/([^}]+)\}/g,function(m,x,y){return fr(x,y);});}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+/* ---------- figurer ---------- */
+function tabell(xs,ys){
+  return '<table class="tab"><tr><th>x</th>'+xs.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr><tr><th>y</th>'+ys.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr></table>';
+}
+function graf(){
+  var u=40,x0=-2,x1=4,y0=-2,y1=5,W=(x1-x0)*u,H=(y1-y0)*u;
+  function X(x){return (x-x0)*u;}function Y(y){return (y1-y)*u;}
+  var s='<svg viewBox="-24 -8 '+(W+36)+' '+(H+32)+'" width="'+(W+36)+'" role="img" aria-label="Koordinatsystem med en rät linje som går genom punkterna (0, 3) och (2, −1)">';
+  for(var x=x0;x<=x1;x++)s+='<line x1="'+X(x)+'" y1="0" x2="'+X(x)+'" y2="'+H+'" stroke="#3f6b55" stroke-width="1"/>';
+  for(var y=y0;y<=y1;y++)s+='<line x1="0" y1="'+Y(y)+'" x2="'+W+'" y2="'+Y(y)+'" stroke="#3f6b55" stroke-width="1"/>';
+  s+='<line x1="'+X(0)+'" y1="0" x2="'+X(0)+'" y2="'+H+'" stroke="#a8c4b4" stroke-width="2"/><line x1="0" y1="'+Y(0)+'" x2="'+W+'" y2="'+Y(0)+'" stroke="#a8c4b4" stroke-width="2"/>';
+  for(x=x0;x<=x1;x++)if(x)s+='<text x="'+X(x)+'" y="'+(Y(0)+14)+'" font-size="11" fill="#a8c4b4" text-anchor="middle">'+x+'</text>';
+  for(y=y0;y<=y1;y++)if(y)s+='<text x="'+(X(0)-6)+'" y="'+(Y(y)+4)+'" font-size="11" fill="#a8c4b4" text-anchor="end">'+y+'</text>';
+  s+='<text x="'+(W+4)+'" y="'+(Y(0)-6)+'" font-size="13" fill="#f3effb" font-weight="700">x</text><text x="'+(X(0)+6)+'" y="10" font-size="13" fill="#f3effb" font-weight="700">y</text>';
+  s+='<line x1="'+X(-1)+'" y1="'+Y(5)+'" x2="'+X(2.5)+'" y2="'+Y(-2)+'" stroke="#ffc94d" stroke-width="3.5" stroke-linecap="round"/>';
+  s+='<circle cx="'+X(0)+'" cy="'+Y(3)+'" r="5" fill="#ff8f8f"/><circle cx="'+X(2)+'" cy="'+Y(-1)+'" r="5" fill="#ff8f8f"/></svg>';
+  return s;
+}
+
+var ROOMS=[
+ {namn:"Rum 1 · Snöflingefabriken",niva:"Tal: potenser och grundpotensform",kod:[7, 3, 0, 5]},
+ {namn:"Rum 2 · Rotkällaren",niva:"Tal: kvadratrötter",kod:[2, 8, 4, 1]},
+ {namn:"Rum 3 · Julreans kassa",niva:"Tal: procent och förändringsfaktor",kod:[9, 4, 6, 3]},
+ {namn:"Rum 4 · Släddepån",niva:"Samband: linjära funktioner",kod:[5, 1, 7, 0]},
+ {namn:"Rum 5 · Toppvalvet",niva:"Samband och förändring",kod:[3, 6, 2, 8]}
+];
+/* typ: tal, val, para, lucka, ordna, sf */
+var T=[
+ {"rum": 0, "typ": "para", "q": "<b>Para ihop</b> varje potens med rätt värde.", "par": [["2<sup>5</sup>", "32"], ["5<sup>2</sup>", "25"], ["10<sup>3</sup>", "1 000"], ["3<sup>4</sup>", "81"]], "hog": ["81", "25", "16", "32", "1 000", "64"], "t1": "En potens är upprepad multiplikation. 2<sup>5</sup> betyder 2 · 2 · 2 · 2 · 2.", "t2": "Basen visar vilket tal som multipliceras och exponenten hur många gånger.", "los": "2<sup>5</sup> = 32. 5<sup>2</sup> = 5 · 5 = 25. 10<sup>3</sup> = 1 000. 3<sup>4</sup> = 3 · 3 · 3 · 3 = 81."},
+ {"rum": 0, "typ": "tal", "svar": "4", "q": "Beräkna <span class='fx'>2<sup>3</sup> · 2<sup>4</sup> / 2<sup>5</sup></span>.", "t1": "Samma bas: när man multiplicerar potenser adderar man exponenterna.", "t2": "2<sup>3</sup> · 2<sup>4</sup> = 2<sup>7</sup>. När man dividerar subtraherar man exponenterna.", "los": "2<sup>3</sup> · 2<sup>4</sup> = 2<sup>7</sup> och 2<sup>7</sup> / 2<sup>5</sup> = 2<sup>2</sup> = 4."},
+ {"rum": 0, "typ": "val", "q": "Vilket tal är skrivet i <b>grundpotensform</b>?", "alt": ["45 · 10<sup>3</sup>", "0,45 · 10<sup>5</sup>", "4,5 · 10<sup>4</sup>", "10 · 10<sup>4</sup>"], "r": 2, "t1": "I grundpotensform är första faktorn minst 1 men mindre än 10.", "t2": "Vilket av talen 45, 0,45, 4,5 och 10 ligger mellan 1 och 10?", "los": "Första faktorn ska vara minst 1 och mindre än 10. Bara 4,5 uppfyller det. De andra har faktorn 45, 0,45 och 10."},
+ {"rum": 0, "typ": "lucka", "q": "Skriv i grundpotensform. <b>3 200 000 = 3,2 · 10<sup>[[0]]</sup></b> och <b>0,00054 = 5,4 · 10<sup>[[1]]</sup></b>", "lu": ["6", "-4"], "t1": "Räkna hur många steg decimalkommat flyttas för att få en faktor mellan 1 och 10.", "t2": "Stora tal ger positiv exponent, små tal ger negativ exponent.", "los": "3 200 000: kommat flyttas 6 steg åt vänster, exponenten är 6. 0,00054: kommat flyttas 4 steg åt höger, exponenten är −4."},
+ {"rum": 1, "typ": "tal", "svar": "17", "q": "Beräkna <span class='fx'>√144 + √25</span>.", "t1": "Vilket tal multiplicerat med sig självt blir 144?", "t2": "12 · 12 = 144. Vad är roten ur 25?", "los": "√144 = 12 och √25 = 5. 12 + 5 = 17."},
+ {"rum": 1, "typ": "sf", "q": "Är påståendena <b>sanna</b> eller <b>falska</b>?", "pa": [["√(9 + 16) är lika med √9 + √16.", false], ["√36 · √4 är lika med √144.", true], ["√50 ligger mellan 7 och 8.", true], ["(−5)<sup>2</sup> är lika med −25.", false]], "t1": "Räkna ut båda sidorna och jämför. Man kan inte dela upp en rot över en addition.", "t2": "7 · 7 = 49 och 8 · 8 = 64. Vad blir (−5) · (−5)?", "los": "√25 = 5 men √9 + √16 = 3 + 4 = 7, så falskt. 6 · 2 = 12 = √144, sant. 7² = 49 < 50 < 64 = 8², sant. (−5)² = (−5) · (−5) = 25, falskt."},
+ {"rum": 1, "typ": "ordna", "q": "Ordna talen <b>från minst till störst</b>. Tryck på talen i rätt ordning.", "items": ["√16", "√10", "3,1", "3,5", "√12"], "ord": [2, 1, 4, 3, 0], "t1": "Uppskatta rötterna: √9 = 3 och √16 = 4.", "t2": "√10 ≈ 3,16 och √12 ≈ 3,46. Och √16 = 4.", "los": "√10 ≈ 3,16, √12 ≈ 3,46 och √16 = 4. Ordningen blir 3,1 < √10 < √12 < 3,5 < √16."},
+ {"rum": 1, "typ": "tal", "svar": "56", "q": "Ett kvadratiskt pepparkaksfat har arean <b>196 cm²</b>. Hur lång är <b>omkretsen</b>? Svara i cm.", "t1": "Arean av en kvadrat är sidan · sidan.", "t2": "Vilket tal multiplicerat med sig självt blir 196? Omkretsen är 4 sidor.", "los": "Sidan är √196 = 14 cm. Omkretsen är 4 · 14 = 56 cm."},
+ {"rum": 2, "typ": "para", "q": "<b>Para ihop</b> varje förändring med rätt förändringsfaktor.", "par": [["Ökar med 20 %", "1,20"], ["Minskar med 20 %", "0,80"], ["Ökar med 5 %", "1,05"], ["Minskar med 35 %", "0,65"]], "hog": ["0,95", "0,65", "0,80", "1,35", "1,05", "1,20"], "t1": "Vid ökning: 100 % + ökningen. Vid minskning: 100 % − minskningen.", "t2": "Skriv procenten som decimaltal, till exempel 120 % = 1,20.", "los": "Ökar 20 %: 1 + 0,20 = 1,20. Minskar 20 %: 1 − 0,20 = 0,80. Ökar 5 %: 1,05. Minskar 35 %: 1 − 0,35 = 0,65."},
+ {"rum": 2, "typ": "tal", "svar": "720", "q": "En julklänning kostar <b>1 200 kr</b>. Först sänks priset med <b>25 %</b>. Sedan sänks det <b>nya</b> priset med ytterligare <b>20 %</b>. Vad är slutpriset? Svara i kronor.", "t1": "Använd förändringsfaktorer: 25 % sänkning ger 0,75 och 20 % sänkning ger 0,80.", "t2": "1 200 · 0,75 · 0,80.", "los": "1 200 · 0,75 = 900 kr. 900 · 0,80 = 720 kr. Det är inte 45 % rabatt, eftersom andra sänkningen räknas på det nya priset."},
+ {"rum": 2, "typ": "tal", "svar": "5408", "q": "Du sätter in <b>5 000 kr</b> på ett konto med <b>4 % ränta per år</b> (ränta på ränta). Hur mycket har du efter <b>2 år</b>? Svara i kronor.", "t1": "Varje år multipliceras beloppet med förändringsfaktorn 1,04.", "t2": "5 000 · 1,04 · 1,04 = 5 000 · 1,04<sup>2</sup>.", "los": "5 000 · 1,04<sup>2</sup> = 5 000 · 1,0816 = 5 408 kr."},
+ {"rum": 2, "typ": "lucka", "q": "Priset på en pulka gick från <b>800 kr</b> till <b>1 000 kr</b>. Ökningen är [[0]] kr, vilket är [[1]] % av det gamla priset. Förändringsfaktorn är [[2]].", "lu": ["200", "25", "1.25"], "t1": "Ökning = nytt värde − gammalt värde. Jämför med det gamla värdet.", "t2": "200 / 800 = 0,25. Förändringsfaktorn är nytt / gammalt.", "los": "1 000 − 800 = 200 kr. 200 / 800 = 0,25 = 25 %. Faktorn är 1 000 / 800 = 1,25."},
+ {"rum": 3, "typ": "val", "q": "Vilken funktion visar grafen?", "alt": ["y = x + 2", "y = 2x + 2", "y = 2x + 6", "y = 4x + 2"], "r": 1, "t1": "Vilket y-värde har linjen när x = 0? Det är m-värdet.", "t2": "Hur mycket ökar y när x ökar med 1? Det är k-värdet.", "los": "Linjen skär y-axeln vid 2, så m = 2. Från (0, 2) till (2, 6) ökar y med 4 när x ökar med 2, så k = 4 / 2 = 2. Funktionen är y = 2x + 2.", "fig": "<svg viewBox=\"-24 -8 244 374\" width=\"244\" role=\"img\" aria-label=\"Koordinatsystem med en rät linje\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"34\" y1=\"0\" x2=\"34\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"68\" y1=\"0\" x2=\"68\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"102\" y1=\"0\" x2=\"102\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"136\" y1=\"0\" x2=\"136\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"170\" y1=\"0\" x2=\"170\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"204\" y1=\"0\" x2=\"204\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"340\" x2=\"204\" y2=\"340\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"306\" x2=\"204\" y2=\"306\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"272\" x2=\"204\" y2=\"272\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"238\" x2=\"204\" y2=\"238\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"204\" x2=\"204\" y2=\"204\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"170\" x2=\"204\" y2=\"170\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"136\" x2=\"204\" y2=\"136\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"102\" x2=\"204\" y2=\"102\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"68\" x2=\"204\" y2=\"68\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"34\" x2=\"204\" y2=\"34\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"0\" y1=\"0\" x2=\"204\" y2=\"0\" stroke=\"#3f6b55\" stroke-width=\"1\"/><line x1=\"68\" y1=\"0\" x2=\"68\" y2=\"340\" stroke=\"#a8c4b4\" stroke-width=\"2\"/><line x1=\"0\" y1=\"272\" x2=\"204\" y2=\"272\" stroke=\"#a8c4b4\" stroke-width=\"2\"/><text x=\"0\" y=\"286\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"middle\">-2</text><text x=\"34\" y=\"286\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"middle\">-1</text><text x=\"102\" y=\"286\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"middle\">1</text><text x=\"136\" y=\"286\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"middle\">2</text><text x=\"170\" y=\"286\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"middle\">3</text><text x=\"204\" y=\"286\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"middle\">4</text><text x=\"62\" y=\"344\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">-2</text><text x=\"62\" y=\"310\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">-1</text><text x=\"62\" y=\"242\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">1</text><text x=\"62\" y=\"208\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">2</text><text x=\"62\" y=\"174\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">3</text><text x=\"62\" y=\"140\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">4</text><text x=\"62\" y=\"106\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">5</text><text x=\"62\" y=\"72\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">6</text><text x=\"62\" y=\"38\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">7</text><text x=\"62\" y=\"4\" font-size=\"11\" fill=\"#a8c4b4\" text-anchor=\"end\">8</text><text x=\"208\" y=\"266\" font-size=\"13\" fill=\"#f3effb\" font-weight=\"700\">x</text><text x=\"74\" y=\"10\" font-size=\"13\" fill=\"#f3effb\" font-weight=\"700\">y</text><line x1=\"0.0\" y1=\"340.0\" x2=\"170.0\" y2=\"0.0\" stroke=\"#ffc94d\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle cx=\"68\" cy=\"204\" r=\"5\" fill=\"#ff8f8f\"/><circle cx=\"136\" cy=\"68\" r=\"5\" fill=\"#ff8f8f\"/></svg>"},
+ {"rum": 3, "typ": "tal", "svar": "3", "q": "En rät linje går genom punkterna <b>(1, 5)</b> och <b>(4, 14)</b>. Vilket värde har <b>k</b> (lutningen)?", "t1": "k = ändring i y delat med ändring i x.", "t2": "y ökar från 5 till 14. x ökar från 1 till 4.", "los": "k = (14 − 5) / (4 − 1) = 9 / 3 = 3."},
+ {"rum": 3, "typ": "para", "q": "<b>Para ihop</b> varje funktion med rätt egenskap.", "par": [["y = 3x − 2", "Skär y-axeln i −2"], ["y = −x + 4", "Lutar nedåt"], ["y = 5", "Vågrät linje"], ["y = 2x", "Går genom origo"]], "hog": ["Vågrät linje", "Lutar nedåt", "Skär y-axeln i 4", "Lodrät linje", "Går genom origo", "Skär y-axeln i −2"], "t1": "I y = kx + m är k lutningen och m där linjen skär y-axeln.", "t2": "Om k är negativ lutar linjen nedåt. Om m = 0 går linjen genom origo.", "los": "y = 3x − 2 har m = −2. y = −x + 4 har k = −1 (nedåt). y = 5 har k = 0, en vågrät linje. y = 2x har m = 0, alltså genom origo."},
+ {"rum": 3, "typ": "lucka", "q": "Tabellen visar en linjär funktion y = kx + m.<br>k = [[0]] &nbsp; m = [[1]] &nbsp; Vad är y när x = 10? [[2]]", "lu": ["3", "-1", "29"], "t1": "m är y-värdet när x = 0. k är hur mycket y ökar när x ökar med 1.", "t2": "y ökar med 3 för varje steg i x. Då är y(10) = 3 · 10 + m.", "los": "När x = 0 är y = −1, så m = −1. y ökar med 3 per steg, så k = 3. y = 3x − 1, och y(10) = 3 · 10 − 1 = 29.", "fig": "<table class=\"tab\"><tr><th>x</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>y</th><td>-1</td><td>2</td><td>5</td><td>8</td></tr></table>"},
+ {"rum": 4, "typ": "sf", "q": "Är påståendena <b>sanna</b> eller <b>falska</b>?", "pa": [["Grafen för ett proportionellt samband går genom origo.", true], ["Funktionen y = 2<sup>x</sup> är linjär.", false], ["Om k är negativt lutar linjen nedåt.", true], ["y = 3x + 1 och y = 3x − 4 skär varandra i en punkt.", false]], "t1": "Proportionalitet: y = kx. Linjär funktion: x står inte i exponenten.", "t2": "Jämför k-värdena i de två sista funktionerna. Vad händer med linjer som har samma lutning?", "los": "Sant: y = kx ger y = 0 när x = 0. Falskt: 2<sup>x</sup> är exponentiell. Sant: negativ lutning går nedåt. Falskt: båda har k = 3, så linjerna är parallella och skär aldrig."},
+ {"rum": 4, "typ": "tal", "svar": "96", "q": "En julapp får <b>3</b> användare första dagen. Antalet <b>dubblas varje dag</b>. Hur många användare finns efter <b>5 dagar av dubbling</b>? (Start 3, dubbla 5 gånger.)", "t1": "Varje dag multipliceras antalet med 2.", "t2": "3 · 2 · 2 · 2 · 2 · 2 = 3 · 2<sup>5</sup>.", "los": "3 · 2<sup>5</sup> = 3 · 32 = 96 användare. Det är exponentiell tillväxt med förändringsfaktor 2."},
+ {"rum": 4, "typ": "tal", "svar": "2", "q": "Linjerna <b>y = 2x + 1</b> och <b>y = −x + 7</b> skär varandra. Vilket är <b>x-värdet</b> i skärningspunkten?", "t1": "I skärningspunkten är y-värdena lika: 2x + 1 = −x + 7.", "t2": "Samla x på ena sidan: 3x = 6.", "los": "2x + 1 = −x + 7 ger 3x = 6, alltså x = 2. (Då är y = 5.)"},
+ {"rum": 4, "typ": "lucka", "q": "Att hyra en släde kostar <b>y = 20x + 40</b> kronor, där x är antal timmar. Efter 4 timmar kostar den [[0]] kr. Den kostar 160 kr efter [[1]] timmar.", "lu": ["120", "6"], "t1": "Sätt in x = 4 i uttrycket. För den andra frågan: 20x + 40 = 160.", "t2": "20x = 120. Vad är x?", "los": "y = 20 · 4 + 40 = 120 kr. 20x + 40 = 160 ger 20x = 120, alltså x = 6 timmar."}
+];
+
+/* ---------- algebraparser (polynom i flera variabler) ---------- */
+function pAdd(a,b,s){var r={},k;for(k in a)r[k]=a[k];for(k in b)r[k]=(r[k]||0)+s*b[k];for(k in r)if(Math.abs(r[k])<1e-9)delete r[k];return r;}
+function pMul(a,b){var r={},ka,kb,k;for(ka in a)for(kb in b){k=(ka+kb).split('').sort().join('');r[k]=(r[k]||0)+a[ka]*b[kb];}for(k in r)if(Math.abs(r[k])<1e-9)delete r[k];return r;}
+function pEq(a,b){var d=pAdd(a,b,-1);for(var k in d)return false;return true;}
+function pConst(p){var n=0,k;for(k in p){if(k!=='')return null;n=p[k];}return n;}
+function pars(str){
+  var tk=str.match(/\d+(?:\.\d+)?|[a-z]|[-+*\/()]/g);
+  if(!tk||tk.join('')!==str)return null;
+  var i=0,bad=false;
+  function pk(){return tk[i];}
+  function isStart(t){return t!==undefined&&(/^[\da-z(]/.test(t));}
+  function expr(){var a=term();while(pk()==='+'||pk()==='-'){var o=tk[i++];a=pAdd(a,term(),o==='+'?1:-1);}return a;}
+  function term(){var a=un();for(;;){
+    var t=pk();
+    if(t==='*'){i++;a=pMul(a,un());}
+    else if(t==='/'){i++;var d=un(),c=pConst(d);if(c===null||c===0){bad=true;return a;}var inv={};inv['']=1/c;a=pMul(a,inv);}
+    else if(isStart(t)){a=pMul(a,un());}
+    else break;
+  }return a;}
+  function un(){var t=pk();if(t==='-'){i++;return pMul(un(),{'':-1});}if(t==='+'){i++;return un();}return atom();}
+  function atom(){var t=tk[i++];if(t===undefined){bad=true;return {};}
+    if(/^\d/.test(t)){var o={};o['']=parseFloat(t);return o;}
+    if(/^[a-z]$/.test(t)){var v={};v[t]=1;return v;}
+    if(t==='('){var e=expr();if(pk()!==')'){bad=true;return e;}i++;return e;}
+    bad=true;return {};}
+  var r=expr();if(bad||i!==tk.length)return null;return r;
+}
+function norm(s){return String(s).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/:/g,'/').replace(/[xX]\*/g,function(m){return m;});}
+function ratt(i,inmat){
+  var p=T[i],s=norm(inmat);
+  if(!s)return {ok:false,fmt:true};
+  if(p.typ==='uttr'){
+    if(p.lhs&&s.indexOf(p.lhs+'=')===0)s=s.slice(2);
+    if(s.indexOf('=')>=0)return {ok:false,fmt:true};
+    var g=pars(s);if(!g)return {ok:false,fmt:true};
+    var mal=pars(p.svar);
+    if(!pEq(g,mal)){return {ok:false,tal:pConst(g)!==null};}
+    if(p.krav==='utanpar'&&s.indexOf('(')>=0)return {ok:false,utan:true};
+    if(p.krav==='par'&&!new RegExp('^'+p.fakt+'\\*?\\(').test(s))return {ok:false,par:true};
+    return {ok:true};
+  }
+  s=s.replace(/^[a-z]=/,'').replace(/(kr|cm|km|st|%|procent|gånger|ggr|kg|min|mynt)+$/,'');
+  var m=/^(-?\d+)\/(\d+)$/.exec(s),v,frac=false,a,b;
+  if(m){a=parseInt(m[1],10);b=parseInt(m[2],10);if(!b)return {ok:false,fmt:true};v=a/b;frac=true;}
+  else{
+    var q=pars(s);if(!q)return {ok:false,fmt:true};
+    v=pConst(q);if(v===null)return {ok:false,fmt:true};
+  }
+  var ex=p.svar.indexOf('/')>=0?(function(x){var y=x.split('/');return parseInt(y[0],10)/parseInt(y[1],10);})(p.svar):parseFloat(p.svar);
+  if(Math.abs(v-ex)>1e-9)return {ok:false};
+  if(p.enkel){
+    if(!frac){ if(!Number.isInteger(ex))return {ok:false,beh:true}; }
+    else if(gcd(a,b)!==1)return {ok:false,ejenkel:true};
+  }
+  return {ok:true};
+}
+
+
+/* ---------- svarsformer: val, para, lucka, ordna, sant/falskt ---------- */
+var WS={};
+function tv(s){s=norm(s).replace(/^[a-z]=/,'').replace(/(kr|cm|km|st|%|procent|gånger|ggr|kg|min|mynt)+$/,'');var m=/^(-?\d+)\/(\d+)$/.exec(s);if(m){var b=parseInt(m[2],10);return b?parseInt(m[1],10)/b:null;}var q=pars(s);if(!q)return null;return pConst(q);}
+function allaEl(sel){return Array.prototype.slice.call(document.querySelectorAll(sel));}
+var WID={
+ val:{
+  rita:function(p,done){var h='<div class="alts" role="radiogroup" aria-label="Alternativ">';p.alt.forEach(function(a,k){h+='<button type="button" class="alt'+(done&&k===p.r?' on':'')+'" role="radio" aria-checked="false" data-k="'+k+'"'+(done?' disabled':'')+'>'+bit(a)+'</button>';});return h+'</div>';},
+  bind:function(p,done){WS={v:-1};if(done)return;allaEl('#uWidget .alt').forEach(function(b){b.onclick=function(){WS.v=+b.getAttribute('data-k');allaEl('#uWidget .alt').forEach(function(x){var s=x===b;x.classList.toggle('sel',s);x.setAttribute('aria-checked',s?'true':'false');});};});},
+  hamta:function(p){return WS.v<0?null:{text:p.alt[WS.v].replace(/<[^>]*>/g,''),v:WS.v};},
+  ratt:function(p,a){return {ok:a.v===p.r};},tomt:'Välj ett alternativ först.'},
+ para:{
+  rita:function(p,done){var h='';p.par.forEach(function(r,k){h+='<div class="prow"><span class="pl">'+bit(r[0])+'</span><select data-k="'+k+'" aria-label="Svar till '+r[0].replace(/<[^>]*>|[{}]/g,'')+'"'+(done?' disabled':'')+'><option value="-1">Välj …</option>'+p.hog.map(function(o,j){return '<option value="'+j+'"'+(done&&o===r[1]?' selected':'')+'>'+o.replace(/</g,'&lt;')+'</option>';}).join('')+'</select></div>';});return h;},
+  bind:function(p,done){WS={};},
+  hamta:function(p){var v=allaEl('#uWidget select').map(function(s){return +s.value;});if(v.some(function(x){return x<0;}))return null;return {text:p.par.map(function(r,k){return r[0].replace(/<[^>]*>|[{}]/g,'')+' → '+p.hog[v[k]];}).join('; '),v:v};},
+  ratt:function(p,a){var n=0;a.v.forEach(function(j,k){if(p.hog[j]===p.par[k][1])n++;});return n===p.par.length?{ok:true}:{ok:false,delvis:n,av:p.par.length};},tomt:'Välj ett svar vid varje rad först.'},
+ lucka:{
+  fraga:function(p){return bit(p.q).replace(/\[\[(\d+)\]\]/g,function(m,k){return '<input class="lk" data-k="'+k+'" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lucka '+(+k+1)+'">';});},
+  rita:function(){return '';},
+  bind:function(p,done){WS={};allaEl('#uText .lk').forEach(function(e,k){if(done){e.value=p.lu[k].replace('.',',');e.disabled=true;}else{e.addEventListener('keydown',function(ev){if(ev.key==='Enter')svara();});}});if(!done){var f=document.querySelector('#uText .lk');if(f)setTimeout(function(){try{f.focus();}catch(e){}},30);}},
+  hamta:function(p){var v=allaEl('#uText .lk').map(function(e){return e.value.trim();});if(v.some(function(x){return !x;}))return null;return {text:v.join(' | '),v:v};},
+  ratt:function(p,a){var n=0,fmt=false;a.v.forEach(function(s,k){var x=tv(s),y=tv(p.lu[k]);if(x===null)fmt=true;else if(Math.abs(x-y)<1e-9)n++;});if(fmt&&n<p.lu.length)return {ok:false,fmt:true};return n===p.lu.length?{ok:true}:{ok:false,delvis:n,av:p.lu.length};},tomt:'Fyll i alla luckor först.'},
+ ordna:{
+  rita:function(p,done){return '<div class="ord">'+p.items.map(function(x,k){return '<button type="button" class="oi'+(done?' on':'')+'" data-k="'+k+'"'+(done?' disabled':'')+'><span class="nr">'+(done?(p.ord.indexOf(k)+1):'')+'</span>'+bit(x)+'</button>';}).join('')+'</div><p class="skipnote">Tryck på ett tal igen om du vill ta bort det ur ordningen.</p>';},
+  bind:function(p,done){WS={o:[]};if(done)return;allaEl('#uWidget .oi').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-k'),i=WS.o.indexOf(k);if(i>=0)WS.o.splice(i,1);else WS.o.push(k);allaEl('#uWidget .oi').forEach(function(x){var j=WS.o.indexOf(+x.getAttribute('data-k'));x.classList.toggle('sel',j>=0);x.querySelector('.nr').textContent=j>=0?(j+1):'';});};});},
+  hamta:function(p){if(WS.o.length<p.items.length)return null;return {text:WS.o.map(function(k){return p.items[k].replace(/[{}]/g,'');}).join(' < '),v:WS.o.slice()};},
+  ratt:function(p,a){var n=0;a.v.forEach(function(k,i){if(k===p.ord[i])n++;});return n===p.ord.length?{ok:true}:{ok:false};},tomt:'Tryck på alla talen i ordning först.'},
+ sf:{
+  rita:function(p,done){return p.pa.map(function(r,k){return '<div class="sfr"><span class="st">'+bit(r[0])+'</span><button type="button" data-k="'+k+'" data-s="1" class="'+(done&&r[1]?'on':'')+'"'+(done?' disabled':'')+'>Sant</button><button type="button" data-k="'+k+'" data-s="0" class="'+(done&&!r[1]?'on':'')+'"'+(done?' disabled':'')+'>Falskt</button></div>';}).join('');},
+  bind:function(p,done){WS={s:p.pa.map(function(){return null;})};if(done)return;allaEl('#uWidget .sfr button').forEach(function(b){b.onclick=function(){var k=+b.getAttribute('data-k');WS.s[k]=b.getAttribute('data-s')==='1';allaEl('#uWidget .sfr button[data-k="'+k+'"]').forEach(function(x){x.classList.toggle('sel',x===b);});};});},
+  hamta:function(p){if(WS.s.some(function(x){return x===null;}))return null;return {text:WS.s.map(function(x){return x?'S':'F';}).join(''),v:WS.s.slice()};},
+  ratt:function(p,a){var n=0;a.v.forEach(function(x,k){if(x===p.pa[k][1])n++;});return n===p.pa.length?{ok:true}:{ok:false,delvis:n,av:p.pa.length};},tomt:'Svara sant eller falskt på alla påståenden först.'}
+};
+
+/* ---------- musik och ljud (Web Audio, inga filer) ---------- */
+var MK='pluggis-escape-matte9-jul-ljud-v1';
+var M={ctx:null,master:null,bus:null,on:true,vol:0.45,igang:false,timer:null,nastaAkkord:0,nastaNot:0,ak:0};
+try{var ml=JSON.parse(localStorage.getItem(MK)||'null');if(ml){M.on=ml.on!==false;if(typeof ml.vol==='number')M.vol=ml.vol;}}catch(e){}
+function sparaLjud(){try{localStorage.setItem(MK,JSON.stringify({on:M.on,vol:M.vol}));}catch(e){}}
+function hz(m){return 440*Math.pow(2,(m-69)/12);}
+var AKK=[[48,55,60,64,67],[45,52,60,64,69],[41,48,60,65,69],[43,50,59,62,67]]; /* C, Am, F, G */
+function ljudInit(){
+  if(M.ctx)return;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{
+    var c=new AC();M.ctx=c;
+    M.master=c.createGain();M.master.gain.value=M.on?M.vol:0;M.master.connect(c.destination);
+    M.bus=c.createGain();M.bus.gain.value=1;
+    var dry=c.createGain();dry.gain.value=.75;M.bus.connect(dry);dry.connect(M.master);
+    var rev=c.createConvolver(),len=Math.floor(c.sampleRate*3),buf=c.createBuffer(2,len,c.sampleRate);
+    for(var ch=0;ch<2;ch++){var d=buf.getChannelData(ch);for(var k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,2.6);}
+    rev.buffer=buf;var wet=c.createGain();wet.gain.value=.55;M.bus.connect(rev);rev.connect(wet);wet.connect(M.master);
+  }catch(e){M.ctx=null;}
+}
+function ton(f,t,dur,typ,vol,att,tillbus){
+  var c=M.ctx,o=c.createOscillator(),g=c.createGain();
+  o.type=typ;o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(tillbus||M.bus);o.start(t);o.stop(t+dur+.1);
+}
+function pad(ak,t,dur){
+  var c=M.ctx,lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.6;lp.connect(M.bus);
+  ak.forEach(function(m,k){
+    [0,7].forEach(function(det){
+      var o=c.createOscillator(),g=c.createGain();o.type=k===0?'sine':'triangle';o.frequency.value=hz(m);o.detune.value=det-3.5;
+      var v=k===0?.16:.055;
+      g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+2.4);g.gain.setValueAtTime(v,t+dur-1.2);g.gain.linearRampToValueAtTime(0.0001,t+dur+2.2);
+      o.connect(g);g.connect(lp);o.start(t);o.stop(t+dur+2.4);
+    });
+  });
+}
+function planera(){
+  var c=M.ctx;if(!c||c.state==='closed')return;
+  var nu=c.currentTime;
+  if(M.nastaAkkord<nu)M.nastaAkkord=nu+.1;
+  while(M.nastaAkkord<nu+4){
+    var ak=AKK[M.ak%AKK.length];pad(ak,M.nastaAkkord,8);
+    M.akt=ak;M.aktStart=M.nastaAkkord;M.ak++;M.nastaAkkord+=8;
+  }
+  var niva=(S&&typeof S.rum==='number')?S.rum:0;
+  if(M.nastaNot<nu)M.nastaNot=nu+.5;
+  while(M.nastaNot<nu+4){
+    var ak2=AKK[(M.ak-1+AKK.length)%AKK.length];
+    var pool=ak2.slice(2).concat([ak2[2]+12,ak2[3]+12,ak2[4]+12,69,72,76]);
+    var m=pool[Math.floor(Math.random()*pool.length)];
+    ton(hz(m),M.nastaNot,2.8,'sine',.07+Math.random()*.03,.01);ton(hz(m)*2.756,M.nastaNot,.9,'sine',.012,.004);
+    if(niva>=3&&Math.random()<.35)ton(hz(m)*2,M.nastaNot+.01,1.6,'sine',.025,.01);
+    M.nastaNot+=1.1+Math.random()*(2.4-niva*.28);
+  }
+}
+function musikStart(){
+  ljudInit();if(!M.ctx||M.igang)return;
+  M.igang=true;
+  try{if(M.ctx.state==='suspended')M.ctx.resume();}catch(e){}
+  planera();M.timer=setInterval(planera,1000);
+}
+function ljudUppdatera(){
+  if(M.master&&M.ctx)M.master.gain.setTargetAtTime(M.on?M.vol:0,M.ctx.currentTime,.05);
+  $('bMus').textContent=M.on&&M.vol>0?'🔊':'🔇';
+  $('vol').value=Math.round(M.vol*100);
+}
+function sfx(namn){
+  if(!M.ctx||!M.on||M.ctx.state!=='running')return;
+  var t=M.ctx.currentTime+.01;
+  if(namn==='mynt'){ton(1175,t,.25,'sine',.22,.005,M.master);ton(1568,t+.09,.45,'sine',.2,.005,M.master);}
+  else if(namn==='fel'){ton(170,t,.28,'sawtooth',.07,.01,M.master);ton(125,t+.1,.3,'sawtooth',.06,.01,M.master);}
+  else if(namn==='led'){ton(520,t,.3,'triangle',.14,.01,M.master);ton(390,t+.12,.4,'triangle',.12,.01,M.master);}
+  else if(namn==='dorr'){[262,330,392,523,659].forEach(function(f,k){ton(f,t+k*.14,1.2,'triangle',.16,.01,M.master);});}
+  else if(namn==='vinst'){[392,523,659,784,1047,1319].forEach(function(f,k){ton(f,t+k*.16,1.6,'triangle',.17,.01,M.master);});}
+}
+document.addEventListener('visibilitychange',function(){
+  if(!M.ctx)return;
+  try{if(document.hidden)M.ctx.suspend();else if(M.on)M.ctx.resume();}catch(e){}
+});
+$('bMus').onclick=function(){M.on=!M.on;if(M.on&&M.vol===0)M.vol=.45;sparaLjud();musikStart();try{if(M.on&&M.ctx)M.ctx.resume();}catch(e){}ljudUppdatera();};
+$('vol').oninput=function(){M.vol=parseInt($('vol').value,10)/100;M.on=M.vol>0;sparaLjud();musikStart();ljudUppdatera();};
+
+/* ---------- spelstate ---------- */
+var KEY='pluggis-escape-matte9-jul-elev-v1';
+var S=null, tick=null;
+function nytt(){return {namn:'',klass:'',t0:0,t1:0,rum:0,cur:0,t:T.map(function(){return {st:'open',fel:0,tips:0,sen:''};})};}
+function spara(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function ladda(){try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.t&&s.t.length===T.length)return s;}catch(e){}return null;}
+function rensa(){try{localStorage.removeItem(KEY);}catch(e){}}
+function pengar(x){return (x.st==='ok'?10+((x.fel===0&&x.tips===0)?2:0):0)-3*x.tips;}
+function kassa(){var k=0;S.t.forEach(function(x){k+=pengar(x);});return k;}
+function kr(n){var a=Math.abs(n);return (n<0?'−':'')+a.toLocaleString('sv-SE')+(a===1?' julstjärna':' julstjärnor');}
+function visaKassa(delta){
+  var k=kassa(),e=$('kassa');e.hidden=false;e.textContent=kr(k);e.className='kassa'+(k<0?' neg':'');
+  if(delta){var p=document.createElement('span');p.className='pop '+(delta>0?'p':'n');p.textContent=(delta>0?'+':'−')+Math.abs(delta)+' 🪙';e.appendChild(p);setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p);},1400);}
+}
+function fmt(ms){var s=Math.floor(ms/1000),m=Math.floor(s/60);s%=60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function rumUppg(r){var o=[];T.forEach(function(p,i){if(p.rum===r)o.push(i);});return o;}
+function klar(i){return S.t[i].st!=='open';}
+function rumKlart(r){return rumUppg(r).every(klar);}
+function visa(id){['start','spel','res'].forEach(function(x){$(x).hidden=(x!==id);});}
+
+function ritaRum(){
+  $('rooms').innerHTML=ROOMS.map(function(r,i){
+    var c=i===S.rum?' cur':(rumKlart(i)?' done':'');
+    return '<div class="rm'+c+'"><b>'+r.namn+'</b><span>'+r.niva+(rumKlart(i)?' · öppen':'')+'</span></div>';
+  }).join('');
+  $('rumNamn').textContent=ROOMS[S.rum].namn+' ('+ROOMS[S.rum].niva+')';
+  var ids=rumUppg(S.rum);
+  $('kod').innerHTML=ids.map(function(i,k){return '<span class="digit'+(klar(i)?' on':'')+'">'+(klar(i)?ROOMS[S.rum].kod[k]:'?')+'</span>';}).join('');
+  $('locks').innerHTML=ids.map(function(i,k){
+    var st=S.t[i].st,c=(i===S.cur?' cur':'')+(st==='ok'?' ok':(st==='skip'?' skip':''));
+    var sym=st==='ok'?'✓':(st==='skip'?'⏭':String(k+1));
+    return '<button class="lock'+c+'" data-i="'+i+'" aria-label="Lås '+(k+1)+(st==='ok'?', klart':(st==='skip'?', överhoppat':''))+'">'+sym+'</button>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.lock'),function(b){b.onclick=function(){S.cur=parseInt(b.getAttribute('data-i'),10);spara();ritaUppg();ritaRum();};});
+}
+function ritaUppg(){
+  var i=S.cur,p=T[i],st=S.t[i],k=rumUppg(p.rum).indexOf(i)+1,w=WID[p.typ];
+  var done=st.st!=='open';
+  $('uTag').textContent='Lås '+k+' av 4';
+  $('uText').innerHTML=(w&&w.fraga)?w.fraga(p):bit(p.q);
+  $('uFig').innerHTML=p.fig||'';
+  $('uWidget').innerHTML=(w&&w.rita)?w.rita(p,done):'';
+  $('svarRad').hidden=!!w;
+  if(w&&w.bind)w.bind(p,done);
+  $('svar').value='';$('svar').disabled=done;$('bSvara').disabled=done;$('bHoppa').disabled=done;
+  var b=$('bTips');
+  if(done||st.tips>=2){b.disabled=true;b.textContent=st.tips>=2?'Inga fler ledtrådar':'Ledtråd';}
+  else{b.disabled=false;b.textContent='Ledtråd '+(st.tips+1)+' (−3 julstjärnor)';}
+  var h='';
+  if(st.tips>=1)h+='<div class="tips"><b>Ledtråd 1:</b> '+bit(p.t1)+'</div>';
+  if(st.tips>=2)h+='<div class="tips"><b>Ledtråd 2:</b> '+bit(p.t2)+'</div>';
+  if(done)h+='<div class="los"><b>'+(st.st==='ok'?'Rätt!':'Överhoppat.')+'</b> '+bit(p.los)+'</div>';
+  $('uTips').innerHTML=h;
+  $('msg').className='msg';$('msg').textContent=done?(st.st==='ok'?'Låset är öppet.':'Låset öppnades utan julstjärnor.'):'';
+  if(!done&&!w)setTimeout(function(){try{$('svar').focus();}catch(e){}},30);
+}
+function nastaOppen(){
+  var ids=rumUppg(S.rum),n=ids.length,pos=ids.indexOf(S.cur);
+  for(var d=1;d<=n;d++){var j=ids[(pos+d)%n];if(!klar(j))return j;}
+  return -1;
+}
+function efter(){
+  visaKassa(0);
+  if(rumKlart(S.rum)){
+    var sista=S.rum===ROOMS.length-1;
+    if(sista){S.t1=Date.now();spara();ritaRum();sfx('vinst');setTimeout(slut,500);return;}
+    sfx('dorr');
+    var kod=ROOMS[S.rum].kod.join(' ');
+    oppna('Dörren öppnas!','Rummets kod: <b style="font-size:1.6rem;letter-spacing:.2em">'+kod+'</b><p>Du har just nu: <b>'+kr(kassa())+'</b>. Gå vidare till nästa rum.</p>',function(){S.rum++;S.cur=rumUppg(S.rum)[0];spara();ritaRum();ritaUppg();});
+  }else{var j=nastaOppen();if(j>=0)S.cur=j;spara();ritaRum();ritaUppg();}
+}
+function svara(){
+  var i=S.cur,st=S.t[i];if(st.st!=='open')return;
+  var p=T[i],w=WID[p.typ],v,r;
+  if(w){var a=w.hamta(p);if(a===null){msg(w.tomt,'info');return;}v=a.text;r=w.ratt(p,a);}
+  else{v=$('svar').value.trim();if(!v){msg('Skriv ett svar först.','info');return;}r=ratt(i,v);}
+  st.sen=v;
+  if(r.ok){
+    var d=10+((st.fel===0&&st.tips===0)?2:0);
+    st.st='ok';msg('Rätt! +'+d+' julstjärnor','good');spara();visaKassa(d);sfx('mynt');ritaRum();
+    setTimeout(function(){ritaUppg();efter();},800);
+  }else{
+    st.fel++;spara();sfx('fel');
+    if(r.fmt)msg('Det där går inte att läsa. Skriv till exempel 12, 3,5 eller 3/4.','bad');
+    else if(r.delvis!==undefined)msg('Inte riktigt: '+r.delvis+' av '+r.av+' rätt. Försök igen.','bad');
+    else if(r.ejenkel)msg('Rätt värde, men bråket går att förkorta. Svara i enklaste form.','bad');
+    else if(r.beh)msg('Svara som bråk i enklaste form, till exempel 3/4.','bad');
+    else if(r.utan)msg('Rätt uttryck, men skriv det utan parentes.','bad');
+    else if(r.par)msg('Rätt värde, men skriv svaret med den faktor du ska bryta ut framför en parentes.','bad');
+    else if(r.tal===true)msg('Här ska svaret vara ett uttryck, inte bara ett tal.','bad');
+    else msg(st.fel>=2?'Inte riktigt. Testa en ledtråd om du vill.':'Inte riktigt. Försök igen.','bad');
+    if(!w)$('svar').select();
+  }
+}
+function msg(t,c){var m=$('msg');m.textContent=t;m.className='msg '+(c||'');}
+function tips(){
+  var st=S.t[S.cur];if(st.st!=='open'||st.tips>=2)return;
+  st.tips++;spara();visaKassa(-3);sfx('led');ritaUppg();
+}
+function hoppa(){
+  var st=S.t[S.cur];if(st.st!=='open')return;
+  if(!confirm('Hoppa över det här låset? Det ger inga julstjärnor.'))return;
+  st.st='skip';spara();efter();
+}
+function oppna(h,b,cb){$('ovlH').textContent=h;$('ovlB').innerHTML=b;$('ovl').hidden=false;$('ovlK').onclick=function(){$('ovl').hidden=true;cb();};setTimeout(function(){$('ovlK').focus();},30);}
+
+function stat(){
+  var o={direkt:0,efter:0,hopp:0,tips:0,fel:0};
+  S.t.forEach(function(x){if(x.st==='ok'){if(x.fel===0&&x.tips===0)o.direkt++;else o.efter++;}if(x.st==='skip')o.hopp++;o.tips+=x.tips;o.fel+=x.fel;});
+  return o;
+}
+function slut(){
+  clearInterval(tick);
+  var o=stat(),tid=fmt(S.t1-S.t0),ok=o.direkt+o.efter,k=kassa();
+  var rader=S.t.map(function(x,i){
+    var p=T[i],klass=x.st==='ok'?'s-ok':'s-skip',txt=x.st==='ok'?(x.fel===0&&x.tips===0?'Rätt direkt':'Rätt'+(x.fel?' efter '+(x.fel+1)+' försök':'')+(x.tips?', '+x.tips+' ledtråd'+(x.tips>1?'ar':''):'')):('Hoppade över'+(x.fel?' efter '+x.fel+' fel':'')+(x.tips?', '+x.tips+' ledtråd'+(x.tips>1?'ar':''):''));
+    return '<tr><td>'+(i+1)+'</td><td>'+ROOMS[p.rum].niva+'</td><td class="'+klass+'">'+txt+'</td><td>'+kr(pengar(x))+'</td><td>'+(x.sen?esc(x.sen):'–')+'</td></tr>';
+  }).join('');
+  $('res').innerHTML='<h2>Isvalvet öppnades! God jul!</h2>'
+   +'<p><b>'+esc(S.namn||'–')+'</b>'+(S.klass?' · '+esc(S.klass):'')+' · '+new Date(S.t1).toLocaleDateString('sv-SE')+'</p>'
+   +'<p>Visa den här sidan för din lärare.</p>'
+   +'<div class="stats"><div class="stat big'+(k<0?' neg':'')+'"><b>'+kr(k)+'</b><span>julstjärnor totalt</span></div><div class="stat"><b>'+ok+' / '+T.length+'</b><span>rätt svar</span></div><div class="stat"><b>'+o.direkt+'</b><span>rätt direkt utan ledtråd</span></div><div class="stat"><b>'+o.hopp+'</b><span>överhoppade</span></div><div class="stat"><b>'+o.tips+'</b><span>ledtrådar använda</span></div><div class="stat"><b>'+o.fel+'</b><span>felsvar totalt</span></div><div class="stat"><b>'+tid+'</b><span>tid</span></div></div>'
+   +'<table class="rt"><thead><tr><th>Lås</th><th>Nivå</th><th>Resultat</th><th>Guldtackor</th><th>Senaste svar</th></tr></thead><tbody>'+rader+'</tbody></table>'
+   +'<div class="row"><button class="btn" id="bKopia">Kopiera resultatet</button><button class="btn ghost" id="bNy">Spela igen</button></div><div class="msg" id="kopMsg"></div>';
+  $('bNy').onclick=function(){if(confirm('Börja om från början? Resultatet raderas.'))borja();};
+  $('bKopia').onclick=function(){
+    var t='Escape room Nordpolens isvalv · '+S.namn+(S.klass?' · '+S.klass:'')+' · '+kr(k)+', '+ok+'/'+T.length+' rätt, '+o.hopp+' överhoppade, '+o.tips+' ledtrådar, '+o.fel+' felsvar, tid '+tid+'\n'+S.t.map(function(x,i){return (i+1)+': '+(x.st==='ok'?'rätt'+(x.fel?' ('+(x.fel+1)+' försök)':''):'hoppad')+(x.tips?' +'+x.tips+'L':'');}).join(', ');
+    try{navigator.clipboard.writeText(t).then(function(){$('kopMsg').textContent='Kopierat.';$('kopMsg').className='msg good';},function(){$('kopMsg').textContent=t;});}catch(e){$('kopMsg').textContent=t;}
+  };
+  $('timer').hidden=true;$('kassa').hidden=true;visa('res');window.scrollTo(0,0);
+}
+function klocka(){clearInterval(tick);$('timer').hidden=false;function u(){$('timer').textContent=fmt(Date.now()-S.t0);}u();tick=setInterval(u,1000);}
+function spela(){visa('spel');$('bOm').hidden=false;klocka();visaKassa(0);ritaRum();ritaUppg();}
+function borja(){rensa();S=null;clearInterval(tick);$('timer').hidden=true;$('kassa').hidden=true;$('bOm').hidden=true;$('namn').value='';$('klass').value='';$('startMsg').textContent='';visa('start');}
+
+$('bStart').onclick=function(){
+  var n=$('namn').value.trim();
+  if(!n){$('startMsg').textContent='Skriv ditt namn först.';$('namn').focus();return;}
+  ljudInit();musikStart();ljudUppdatera();
+  S=nytt();S.namn=n;S.klass=$('klass').value.trim().toUpperCase();S.t0=Date.now();S.cur=0;spara();spela();
+};
+$('bSvara').onclick=svara;
+$('svar').addEventListener('keydown',function(e){if(e.key==='Enter')svara();});
+$('bTips').onclick=tips;$('bHoppa').onclick=hoppa;
+$('bOm').onclick=function(){if(confirm('Börja om från början? Du förlorar dina svar.'))borja();};
+
+ljudUppdatera();
+var gammal=ladda();
+if(gammal){
+  S=gammal;
+  if(S.t1){slut();$('bOm').hidden=false;}
+  else{
+    spela();
+    var forsta=function(){document.removeEventListener('pointerdown',forsta);document.removeEventListener('keydown',forsta);musikStart();};
+    document.addEventListener('pointerdown',forsta);document.addEventListener('keydown',forsta);
+  }
+}
+/*TEST*/
+})();
+</script>
+</body>
+</html>
