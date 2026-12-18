@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Bygger två julescape rooms (åk 7 och åk 9, matematik) med samma motor som övriga escape rooms
 men med fler svarsformer: tal, val, para ihop, fyll i luckor, ordna och sant/falskt. Alla tal kontrolleras med assert."""
-import json, re, random
+import json, re, random, math
 from fractions import Fraction as F
 import statistics as st
 
@@ -119,7 +119,7 @@ assert [p for p in (51, 57, 59, 63) if all(p % i for i in range(2, p))] == [59]
 T7.append(val(2, "Vilket av talen är ett <b>primtal</b>?", ["51", "57", "59", "63"], 2,
   "Ett primtal går bara att dela med 1 och sig självt. Kolla siffersumman för 3.", "51 och 57 går att dela med 3. 63 också. Går 59 att dela med 2, 3, 5 eller 7?",
   "51 = 3 · 17, 57 = 3 · 19 och 63 = 7 · 9. 59 går inte att dela med något annat än 1 och 59, så det är ett primtal."))
-import math
+
 assert math.gcd(36, 54) == 18
 T7.append(tal(2, "18", "Tomten har <b>36 röda</b> och <b>54 gröna</b> paket. Han vill packa lika många röda och lika många gröna paket i varje kista, utan rester. Vilket är det <b>största antal kistor</b> han kan använda?",
   "Antalet kistor måste gå att dela både 36 och 54 med.", "Hitta det största talet som är delare till både 36 och 54. Pröva 6, 9, 12 och 18.",
@@ -168,99 +168,106 @@ T7.append(sf(4, "Är påståendena <b>sanna</b> eller <b>falska</b>?",
 assert len(T7) == 20
 
 # ======================================================================
-# ÅK 9: Nordpolens isvalv
+# ÅK 9: Nordpolens isvalv (innehåll efter lärobokens baslägen: bråk, algebra, ekvationer, funktioner, enkel procentuell förändring)
 # ======================================================================
+def uttr(rum, svar, q, t1, t2, los):
+    return {"rum": rum, "typ": "uttr", "svar": svar, "q": q, "t1": t1, "t2": t2, "los": los}
 R9 = [
- ("Rum 1 · Snöflingefabriken", "Tal: potenser och grundpotensform", [7, 3, 0, 5]),
- ("Rum 2 · Rotkällaren", "Tal: kvadratrötter", [2, 8, 4, 1]),
- ("Rum 3 · Julreans kassa", "Tal: procent och förändringsfaktor", [9, 4, 6, 3]),
- ("Rum 4 · Släddepån", "Samband: linjära funktioner", [5, 1, 7, 0]),
- ("Rum 5 · Toppvalvet", "Samband och förändring", [3, 6, 2, 8]),
+ ("Rum 1 · Snöflingefabriken", "Bråk: jämföra, förlänga och förkorta", [7, 3, 0, 5]),
+ ("Rum 2 · Julbokföringen", "Bråk: räkna med bråk", [2, 8, 4, 1]),
+ ("Rum 3 · Algebraverkstaden", "Algebra och ekvationer", [9, 4, 6, 3]),
+ ("Rum 4 · Släddepån", "Samband: funktioner och linjer", [5, 1, 7, 0]),
+ ("Rum 5 · Julreans kassa", "Procentuell förändring (enkel)", [3, 6, 2, 8]),
 ]
 T9 = []
-assert [2**5, 5**2, 10**3, 3**4] == [32, 25, 1000, 81]
-T9.append(para(0, "<b>Para ihop</b> varje potens med rätt värde.",
-  [["2<sup>5</sup>", "32"], ["5<sup>2</sup>", "25"], ["10<sup>3</sup>", "1 000"], ["3<sup>4</sup>", "81"]], ["16", "64"],
-  "En potens är upprepad multiplikation. 2<sup>5</sup> betyder 2 · 2 · 2 · 2 · 2.", "Basen visar vilket tal som multipliceras och exponenten hur många gånger.",
-  "2<sup>5</sup> = 32. 5<sup>2</sup> = 5 · 5 = 25. 10<sup>3</sup> = 1 000. 3<sup>4</sup> = 3 · 3 · 3 · 3 = 81."))
-assert 2**3 * 2**4 // 2**5 == 4 and 2**3 * 2**4 % 2**5 == 0
-T9.append(tal(0, "4", "Beräkna <span class='fx'>2<sup>3</sup> · 2<sup>4</sup> / 2<sup>5</sup></span>.",
-  "Samma bas: när man multiplicerar potenser adderar man exponenterna.", "2<sup>3</sup> · 2<sup>4</sup> = 2<sup>7</sup>. När man dividerar subtraherar man exponenterna.",
-  "2<sup>3</sup> · 2<sup>4</sup> = 2<sup>7</sup> och 2<sup>7</sup> / 2<sup>5</sup> = 2<sup>2</sup> = 4."))
-T9.append(val(0, "Vilket tal är skrivet i <b>grundpotensform</b>?", ["45 · 10<sup>3</sup>", "0,45 · 10<sup>5</sup>", "4,5 · 10<sup>4</sup>", "10 · 10<sup>4</sup>"], 2,
-  "I grundpotensform är första faktorn minst 1 men mindre än 10.", "Vilket av talen 45, 0,45, 4,5 och 10 ligger mellan 1 och 10?",
-  "Första faktorn ska vara minst 1 och mindre än 10. Bara 4,5 uppfyller det. De andra har faktorn 45, 0,45 och 10."))
-assert 3.2e6 == 3200000 and 5.4e-4 == 0.00054
-T9.append(lucka(0, "Skriv i grundpotensform. <b>3 200 000 = 3,2 · 10<sup>[[0]]</sup></b> och <b>0,00054 = 5,4 · 10<sup>[[1]]</sup></b>",
-  ["6", "-4"],
-  "Räkna hur många steg decimalkommat flyttas för att få en faktor mellan 1 och 10.", "Stora tal ger positiv exponent, små tal ger negativ exponent.",
-  "3 200 000: kommat flyttas 6 steg åt vänster, exponenten är 6. 0,00054: kommat flyttas 4 steg åt höger, exponenten är −4."))
-# rum 2
-assert math.isqrt(144) + math.isqrt(25) == 17
-T9.append(tal(1, "17", "Beräkna <span class='fx'>√144 + √25</span>.", "Vilket tal multiplicerat med sig självt blir 144?", "12 · 12 = 144. Vad är roten ur 25?", "√144 = 12 och √25 = 5. 12 + 5 = 17."))
-assert math.sqrt(9 + 16) != math.sqrt(9) + math.sqrt(16) and math.sqrt(36) * math.sqrt(4) == math.sqrt(144) and 7 < math.sqrt(50) < 8
-T9.append(sf(1, "Är påståendena <b>sanna</b> eller <b>falska</b>?",
-  [["√(9 + 16) är lika med √9 + √16.", False], ["√36 · √4 är lika med √144.", True], ["√50 ligger mellan 7 och 8.", True], ["(−5)<sup>2</sup> är lika med −25.", False]],
-  "Räkna ut båda sidorna och jämför. Man kan inte dela upp en rot över en addition.", "7 · 7 = 49 och 8 · 8 = 64. Vad blir (−5) · (−5)?",
-  "√25 = 5 men √9 + √16 = 3 + 4 = 7, så falskt. 6 · 2 = 12 = √144, sant. 7² = 49 < 50 < 64 = 8², sant. (−5)² = (−5) · (−5) = 25, falskt."))
-s9 = ["3,1", "√10", "√12", "3,5", "√16"]
-v9 = [3.1, math.sqrt(10), math.sqrt(12), 3.5, math.sqrt(16)]; assert v9 == sorted(v9) and len(set(v9)) == 5
-T9.append(ordna(1, "Ordna talen <b>från minst till störst</b>. Tryck på talen i rätt ordning.", s9,
-  "Uppskatta rötterna: √9 = 3 och √16 = 4.", "√10 ≈ 3,16 och √12 ≈ 3,46. Och √16 = 4.", "√10 ≈ 3,16, √12 ≈ 3,46 och √16 = 4. Ordningen blir 3,1 < √10 < √12 < 3,5 < √16."))
-assert math.isqrt(196) ** 2 == 196 and 4 * 14 == 56
-T9.append(tal(1, "56", "Ett kvadratiskt pepparkaksfat har arean <b>196 cm²</b>. Hur lång är <b>omkretsen</b>? Svara i cm.",
-  "Arean av en kvadrat är sidan · sidan.", "Vilket tal multiplicerat med sig självt blir 196? Omkretsen är 4 sidor.", "Sidan är √196 = 14 cm. Omkretsen är 4 · 14 = 56 cm."))
-# rum 3
-assert [round(x, 2) for x in (1.20, 0.80, 1.05, 0.65)] == [1.2, 0.8, 1.05, 0.65]
-T9.append(para(2, "<b>Para ihop</b> varje förändring med rätt förändringsfaktor.",
-  [["Ökar med 20 %", "1,20"], ["Minskar med 20 %", "0,80"], ["Ökar med 5 %", "1,05"], ["Minskar med 35 %", "0,65"]], ["1,35", "0,95"],
-  "Vid ökning: 100 % + ökningen. Vid minskning: 100 % − minskningen.", "Skriv procenten som decimaltal, till exempel 120 % = 1,20.",
-  "Ökar 20 %: 1 + 0,20 = 1,20. Minskar 20 %: 1 − 0,20 = 0,80. Ökar 5 %: 1,05. Minskar 35 %: 1 − 0,35 = 0,65."))
-assert F(1200) * F(3, 4) * F(4, 5) == 720
-T9.append(tal(2, "720", "En julklänning kostar <b>1 200 kr</b>. Först sänks priset med <b>25 %</b>. Sedan sänks det <b>nya</b> priset med ytterligare <b>20 %</b>. Vad är slutpriset? Svara i kronor.",
-  "Använd förändringsfaktorer: 25 % sänkning ger 0,75 och 20 % sänkning ger 0,80.", "1 200 · 0,75 · 0,80.", "1 200 · 0,75 = 900 kr. 900 · 0,80 = 720 kr. Det är inte 45 % rabatt, eftersom andra sänkningen räknas på det nya priset."))
-assert round(5000 * 1.04 ** 2, 2) == 5408.0
-T9.append(tal(2, "5408", "Du sätter in <b>5 000 kr</b> på ett konto med <b>4 % ränta per år</b> (ränta på ränta). Hur mycket har du efter <b>2 år</b>? Svara i kronor.",
-  "Varje år multipliceras beloppet med förändringsfaktorn 1,04.", "5 000 · 1,04 · 1,04 = 5 000 · 1,04<sup>2</sup>.", "5 000 · 1,04<sup>2</sup> = 5 000 · 1,0816 = 5 408 kr."))
-assert 1000 - 800 == 200 and 200 / 800 == 0.25 and 1000 / 800 == 1.25
-T9.append(lucka(2, "Priset på en pulka gick från <b>800 kr</b> till <b>1 000 kr</b>. Ökningen är [[0]] kr, vilket är [[1]] % av det gamla priset. Förändringsfaktorn är [[2]].",
-  ["200", "25", "1.25"],
-  "Ökning = nytt värde − gammalt värde. Jämför med det gamla värdet.", "200 / 800 = 0,25. Förändringsfaktorn är nytt / gammalt.", "1 000 − 800 = 200 kr. 200 / 800 = 0,25 = 25 %. Faktorn är 1 000 / 800 = 1,25."))
-# rum 4
-T9.append(val(3, "Vilken funktion visar grafen?", ["y = x + 2", "y = 2x + 2", "y = 2x + 6", "y = 4x + 2"], 1,
-  "Vilket y-värde har linjen när x = 0? Det är m-värdet.", "Hur mycket ökar y när x ökar med 1? Det är k-värdet.",
-  "Linjen skär y-axeln vid 2, så m = 2. Från (0, 2) till (2, 6) ökar y med 4 när x ökar med 2, så k = 4 / 2 = 2. Funktionen är y = 2x + 2.",
-  fig=svgdiag((-2, 4), (-2, 8), [(0, 2), (2, 6)], ((-2, -2), (3, 8)))))
-assert (14 - 5) / (4 - 1) == 3
-T9.append(tal(3, "3", "En rät linje går genom punkterna <b>(1, 5)</b> och <b>(4, 14)</b>. Vilket värde har <b>k</b> (lutningen)?",
-  "k = ändring i y delat med ändring i x.", "y ökar från 5 till 14. x ökar från 1 till 4.", "k = (14 − 5) / (4 − 1) = 9 / 3 = 3."))
-T9.append(para(3, "<b>Para ihop</b> varje funktion med rätt egenskap.",
-  [["y = 3x − 2", "Skär y-axeln i −2"], ["y = −x + 4", "Lutar nedåt"], ["y = 5", "Vågrät linje"], ["y = 2x", "Går genom origo"]], ["Lodrät linje", "Skär y-axeln i 4"],
-  "I y = kx + m är k lutningen och m där linjen skär y-axeln.", "Om k är negativ lutar linjen nedåt. Om m = 0 går linjen genom origo.",
-  "y = 3x − 2 har m = −2. y = −x + 4 har k = −1 (nedåt). y = 5 har k = 0, en vågrät linje. y = 2x har m = 0, alltså genom origo."))
-assert [3 * x - 1 for x in (0, 1, 2, 3)] == [-1, 2, 5, 8] and 3 * 10 - 1 == 29
-T9.append(lucka(3, "Tabellen visar en linjär funktion y = kx + m.<br>k = [[0]] &nbsp; m = [[1]] &nbsp; Vad är y när x = 10? [[2]]",
-  ["3", "-1", "29"],
-  "m är y-värdet när x = 0. k är hur mycket y ökar när x ökar med 1.", "y ökar med 3 för varje steg i x. Då är y(10) = 3 · 10 + m.",
-  "När x = 0 är y = −1, så m = −1. y ökar med 3 per steg, så k = 3. y = 3x − 1, och y(10) = 3 · 10 − 1 = 29.",
-  fig=tabellfig([0, 1, 2, 3], [-1, 2, 5, 8])))
-# rum 5
+# --- Rum 1: bråk, jämföra, förlänga, förkorta
+fl = [F(7, 12), F(2, 5), F(9, 15), F(5, 8)]
+assert [f for f in fl if f < F(1, 2)] == [F(2, 5)]
+T9.append(val(0, "Vilket av bråken är <b>mindre än {1/2}</b>?", ["{7/12}", "{2/5}", "{9/15}", "{5/8}"], 1,
+  "Ett bråk är mindre än en halv om täljaren är mindre än hälften av nämnaren.", "Hälften av 12 är 6, hälften av 5 är 2,5, hälften av 15 är 7,5 och hälften av 8 är 4. Jämför med täljaren.",
+  "{7/12}: 7 är större än 6. {2/5}: 2 är mindre än 2,5. {9/15}: 9 är större än 7,5. {5/8}: 5 är större än 4. Bara {2/5} är mindre än {1/2}."))
+assert F(4, 5) == F(12, 15) and F(1, 8) == F(3, 24) and F(8, 12) == F(2, 3) and F(16, 20) == F(4, 5)
+T9.append(para(0, "<b>Para ihop</b> varje uppgift med rätt bråk.",
+  [["Förläng {4/5} med 3", "12/15"], ["Förläng {1/8} med 3", "3/24"], ["Förkorta {8/12} med 4", "2/3"], ["Förkorta {16/20} med 4", "4/5"]], ["8/15", "3/8"],
+  "Att förlänga eller förkorta är att multiplicera eller dividera täljare och nämnare med samma tal.", "Förläng {4/5} med 3: 4 · 3 och 5 · 3. Förkorta {8/12} med 4: 8 / 4 och 12 / 4.",
+  "{4/5} förlängt med 3 blir {12/15}. {1/8} förlängt med 3 blir {3/24}. {8/12} förkortat med 4 blir {2/3}. {16/20} förkortat med 4 blir {4/5}."))
+assert F(3, 4) == F(15, 20) and F(2, 5) == F(6, 15) and F(4, 7) == F(16, 28)
+T9.append(lucka(0, "Vilket tal ska stå i rutan? &nbsp; {3/4} = [[0]]/20 &nbsp;&nbsp; {2/5} = 6/[[1]] &nbsp;&nbsp; 4/[[2]] = 16/28",
+  ["15", "15", "7"],
+  "Titta på vad nämnaren eller täljaren multipliceras med för att komma till det andra bråket.", "Från 4 till 20 är det gånger 5. Från 2 till 6 är det gånger 3. Från 16 till 4 är det delat med 4.",
+  "20 / 4 = 5, så täljaren blir 3 · 5 = 15. 6 / 2 = 3, så nämnaren blir 5 · 3 = 15. 16 / 4 = 4, så nämnaren blir 28 / 4 = 7."))
+assert math.lcm(3, 4) == 12
+T9.append(tal(0, "12", "Vilken är den <b>minsta gemensamma nämnaren</b> (MGN) till bråken {2/3} och {3/4}?",
+  "Hitta det minsta talet som både 3 och 4 går att dela jämnt.", "Tabellerna: 3, 6, 9, 12 och 4, 8, 12. Vilket tal finns i båda?", "Multiplar av 3: 3, 6, 9, 12. Multiplar av 4: 4, 8, 12. Det minsta gemensamma talet är 12."))
+# --- Rum 2: räkna med bråk
+assert F(5, 6) - F(1, 3) == F(1, 2)
+T9.append(tal(1, "1/2", "Beräkna <span class='fx'>{5/6} − {1/3}</span>. Svara i enklaste form.",
+  "Gör om {1/3} så att nämnaren blir 6.", "{1/3} = {2/6}. Subtrahera täljarna och förkorta.", "{5/6} − {2/6} = {3/6} = {1/2}.", True))
+o = ["{7/12}", "{7/10}", "{7/9}", "{7/8}"]
+assert F(7, 12) < F(7, 10) < F(7, 9) < F(7, 8)
+T9.append(ordna(1, "Ordna bråken <b>från minst till störst</b>. Tryck på bråken i rätt ordning.", o,
+  "Alla bråken har samma täljare. Ju större nämnare, desto mindre är varje del.", "Tänk på en pizza som delas i 12, 10, 9 eller 8 delar. När är delarna minst?",
+  "Samma täljare: större nämnare ger mindre bitar. Ordningen blir {7/12} < {7/10} < {7/9} < {7/8}."))
+assert F(3, 4) * F(8, 9) == F(2, 3)
+T9.append(tal(1, "2/3", "Beräkna <span class='fx'>{3/4} · {8/9}</span>. Svara i enklaste form.",
+  "Multiplicera täljarna för sig och nämnarna för sig. Förkorta gärna först.", "3 och 9 går att förkorta med 3. 8 och 4 går att förkorta med 4.", "{3/4} · {8/9} = {24/36} = {2/3}. (Förkortar man först: 3 och 9 med 3, 8 och 4 med 4, blir det {1/1} · {2/3}.)", True))
+assert 12 * F(1, 3) == 4 and F(5, 6) / F(1, 12) == 10
+T9.append(lucka(1, "Nissen bakar 12 pepparkakor och använder {1/3} dl glasyr på varje kaka: [[0]] dl glasyr totalt. Han har {5/6} liter glögg och varje mugg rymmer {1/12} liter: det räcker till [[1]] muggar.",
+  ["4", "10"],
+  "Första frågan: 12 · {1/3}. Andra frågan: hur många gånger ryms {1/12} i {5/6}?", "Skriv om {5/6} som {10/12}. Hur många tolftedelar är det?",
+  "12 · {1/3} = {12/3} = 4 dl. {5/6} / {1/12} = {10/12} / {1/12} = 10 muggar."))
+# --- Rum 3: algebra och ekvationer
+T9.append(uttr(2, "4x+5", "Förenkla uttrycket <span class='fx'>6x + 9 − 2x − 4</span>.",
+  "Samla x-termerna för sig och tal för sig.", "6x − 2x = 4x och 9 − 4 = 5.", "6x − 2x = 4x och 9 − 4 = 5, alltså 4x + 5."))
+T9.append(para(2, "<b>Para ihop</b> varje uttryck med ett likvärdigt uttryck.",
+  [["3(2x + 5)", "6x + 15"], ["4(x − 3)", "4x − 12"], ["2(5x + 1)", "10x + 2"], ["Bryt ut 5 ur 10x + 15", "5(2x + 3)"]], ["6x + 5", "4x − 3"],
+  "Multiplicera in: faktorn utanför parentesen gånger varje term inuti.", "För att bryta ut 5: dela varje term med 5 och skriv 5(...).",
+  "3 · 2x = 6x och 3 · 5 = 15. 4 · x = 4x och 4 · (−3) = −12. 2 · 5x = 10x och 2 · 1 = 2. 10x + 15 = 5 · 2x + 5 · 3 = 5(2x + 3)."))
+assert 3 * 8 + 7 == 31
+T9.append(tal(2, "8", "Lös ekvationen <span class='fx'>3x + 7 = 31</span>. Vad är x?",
+  "Ta bort 7 från båda sidor först.", "3x = 24. Dela sedan båda sidor med 3.", "3x + 7 = 31 ger 3x = 24 och x = 8. Kontroll: 3 · 8 + 7 = 31."))
+assert 2 * 40 + 11 == 91
+T9.append(lucka(2, "Ella har x julkort. Noa har 11 fler än Ella. Tillsammans har de 91 kort, vilket ger ekvationen <b>x + (x + 11) = 91</b>. Ella har [[0]] kort och Noa har [[1]] kort.",
+  ["40", "51"],
+  "Förenkla vänster led: x + x + 11 = 2x + 11.", "2x + 11 = 91 ger 2x = 80.", "2x + 11 = 91 ger 2x = 80 och x = 40. Ella har 40 kort och Noa har 40 + 11 = 51 kort. Tillsammans 91."))
+# --- Rum 4: funktioner
+T9.append(val(3, "Vilken funktion visar grafen?", ["y = x + 3", "y = −x + 3", "y = 3x", "y = −3x"], 1,
+  "Vilket y-värde har linjen när x = 0? Lutar linjen uppåt eller nedåt?", "Linjen skär y-axeln i 3 och går nedåt. Då är m = 3 och k är negativt.",
+  "Linjen skär y-axeln vid 3, så m = 3. Den går nedåt: när x ökar med 1 minskar y med 1, så k = −1. Funktionen är y = −x + 3.",
+  fig=svgdiag((-2, 5), (-2, 5), [(0, 3), (3, 0)], ((-2, 5), (5, -2)))))
+T9.append(para(3, "<b>Para ihop</b> varje funktion med rätt beskrivning.",
+  [["y = −2x + 1", "Fallande linje"], ["y = 4x", "Proportionellt samband"], ["y = x + 6", "Skär y-axeln i 6"], ["y = 7", "Vågrät linje"]], ["Lodrät linje", "Går genom (6, 0)"],
+  "I y = kx + m: k är lutningen och m är där linjen skär y-axeln.", "Om k är negativt lutar linjen nedåt (fallande). Om m = 0 är sambandet proportionellt.",
+  "k = −2 är negativt, så linjen är fallande. y = 4x har m = 0, alltså proportionellt. y = x + 6 har m = 6. y = 7 har k = 0, en vågrät linje."))
+assert [2 * x + 3 for x in (0, 1, 2, 3)] == [3, 5, 7, 9] and 2 * 5 + 3 == 13
+T9.append(lucka(3, "Tabellen visar en linjär funktion y = kx + m.<br>k = [[0]] &nbsp; m = [[1]] &nbsp; Vad är y när x = 5? [[2]]",
+  ["2", "3", "13"],
+  "m är y när x = 0. k är hur mycket y ökar när x ökar med 1.", "y går från 3 till 5 till 7. Hur mycket ökar y varje steg? Då är y(5) = k · 5 + m.",
+  "När x = 0 är y = 3, så m = 3. y ökar med 2 för varje steg, så k = 2. y = 2x + 3 och y(5) = 2 · 5 + 3 = 13.",
+  fig=tabellfig([0, 1, 2, 3], [3, 5, 7, 9])))
+T9.append(sf(3, "Är påståendena <b>sanna</b> eller <b>falska</b>?",
+  [["Sambandet y = 10x är proportionellt.", True], ["Grafen till y = 2x + 5 går genom origo.", False], ["I y = −3x + 1 är k = −3.", True], ["Linjen y = x − 4 skär y-axeln i 4.", False]],
+  "Proportionellt: y = kx, utan något tillägg. Genom origo: vad blir y när x = 0?", "Linjen y = x − 4 har m = −4. Vilket y-värde har den när x = 0?",
+  "Sant: y = kx är proportionellt. Falskt: när x = 0 är y = 5, inte 0. Sant: k är talet framför x. Falskt: m = −4, så linjen skär y-axeln i −4."))
+# --- Rum 5: procentuell förändring (enkel)
+assert [round(1 + .06, 2), round(1 - .15, 2), round(1 + .2, 2), round(1 - .03, 2)] == [1.06, 0.85, 1.2, 0.97]
+T9.append(para(4, "<b>Para ihop</b> varje förändring med rätt förändringsfaktor.",
+  [["Ökar med 6 %", "1,06"], ["Minskar med 15 %", "0,85"], ["Ökar med 20 %", "1,2"], ["Minskar med 3 %", "0,97"]], ["1,15", "0,03"],
+  "Ökning: 1 + ökningen i decimalform. Minskning: 1 − minskningen i decimalform.", "6 % = 0,06. Ökning ger 1 + 0,06.",
+  "Ökar 6 %: 1 + 0,06 = 1,06. Minskar 15 %: 1 − 0,15 = 0,85. Ökar 20 %: 1,2. Minskar 3 %: 1 − 0,03 = 0,97."))
 T9.append(sf(4, "Är påståendena <b>sanna</b> eller <b>falska</b>?",
-  [["Grafen för ett proportionellt samband går genom origo.", True], ["Funktionen y = 2<sup>x</sup> är linjär.", False],
-   ["Om k är negativt lutar linjen nedåt.", True], ["y = 3x + 1 och y = 3x − 4 skär varandra i en punkt.", False]],
-  "Proportionalitet: y = kx. Linjär funktion: x står inte i exponenten.", "Jämför k-värdena i de två sista funktionerna. Vad händer med linjer som har samma lutning?",
-  "Sant: y = kx ger y = 0 när x = 0. Falskt: 2<sup>x</sup> är exponentiell. Sant: negativ lutning går nedåt. Falskt: båda har k = 3, så linjerna är parallella och skär aldrig."))
-assert 3 * 2 ** 5 == 96
-T9.append(tal(4, "96", "En julapp får <b>3</b> användare första dagen. Antalet <b>dubblas varje dag</b>. Hur många användare finns efter <b>5 dagar av dubbling</b>? (Start 3, dubbla 5 gånger.)",
-  "Varje dag multipliceras antalet med 2.", "3 · 2 · 2 · 2 · 2 · 2 = 3 · 2<sup>5</sup>.", "3 · 2<sup>5</sup> = 3 · 32 = 96 användare. Det är exponentiell tillväxt med förändringsfaktor 2."))
-assert 2 * 2 + 1 == -2 + 7 and 2 * 2 + 1 == 5
-T9.append(tal(4, "2", "Linjerna <b>y = 2x + 1</b> och <b>y = −x + 7</b> skär varandra. Vilket är <b>x-värdet</b> i skärningspunkten?",
-  "I skärningspunkten är y-värdena lika: 2x + 1 = −x + 7.", "Samla x på ena sidan: 3x = 6.", "2x + 1 = −x + 7 ger 3x = 6, alltså x = 2. (Då är y = 5.)"))
-assert 20 * 4 + 40 == 120 and (160 - 40) / 20 == 6
-T9.append(lucka(4, "Att hyra en släde kostar <b>y = 20x + 40</b> kronor, där x är antal timmar. Efter 4 timmar kostar den [[0]] kr. Den kostar 160 kr efter [[1]] timmar.",
-  ["120", "6"],
-  "Sätt in x = 4 i uttrycket. För den andra frågan: 20x + 40 = 160.", "20x = 120. Vad är x?", "y = 20 · 4 + 40 = 120 kr. 20x + 40 = 160 ger 20x = 120, alltså x = 6 timmar."))
-assert len(T9) == 20
+  [["Förändringsfaktorn 0,92 betyder en minskning.", True], ["Förändringsfaktorn 1,04 betyder en ökning med 4 %.", True],
+   ["Förändringsfaktorn 0,05 betyder en ökning med 5 %.", False], ["Förändringsfaktorn 1,5 betyder en ökning med 5 %.", False]],
+  "Större än 1 betyder ökning, mindre än 1 betyder minskning.", "1,5 = 1 + 0,5. Hur många procent är 0,5?",
+  "0,92 är mindre än 1: minskning (8 %). 1,04 = 1 + 0,04: ökning med 4 %. 0,05 är mindre än 1: minskning med 95 %. 1,5 = 1 + 0,5: ökning med 50 %."))
+assert round(600 * 0.85, 2) == 510
+T9.append(tal(4, "510", "En vinterjacka kostar <b>600 kr</b>. Du får <b>15 % rabatt</b>. Vad betalar du? Svara i kronor.",
+  "Rabatten är en minskning med 15 %. Vilken förändringsfaktor passar?", "Förändringsfaktorn är 0,85. Multiplicera med 600.", "600 · 0,85 = 510 kr. (Du kan också räkna: 15 % av 600 = 90 kr och 600 − 90 = 510.)"))
+assert round(10000 * 1.03, 2) == 10300 and round(24000 * 1.05, 2) == 25200
+T9.append(lucka(4, "Du sätter in <b>10 000 kr</b> på ett konto med <b>3 % ränta</b>. Efter 1 år har du [[0]] kr. En månadslön på <b>24 000 kr</b> ökar med <b>5 %</b>. Den nya lönen blir [[1]] kr.",
+  ["10300", "25200"],
+  "Använd förändringsfaktorn: 3 % ökning ger 1,03 och 5 % ökning ger 1,05.", "10 000 · 1,03 och 24 000 · 1,05.", "10 000 · 1,03 = 10 300 kr. 24 000 · 1,05 = 25 200 kr."))
+assert len(T9) == 20, len(T9)
 
 # ======================================================================
 # Motorn: grundfil + nya svarsformer
@@ -433,5 +440,5 @@ bygg({"namn": "Tomtens verkstad", "under": "Julescape · Matematik 7", "rubrik":
       "intro": "Tomten har tappat bort nyckeln till presentlagret, och nu har dörren gått i lås bakom dig! Det finns fem rum med fyra lås i varje. Lös alla lås i ett rum så öppnas dörren till nästa. Hjälp tomten att hinna klart till julafton.",
       "slut": "Du hittade nyckeln! God jul!", "key": "pluggis-escape-matte7-jul"}, T7, R7, "escape-matematik-ak7-jul.html")
 bygg({"namn": "Nordpolens isvalv", "under": "Julescape · Matematik 9", "rubrik": "Fast i Nordpolens isvalv!",
-      "intro": "Isvalvet vid Nordpolen har slagit igen och juldeltagarna väntar på sina klappar. Det finns fem rum med fyra lås i varje. Lös alla lås i ett rum så öppnas dörren till nästa. Kan du lösa koden innan snön lägger sig?",
+      "intro": "Isvalvet vid Nordpolen har slagit igen och alla klappar ligger kvar därinne. Det finns fem rum med fyra lås i varje. Lös alla lås i ett rum så öppnas dörren till nästa. Kan du knäcka koden innan snön lägger sig?",
       "slut": "Isvalvet öppnades! God jul!", "key": "pluggis-escape-matte9-jul"}, T9, R9, "escape-matematik-ak9-jul.html")

@@ -17,7 +17,7 @@ window.lararExtra["matematik-ak7-procent"] = {
 };
 
 window.lararExtra["matematik-ak9"] = {
-  grupp: "Åk 9 Julescape (beta): Nordpolens isvalv med 20 lås i fem rum om tal (potenser, grundpotensform, kvadratrötter, procent och förändringsfaktor) samt samband och förändring (linjära funktioner, grafer, exponentiell tillväxt, skärningspunkter). Olika sorters lås: tal, välj, para ihop, fyll i luckor, ordna och sant/falskt. Länken finns bara här i lärarvyn: kopiera den och dela med klassen. Resultatet visas på elevens skärm.",
+  grupp: "Åk 9 Julescape (beta): Nordpolens isvalv med 20 lås i fem rum, utifrån bokens baslägen: bråk (jämföra, förlänga, förkorta, räkna med bråk), algebra och ekvationer, funktioner och linjer samt enkel procentuell förändring (förändringsfaktor, rabatt, ränta ett år). Olika sorters lås: tal, välj, para ihop, fyll i luckor, ordna och sant/falskt. Länken finns bara här i lärarvyn: kopiera den och dela med klassen. Resultatet visas på elevens skärm.",
   lankar: [["🎄 Åk 9 Julescape för elever, egen hand: Nordpolens isvalv (dela länken)", "simuleringar/escape-matematik-ak9-jul.html"]]
 };
 window.lararExtra["matematik-ak9-samband"] = {
